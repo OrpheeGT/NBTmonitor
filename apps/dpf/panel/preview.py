@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # composes the installed images of each page the way the head unit would, from the models the page code picks
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -79,9 +80,10 @@ def buttons(panel):
     return strip
 
 
-def main(folder, images):
+def main(folder, images, language="en"):
     folder.mkdir(parents=True, exist_ok=True)
-    panel = Panel()
+    os.environ["DPF_TEXTS"] = language
+    panel = Panel(language=language)
     for _ in panel.generate(folder / "Dpf.xml"):
         pass
     binary = dump_tool(folder)
@@ -100,7 +102,7 @@ def main(folder, images):
     for page in ("engine", "turbo", "injection", "battery"):
         compose(panel, models(binary, folder, page)).save(images / f"{page}.png")
         compose(panel, models(binary, folder, page), True).save(images / f"{page}-split.png")
-    six = Panel(cylinders=6)
+    six = Panel(cylinders=6, language=language)
     for _ in six.generate(folder / "Dpf.xml"):
         pass
     compose(six, models(binary, folder, "injection-six")).save(images / "injection-six.png")
@@ -116,4 +118,4 @@ def main(folder, images):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), *sys.argv[3:4])

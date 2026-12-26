@@ -13,10 +13,14 @@ import sys
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 PAYLOAD = REPOSITORY / "build" / "payload"
-FILES = ("libDpf.so", "Dpf.xml", "Dpf_ALL_Texts.zip", "Dpf_ALL_Images.zip", "Dpf_ALL_Images_6.zip",
-         "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt")
+# the images of each language for four and for six cylinders, and its texts
+PACKS = tuple(name % language for language in ("ro", "en", "fr", "de")
+              for name in ("images-%s.zip", "images-%s-6.zip", "texts-%s.zip"))
+# the phone app puts the English images and texts on the head unit under these names
+ENGLISH = ("Dpf_ALL_Texts.zip", "Dpf_ALL_Images.zip")
+FILES = ("libDpf.so", "Dpf.xml", "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt", *ENGLISH, *PACKS)
 # the sizes above which iDrive leaves a page out
-LIMITS = {"Dpf.xml": 100000, "Dpf_ALL_Images.zip": 900000, "Dpf_ALL_Images_6.zip": 900000}
+LIMITS = {"Dpf.xml": 100000, **{name: 900000 for name in ("Dpf_ALL_Images.zip", *PACKS) if "mages" in name}}
 
 
 def collect(built):

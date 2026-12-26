@@ -61,7 +61,7 @@ static dpf::Faults example() {
 }
 
 // usage: dump SCENE [soot in tenths of a gram [beat [regen]]], the scene being one of the names in page_of,
-// or blank, welcome, lights, doors, dome, hood, boot, open or low
+// or blank, welcome, lights, doors, dome, hood, boot, open or low. DPF_TEXTS picks the texts' language
 int main(int argc, char** argv) {
     assert(argc >= 2);
     const char* scene = argv[1];
@@ -82,6 +82,9 @@ int main(int argc, char** argv) {
     const Models models(values, page, !strcmp(scene, "statistics") ? statistics : monitor, beat, shown);
     for (unsigned model = backdrop; model <= last_slot; ++model) printf("%u %u\n", model, models.ids[model - backdrop]);
     Texts texts;
+    const char* code = getenv("DPF_TEXTS");
+    for (unsigned i = 0; code && i < language_count; ++i)
+        if (!strcmp(code, language_code(i))) texts.speak(words_of(i));
     const unsigned tab = !strcmp(scene, "statistics") ? statistics : monitor;
     if (strcmp(scene, "blank")) texts.compose(page, shown, example(), 0, values, tab);
     for (unsigned i = 0; i < Texts::count; ++i) printf("text %u %s\n", Texts::model(i), texts.at(i));

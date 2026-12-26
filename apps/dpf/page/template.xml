@@ -13,9 +13,15 @@
       <raAction id="26"/>
       <raAction id="27"/>
       <raAction id="28"/>
-      <hmiAction id="901" target="903"/>
+      <hmiAction id="901" target="920"/>
+      <hmiAction id="923" target="903"/>
+      <hmiAction id="926" target="930"/>
       <raAction id="908"/>
       <raAction id="909"/>
+      <raAction id="931"/>
+      <raAction id="932"/>
+      <raAction id="933"/>
+      <raAction id="934"/>
     </actions>
     <models>
       <textIdModel id="3" textId="1" preinst="false"/>
@@ -29,16 +35,29 @@
       <imageIdModel id="93" imageId="55304" preinst="false"/>
       <imageIdModel id="94" imageId="55307" preinst="false"/>
       <imageIdModel id="92" imageId="55306" preinst="false"/>
-      <textIdModel id="902" textId="90" preinst="false"/>
+      <textIdModel id="902" textId="93" preinst="false"/>
       <textIdModel id="904" textId="90" preinst="false"/>
+      <textIdModel id="921" textId="93" preinst="false"/>
+      <textIdModel id="924" textId="90" preinst="false"/>
+      <textIdModel id="927" textId="94" preinst="false"/>
+      <textIdModel id="928" textId="94" preinst="false"/>
       <raBoolModel id="911"/>
       <raBoolModel id="912"/>
       <textIdModel id="914" textId="91" preinst="false"/>
       <textIdModel id="915" textId="92" preinst="false"/>
+      <raBoolModel id="935"/>
+      <raBoolModel id="936"/>
+      <raBoolModel id="937"/>
+      <raBoolModel id="938"/>
+      <textIdModel id="939" textId="95" preinst="false"/>
+      <textIdModel id="940" textId="96" preinst="false"/>
+      <textIdModel id="941" textId="97" preinst="false"/>
+      <textIdModel id="942" textId="98" preinst="false"/>
     </models>
     <events>
       <focusEvent id="20" target="10"/>
       <focusEvent id="917" target="903"/>
+      <focusEvent id="929" target="930"/>
     </events>
     <hmiStates>
       <toolbarHmiState id="10" textModel="4" text="Welcome">
@@ -58,13 +77,27 @@
           <button action="28" id="108" imageModel="92"/>
         </toolbarComponents>
         <optionComponents>
-          <button id="900" action="901" model="902" text="Animations"/>
+          <button id="900" action="901" model="902" text="Settings"/>
         </optionComponents>
       </toolbarHmiState>
-      <hmiState id="903" parentId="10" textModel="904" text="Animations">
+      <hmiState id="920" parentId="10" textModel="921" text="Settings">
+        <components>
+          <button id="922" action="923" model="924" text="Animations"/>
+          <button id="925" action="926" model="927" text="Language"/>
+        </components>
+      </hmiState>
+      <hmiState id="903" parentId="920" textModel="904" text="Animations">
         <components>
           <radiobutton id="905" action="908" model="911" textModel="914" text="On"/>
           <radiobutton id="906" action="909" model="912" textModel="915" text="Off"/>
+        </components>
+      </hmiState>
+      <hmiState id="930" parentId="920" textModel="928" text="Language">
+        <components>
+          <radiobutton id="943" action="931" model="935" textModel="939" text="Romana"/>
+          <radiobutton id="944" action="932" model="936" textModel="940" text="English"/>
+          <radiobutton id="945" action="933" model="937" textModel="941" text="Francais"/>
+          <radiobutton id="946" action="934" model="938" textModel="942" text="Deutsch"/>
         </components>
       </hmiState>
     </hmiStates>

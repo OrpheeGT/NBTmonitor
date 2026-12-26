@@ -31,7 +31,7 @@ async function install(unit, payload, report = () => {}, cylinders = 4) {
   await unit.remove(at('armed'));
   await unit.remove(at(MANIFEST));
   await unit.run(`chmod 0755 '${FOLDER}'`);
-  const files = filesFor(payload, cylinders);
+  const files = filesFor(payload, cylinders, await folder.language(unit));
   for (const [index, name] of FILES.entries()) {
     report('Copying ' + name, index + 1, steps);
     await unit.write(at(name), files[name], PROGRAMS.includes(name) ? '0755' : '0644');

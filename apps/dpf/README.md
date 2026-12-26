@@ -9,13 +9,21 @@ button with the iDrive controller and press it. The DPF page has two tabs, **Mon
 Monitor tab shows Statistics, and pressing it again goes back. The app opens on Welcome, and coming back to it from
 Vehicle information shows the page picked last. Back returns to Vehicle information.
 
-**Option > Animations** is on at first and moves the engine, the turbocharger and what is in the filter; off, they
-are drawn still. The choice is kept in the app's folder (`animations`) and survives a reinstall.
+**Option > Settings** holds **Animations** and **Language**. Animations is on at first and moves the engine, the
+turbocharger and what is in the filter; off, they are drawn still. Language is English at first, or Română, Français or
+Deutsch. Both choices are kept in the app's folder (`animations`, `language`) and survive a reinstall.
+
+Most words are drawn into the images, so the build makes an image archive and a text archive for each language
+(`images-ro.zip`, `texts-ro.zip`, and so on), each image archive within iDrive's limit. The installer puts all four
+languages on the head unit, and `Dpf_ALL_Images.zip` and `Dpf_ALL_Texts.zip` are copies of one of them. Picking a
+language copies its archives over these two. iDrive and the page read them at the next start, so the change shows after
+**Restart NBT**. The names of the fault codes and the first-start notice stay in English. The words are in
+`panel/words_*.py` (images) and `page/words.hpp` (written by the page code).
 
 How many cylinders the engine has, four (the default) or six, is picked in the installer on the PC. The build makes
-the images twice, `Dpf_ALL_Images.zip` with four injectors and `Dpf_ALL_Images_6.zip` with six; the installer copies
-one of them to the head unit, under the first name, and writes `4` or `6` into the file `cylinders`. The phone app
-does not ask yet and copies the images for four.
+each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer puts
+the set for that engine on the head unit, under the names without `-6`, and writes `4` or `6` into the file
+`cylinders`. The phone app asks for neither yet: it copies the English images for four cylinders.
 
 ![The Welcome page](../../docs/images/welcome.png)
 ![The Monitor tab](../../docs/images/dpf-monitor.png)

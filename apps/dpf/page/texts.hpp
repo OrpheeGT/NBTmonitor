@@ -5,6 +5,7 @@
 #include "apps/dpf/faults.hpp"
 #include "apps/dpf/page/fault_names.hpp"
 #include "apps/dpf/page/scene.hpp"
+#include "apps/dpf/page/words.hpp"
 #include <stdlib.h>
 #include <string.h>
 
@@ -12,7 +13,8 @@ namespace dpf_page {
 class Texts {
 public:
     enum { count = text_end - entry_texts, bytes = 80 };
-    Texts() { clear(); }
+    Texts() : words_(&words_of(english)) { clear(); }
+    void speak(const Words& words) { words_ = &words; }
     const char* at(unsigned i) const { return text_[i]; }
     static unsigned model(unsigned i) { return entry_texts + i; }
 
@@ -35,7 +37,7 @@ private:
 
     void rows(const dpf::Faults& faults, unsigned screen) {
         if (!faults.stamp_ms) {
-            snprintf(slot(count_text), bytes, "Reading the fault codes...");
+            snprintf(slot(count_text), bytes, "%s", words_->reading);
             return;
         }
         const unsigned listed = faults.listed();
@@ -43,18 +45,17 @@ private:
         for (unsigned row = 0; row < fault_rows && first + row < listed; ++row) {
             const uint32_t entry = faults.code[first + row];
             const unsigned status = entry & 0xFF;
-            const char* state = status & dpf::fault_failed_now ? "Active" :
-                                status & dpf::fault_confirmed ? "Stored" : "Pending";
-            snprintf(slot(entry_texts + row), bytes, "%06lX   %s", (unsigned long)(entry >> 8), fault_name(entry >> 8));
+            const char* state = status & dpf::fault_failed_now ? words_->active :
+                                status & dpf::fault_confirmed ? words_->stored : words_->pending;
+            snprintf(slot(entry_texts + row), bytes, "%06lX   %s", (unsigned long)(entry >> 8),
+                     fault_name(entry >> 8, words_->unnamed));
             snprintf(slot(state_texts + row), bytes, "%s", state);
         }
-        if (!faults.count) snprintf(slot(count_text), bytes, "No fault codes in the engine control unit");
+        if (!faults.count) snprintf(slot(count_text), bytes, "%s", words_->none);
         else if (pages(listed) == 1)
-            snprintf(slot(count_text), bytes, "%u fault code%s in the engine control unit", faults.count,
-                     faults.count == 1 ? "" : "s");
+            snprintf(slot(count_text), bytes, faults.count == 1 ? words_->one : words_->many, faults.count);
         else
-            snprintf(slot(count_text), bytes, "%u fault codes, page %u of %u: press the button again", faults.count,
-                     first / fault_rows + 1, pages(listed));
+            snprintf(slot(count_text), bytes, words_->paged, faults.count, first / fault_rows + 1, pages(listed));
     }
 
     // five fill pressures in mbar, then five rapid fill times in ms; the units are drawn on the page
@@ -80,8 +81,8 @@ private:
             else snprintf(text, sizeof text, "%s%d.%d", value < 0 ? "-" : "", abs(value) / 10, abs(value) % 10);
         }
     };
-    static const char* answer(const Values& v, unsigned metric) {
-        return !v.has(metric) ? "--" : v.value(metric) ? "yes" : "no";
+    const char* answer(const Values& v, unsigned metric) const {
+        return !v.has(metric) ? "--" : v.value(metric) ? words_->yes : words_->no;
     }
 
     // one line for each row of the Statistics tab, beside the names drawn on it
@@ -99,6 +100,7 @@ private:
     }
 
     char text_[count][bytes];
+    const Words* words_;
 };
 }
 #endif

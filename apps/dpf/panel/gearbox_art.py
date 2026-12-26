@@ -2,9 +2,10 @@
 # the gearbox page: two tall cards for the clutches beside the picture, their figures written as texts
 from PIL import Image
 
-from draw import font, label, WHITE
+from draw import label, WHITE
 from shapes import fewer_shades, outlined
 from scene import CAPTION, LINE
+import words
 
 TITLES = ("Clutch fill pressures", "Rapid fill times")
 CLUTCHES = "ABCDE"
@@ -20,12 +21,14 @@ def backdrop(split):
     image = Image.new("RGBA", (690 if split else 1024, 374))
     for title, (left, width), (unit, after) in zip(TITLES, CARDS[split], UNITS):
         image.alpha_composite(outlined(width, HEIGHT, 14, LINE), (left, TOP))
-        label(image, title, left + 20, TOP + 40, 30, 0, WHITE)
+        shown = words.of(title)
+        label(image, shown, left + 20, TOP + 40, words.fit(shown, 30, width - 40), 0, WHITE)
         image.alpha_composite(Image.new("RGBA", (width - 40, 2), (107, 116, 128, 140)), (left + 20, TOP + 56))
         for i, clutch in enumerate(CLUTCHES):
-            label(image, "Clutch " + clutch, left + 20, ROW + STEP*i, 28, 0, CAPTION)
+            shown = f"{words.of('Clutch')} {clutch}"
+            size = words.fit(shown, 28, FIGURE - 26)
+            label(image, shown, left + 20, ROW + STEP*i, size, 0, CAPTION)
             label(image, unit, left + FIGURE + after, ROW + STEP*i + 2, 24, 0, CAPTION)
-    assert font(28).getlength("Clutch A") < FIGURE - 24
     return fewer_shades(image, 20, 10)
 
 

@@ -30,7 +30,7 @@ async function status(unit, payload) {
   const cylinders = kept === null ? null : kept.toString('latin1').startsWith('6') ? 6 : 4;
   let current = null;
   if (manifest && payload) {
-    const files = filesFor(payload, cylinders);
+    const files = filesFor(payload, cylinders, await folder.language(unit));
     current = true;
     for (const name of FILES) current = current && await unit.holds(at(name), files[name]);
   }

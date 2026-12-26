@@ -42,13 +42,18 @@ private:
         return press(*static_cast<Page*>(object), page);
     }
     static bool press(Page&, unsigned page);
-    template<unsigned i> static bool option(void* object, const bmw::Parcel&) {
-        return static_cast<Page*>(object)->take(i);
+    template<unsigned menu, unsigned i> static bool option(void* object, const bmw::Parcel&) {
+        return static_cast<Page*>(object)->take(menu, i);
     }
-    static bool settingsFocus(void*, const bmw::Parcel&);
+    template<unsigned menu> static bool menuFocus(void* object, const bmw::Parcel& parcel) {
+        bool active = false;
+        if (!parcel.readBool(active)) return false;
+        if (active) static_cast<Page*>(object)->tickSettings(menu);
+        return true;
+    }
     void configureSettings();
-    void tickSettings();
-    bool take(unsigned);
+    void tickSettings(unsigned);
+    bool take(unsigned, unsigned);
     void retitle();
     void relabel();
     void unlabel(bool gone_only = false);

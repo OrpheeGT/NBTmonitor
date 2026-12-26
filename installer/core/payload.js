@@ -4,7 +4,7 @@
 const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
-const { BUILT, CYLINDERS, IMAGES, SIX_IMAGES, LIBRARY } = require('./app');
+const { BUILT, CYLINDERS, IMAGES, TEXTS, LANGUAGES, LIBRARY } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
 
@@ -47,16 +47,21 @@ async function loadPayload(folder) {
       [...library.needs].some(name => !needs.has(name))) {
     throw new UserError('The page library does not match its list of symbols. ' + BUILD_IT);
   }
-  const sixImages = files[SIX_IMAGES];
-  delete files[SIX_IMAGES];
-  return { files, sixImages, needs, version: list.version, built: list.built };
+  return { files, needs, version: list.version, built: list.built };
 }
 
-// what goes on the head unit for an engine of four or six cylinders
-function filesFor(payload, cylinders) {
+// what goes on the head unit for an engine of four or six cylinders, with one of the languages in use
+function filesFor(payload, cylinders, language) {
   const six = cylinders === 6;
-  return { ...payload.files, [IMAGES]: six ? payload.sixImages : payload.files[IMAGES],
-    [CYLINDERS]: Buffer.from(six ? '6\n' : '4\n') };
+  const used = LANGUAGES.includes(language) ? language : 'en';
+  const files = { ...payload.files, [CYLINDERS]: Buffer.from(six ? '6\n' : '4\n') };
+  for (const code of LANGUAGES) {
+    if (six) files[`images-${code}.zip`] = files[`images-${code}-6.zip`];
+    delete files[`images-${code}-6.zip`];
+  }
+  files[IMAGES] = files[`images-${used}.zip`];
+  files[TEXTS] = files[`texts-${used}.zip`];
+  return files;
 }
 
 module.exports = { loadPayload, filesFor };

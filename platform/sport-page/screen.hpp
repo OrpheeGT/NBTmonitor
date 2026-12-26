@@ -7,8 +7,16 @@
 
 namespace sport_page {
 enum { max_images = 60, max_feeds = 8, max_texts = 32, text_bytes = 80 };
-// OPTION > Animations of a description: its state, and the actions and tick models of its radio buttons
-enum { settings_state = 903, settings_action = 908, settings_tick = 911, max_choices = 2 };
+// OPTION > Settings of a description has a menu of radio buttons for each thing that can be set
+enum { settings_menus = 2, max_choices = 4 };
+// the state of such a menu, and the first of its buttons' actions and tick models
+struct Menu {
+    unsigned state, action, tick;
+};
+inline Menu settings_menu(unsigned i) {
+    const Menu menus[settings_menus] = {{903, 908, 911}, {930, 931, 935}};
+    return menus[i];
+}
 
 struct Feed {
     const char* property;
@@ -56,11 +64,11 @@ public:
     virtual bool urgent() { return false; }
     // a screen that times a run asks CDS for a steady speed more often
     virtual bool timing() const { return false; }
-    // the radio buttons of that menu, none without that menu: choose() under the lock, store() outside it
-    virtual unsigned choices() const { return 0; }
-    virtual unsigned choice() const { return 0; }
-    virtual void choose(unsigned) {}
-    virtual bool store(unsigned) const { return true; }
+    // the radio buttons of a menu, none without that menu: choose() under the lock, store() outside it
+    virtual unsigned choices(unsigned) const { return 0; }
+    virtual unsigned choice(unsigned) const { return 0; }
+    virtual void choose(unsigned, unsigned) {}
+    virtual bool store(unsigned, unsigned) const { return true; }
 
 protected:
     ~Screen() {}

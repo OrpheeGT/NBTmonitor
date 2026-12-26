@@ -12,6 +12,7 @@ import battery_icons as power
 import gearbox_art as gearbox
 import injector_art as injectors
 import page_icons as icons
+import words
 from icons import gauge, thermometer
 
 HERE = Path(__file__).resolve().parent / "renders"
@@ -85,7 +86,8 @@ def picture(page, render=None, cylinders=4):
     if page == "injectors":
         for number, x in enumerate(injectors.boxes(cylinders), 1):
             image.alpha_composite(outlined(72, 62, 8, LINE), (x - 36 - SLOT[0], 227 - SLOT[1]))
-            text(image, x, 248, f"Cyl. {number}", 21, CAPTION, "Medium", "ms", 0)
+            shown = f"{words.of('Cyl.')} {number}"
+            text(image, x, 248, shown, words.fit(shown, 21, 68), CAPTION, "Medium", "ms", 0)
     return fewer_shades(image, 20, 10)
 
 

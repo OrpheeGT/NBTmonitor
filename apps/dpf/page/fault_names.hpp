@@ -80,13 +80,13 @@ inline const char* listed_name(unsigned long code) {
 }
 #endif
 
-inline const char* fault_name(unsigned long code) {
+inline const char* fault_name(unsigned long code, const char* unnamed = "No short text for this code") {
 #ifdef DPF_FAULT_TEXTS
     if (const char* found = listed_name(code)) return found;
 #endif
     for (unsigned i = 0; i < sizeof fault_names / sizeof *fault_names; ++i)
         if (fault_names[i].code == code) return fault_names[i].text;
-    return "No short text for this code";
+    return unnamed;
 }
 }
 #endif

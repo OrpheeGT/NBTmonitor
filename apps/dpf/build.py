@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "panel"))
 from layout import Panel
 import fault_texts
+import words
 import qnx_toolchain as qnx
 from idrive_page import build_images, build_library, write_symbols, LANGUAGES
 
@@ -42,18 +43,27 @@ def page(args, stage):
     nm, providers = build_library(args, library, sources, flags)
     shutil.rmtree(include, ignore_errors=True)  # in the library now: not a file of the head unit
     write_symbols(library, nm, providers, stage / "symbols.txt")
-    build_images(stage / f"{NAME}_ALL_Images.zip", Panel(args.factory_flag).generate(stage / f"{NAME}.xml"))
-    # the same images with six injectors: the installer copies one of the two sets to the head unit
-    six = stage / "six"
-    six.mkdir()
-    build_images(six / f"{NAME}_ALL_Images.zip", Panel(args.factory_flag, 6).generate(six / f"{NAME}.xml"))
-    (six / f"{NAME}_ALL_Images.zip").replace(stage / f"{NAME}_ALL_Images_6.zip")
-    shutil.rmtree(six)
+    packs(args, stage)
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
-    with ZipFile(stage / f"{NAME}_ALL_Texts.zip", "w", ZIP_DEFLATED) as texts:
-        for language in LANGUAGES:
-            settings = "90=Animations\n91=On\n92=Off\n"  # the Option menu
-            texts.writestr(language + ".txt", f"100000={language}\n1=NBTmonitor\n2=Welcome\n{settings}")
+
+
+# images and texts for each language, the images once more with six injectors. the installer puts those of one
+# number of cylinders on the head unit; in use are the English ones until the Option menu picks another language
+def packs(args, stage):
+    drawn = stage / "drawn"
+    for language in words.LANGUAGES:
+        for cylinders, tail in ((4, ""), (6, "-6")):
+            drawn.mkdir()
+            panel = Panel(args.factory_flag, cylinders, language)
+            build_images(drawn / f"{NAME}_ALL_Images.zip", panel.generate(drawn / f"{NAME}.xml"))
+            (drawn / f"{NAME}_ALL_Images.zip").replace(stage / f"images-{language}{tail}.zip")
+            (drawn / f"{NAME}.xml").replace(stage / f"{NAME}.xml")  # the same from every set
+            shutil.rmtree(drawn)
+        with ZipFile(stage / f"texts-{language}.zip", "w", ZIP_DEFLATED) as texts:
+            for unit in LANGUAGES:  # whatever the head unit is set to, it gets the app's language
+                texts.writestr(unit + ".txt", f"100000={unit}\n" + words.menu_lines(language))
+    shutil.copyfile(stage / "images-en.zip", stage / f"{NAME}_ALL_Images.zip")
+    shutil.copyfile(stage / "texts-en.zip", stage / f"{NAME}_ALL_Texts.zip")
 
 
 def dpf_program(binary):
@@ -70,7 +80,7 @@ def package(stage, folder):
     payload.mkdir(exist_ok=True)
     with ZipFile(folder / f"{NAME}.zip", "w") as archive:
         for path in sorted(stage.iterdir()):
-            if path.name not in ("symbols.txt", f"{NAME}_ALL_Images_6.zip"):
+            if path.name != "symbols.txt" and not path.name.endswith("-6.zip"):
                 info = ZipInfo(f"{NAME}/" + path.name)
                 info.create_system = 3
                 info.external_attr = (0o100755 if path.name in PROGRAMS else 0o100644) << 16

@@ -30,14 +30,17 @@ IMAGES = sorted(IMAGES + EXTRAS)
 
 
 def check_settings(tree):
-    # OPTION > Animations: a radio button for on and one for off, on a state of the page's
+    # OPTION > Settings: the menus of the animations and of the languages, each a radio button for every choice
     assert [b.get("action") for b in tree.findall(".//toolbarHmiState/optionComponents/button")] == ["901"]
-    assert tree.find(".//hmiAction[@id='901']").get("target") == "903"
-    state = tree.find(".//hmiState[@id='903']")
-    radios = state.findall("components/radiobutton")
-    assert [(r.get("action"), r.get("model"), r.get("text")) for r in radios] == \
-        [("908", "911", "On"), ("909", "912", "Off")]
-    assert state.get("parentId") == "10" and tree.find(".//focusEvent[@target='903']") is not None
+    assert tree.find(".//hmiAction[@id='901']").get("target") == "920"
+    opens = [b.get("action") for b in tree.findall(".//hmiState[@id='920']/components/button")]
+    assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens] == ["903", "930"]
+    for number, actions, ticks in (("903", (908, 909), 911), ("930", (931, 932, 933, 934), 935)):
+        state = tree.find(f".//hmiState[@id='{number}']")
+        radios = state.findall("components/radiobutton")
+        assert [(int(r.get("action")), int(r.get("model"))) for r in radios] == \
+            [(action, ticks + i) for i, action in enumerate(actions)]
+        assert state.get("parentId") == "920" and tree.find(f".//focusEvent[@target='{number}']") is not None
 
 
 # the images for six cylinders have the same names, and differ in the injection picture alone

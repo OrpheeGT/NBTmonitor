@@ -14,12 +14,6 @@ enum Page { welcome_page, filter_page, engine_page, turbo_page, injection_page, 
 // hold_ms: how long a page goes on showing an earlier reading while no newer one comes
 enum { max_age_ms = 8000, hold_ms = 60000 };
 
-inline const char* title(unsigned page) {
-    static const char* const names[page_count] = {"Welcome", "DPF Monitor", "Engine", "Turbo", "Injection",
-                                                  "Battery", "Gearbox", "Fault Codes"};
-    return names[page];
-}
-
 // only the values of the page shown are asked for, so each comes back soon
 inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab, unsigned cylinders = 4) {
     using namespace dpf;

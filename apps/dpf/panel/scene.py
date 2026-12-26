@@ -5,6 +5,7 @@ from PIL import Image
 from draw import font, label, GRAY, WHITE
 from shapes import gradient, outlined
 import icons
+import words
 
 LINE = "#6b7480"
 CAPTION = "#aab2bd"
@@ -37,7 +38,8 @@ def tabs(image, active, boxes, names=("Monitor", "Statistics")):
             image.alpha_composite(gradient(right-left, height, (222, 32, 40), (126, 14, 18)), (left, top))
             image.alpha_composite(outlined(right-left, height, 2, "#e5575d", 1.2), (left, top))
             image.alpha_composite(Image.new("RGBA", (3, height), "#f2a33a"), (left, top))
-        label(image, name, left + 14, top + 31, 32, 0, WHITE)
+        shown = words.of(name)
+        label(image, shown, left + 14, top + 31, words.fit(shown, 32, right - left - 20), 0, WHITE)
 
 
 CARDS = (
@@ -59,7 +61,8 @@ def monitor(split, cards=CARDS, names=("Monitor", "Statistics")):
         left, top = columns[index // 3], 16 + 84*(index % 3)
         image.alpha_composite(outlined(width, 74, 11, LINE), (left, top))
         image.alpha_composite(icon(), (left + 14, top + 18))
-        label(image, name, left + 64, top + 24, 21, 0, CAPTION)
+        shown = words.of(name)
+        label(image, shown, left + 64, top + 24, words.fit(shown, 21, width - 70), 0, CAPTION)
         flow = Flow(image, left + 64, top + 64, "monitor")
         flow.digits(model, count, fraction)
         flow.text(unit)
@@ -80,6 +83,8 @@ def statistics(split):
     for index, name in enumerate(ROWS):
         top = ROW_TOP + ROW_STEP*index
         image.alpha_composite(outlined(654 if split else 988, 40, 9, LINE), (18, top))
-        label(image, name, 32, top + 30, 29, 0, WHITE)
+        shown = words.of(name)
+        size = words.fit(shown, 29, VALUES_AT[split] - 40)
+        label(image, shown, 32, top + 30, size, 0, WHITE)
     tabs(image, 1, ((30, 330), (360, 660)) if split else ((100, 460), (490, 850)))
     return image, [], []

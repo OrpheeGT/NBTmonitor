@@ -3,6 +3,7 @@
 from PIL import Image, ImageDraw
 
 from draw import font, GRAY, LIGHT, RED, WHITE
+import words
 
 OUTLINE = "#05080d"
 AMBER = "#ffb02e"
@@ -13,11 +14,13 @@ def draw_text(image, x, baseline, text, size, color, stroke=0):
 
 
 # the unit right after a value in large digits, and the value's name after the unit
-def after_value(image, at, unit, size, name):
+def after_value(image, at, unit, size, name, room=130):
     x, baseline = at
     draw_text(image, x, baseline, unit, size, WHITE, 2)
     after = x + font(size, "Bold").getlength(unit) + 10
-    ImageDraw.Draw(image).text((after, baseline), name, CAPTION, font=font(22), anchor="ls")
+    shown = words.of(name)
+    face = font(words.fit(shown, 22, room))
+    ImageDraw.Draw(image).text((after, baseline), shown, CAPTION, font=face, anchor="ls")
 
 
 # digits 0 to 9, a dash and a blank, then ".0" to ".9" and a blank tenth

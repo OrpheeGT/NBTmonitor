@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 HUCraft
 // the app's folder on the head unit: whether it is there, what may be in it and how it is emptied
-const { FOLDER, at, EVERY_FILE, MANIFEST } = require('./app');
+const { FOLDER, at, EVERY_FILE, MANIFEST, LANGUAGE } = require('./app');
 const { UserError } = require('./errors');
 
 async function present(unit) {
@@ -9,6 +9,12 @@ async function present(unit) {
   if (!await unit.exists(FOLDER)) return false;
   if (!await unit.is('-d', FOLDER)) throw new UserError('There is a file where the app folder should be.');
   return true;
+}
+
+// the language picked in the car, nothing when none was
+async function language(unit) {
+  const kept = await unit.text(at(LANGUAGE));
+  return kept === null ? null : kept.toString('latin1').trim();
 }
 
 // writing through a link would change a file somewhere else
@@ -33,4 +39,4 @@ async function empty(unit) {
   await unit.run(`rm -r '${FOLDER}'`);
 }
 
-module.exports = { present, regularFiles, empty };
+module.exports = { present, language, regularFiles, empty };

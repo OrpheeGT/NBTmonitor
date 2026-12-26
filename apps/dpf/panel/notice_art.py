@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 from draw import font, label, GRAY, WHITE
 from shapes import Pen, fewer_shades, gradient, outlined
+import words
 
 SLOT, SIZE = (272, 0), (480, 298)  # the picture's slot on the page
 LINE = "#6b7480"
@@ -17,10 +18,11 @@ ROWS = (48, 100, 152, 204)
 def faults_backdrop(split):
     image = Image.new("RGBA", (690 if split else 1024, 374))
     if split:
-        label(image, "Fault codes are shown on the full screen.", 40, 70, 28, 0, GRAY)
+        shown = words.of("Fault codes are shown on the full screen.")
+        label(image, shown, 40, 70, words.fit(shown, 28, 620), 0, GRAY)
         return fewer_shades(image, 20, 10)
     for name, x in zip(("Code", "Description", "Status"), COLUMNS):
-        label(image, name, x, 37, 23, 0, GRAY)
+        label(image, words.of(name), x, 37, 23, 0, GRAY)
     for top in ROWS:
         image.alpha_composite(outlined(988, 44, 9, LINE), (18, top))
     return fewer_shades(image, 20, 10)
@@ -55,7 +57,8 @@ def mark(state):
 
 # under the soot load: not running, running, blocked
 def regeneration_pill(state):
-    text = {"off": "Regeneration not running", "on": "Regeneration running", "blocked": "Regeneration blocked"}[state]
+    text = words.of({"off": "Regeneration not running", "on": "Regeneration running",
+                     "blocked": "Regeneration blocked"}[state])
     width = round(font(24, "Bold").getlength(text)) + 66
     image = Image.new("RGBA", SIZE)
     left, top = 512 - width//2 - SLOT[0], 262
@@ -79,13 +82,16 @@ def notice(title, lines, button=None, edge="#ff9a5a"):
     image.alpha_composite(rounded_fill(480, 190, 14, (17, 21, 30, 255)), (0, 78))
     image.alpha_composite(outlined(480, 190, 14, edge, 2.4), (0, 78))
     draw = ImageDraw.Draw(image)
-    draw.text((240, 122), title, WHITE, font=font(30, "Bold"), anchor="ms")
+    title = words.of(title)
+    draw.text((240, 122), title, WHITE, font=font(words.fit(title, 30, 456, "Bold"), "Bold"), anchor="ms")
     for i, line in enumerate(lines):
-        draw.text((240, 158 + 29*i), line, "#aab2bd", font=font(23), anchor="ms")
+        line = words.of(line)
+        draw.text((240, 158 + 29*i), line, "#aab2bd", font=font(words.fit(line, 23, 456)), anchor="ms")
     if button:
         image.alpha_composite(rounded_fill(320, 40, 8, (168, 26, 18, 255)), (80, 214))
         image.alpha_composite(outlined(320, 40, 8, edge, 1.6), (80, 214))
-        draw.text((240, 242), button, WHITE, font=font(23, "Bold"), anchor="ms")
+        button = words.of(button)
+        draw.text((240, 242), button, WHITE, font=font(words.fit(button, 23, 300, "Bold"), "Bold"), anchor="ms")
     return fewer_shades(image, 20, 10)
 
 

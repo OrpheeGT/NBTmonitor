@@ -5,6 +5,7 @@
 #include "apps/dpf/home.h"
 #include "apps/dpf/page/actions.hpp"
 #include "apps/dpf/page/car.hpp"
+#include "apps/dpf/page/language.hpp"
 #include "apps/dpf/page/models.hpp"
 #include "apps/dpf/page/settings.hpp"
 #include "apps/dpf/page/texts.hpp"
@@ -15,19 +16,27 @@ class Dpf : public Screen {
 public:
     Dpf() : page_(dpf_page::welcome_page), tab_(dpf_page::monitor), beat_(0), rows_(0), since_ms_(0), now_ms_(0),
             shown_ms_(0), cylinders_(dpf_page::load_cylinders(DPF_CYLINDERS)),
-            still_(!dpf_page::load_animations(DPF_ANIMATIONS)), values_(), last_(), faults_(),
-            last_faults_(), car_(), actions_(), texts_() {}
+            still_(!dpf_page::load_animations(DPF_ANIMATIONS)), language_(dpf_page::load_language(DPF_LANGUAGE)),
+            chosen_(language_), values_(), last_(), faults_(), last_faults_(), car_(), actions_(), texts_() {
+        texts_.speak(dpf_page::words_of(language_));
+    }
     unsigned first() const { return dpf_page::Models::start; }
     unsigned count() const { return dpf_page::Models::size; }
     unsigned readings() const { return 0; }
     const char* program() const { return DPF_PROGRAM; }
     unsigned pages() const { return dpf_page::page_count; }
-    const char* title() const { return dpf_page::title(page_); }
-    // OPTION > Animations: on or off
-    unsigned choices() const { return 2; }
-    unsigned choice() const { return still_; }
-    void choose(unsigned i) { still_ = i != 0; }
-    bool store(unsigned i) const { return dpf_page::save_animations(DPF_ANIMATIONS, !i); }
+    const char* title() const { return dpf_page::words_of(language_).pages[page_]; }
+    // OPTION > Settings: menu 0 has the animations on or off, menu 1 the languages
+    unsigned choices(unsigned menu) const { return menu ? unsigned(dpf_page::language_count) : 2; }
+    unsigned choice(unsigned menu) const { return menu ? chosen_ : still_; }
+    void choose(unsigned menu, unsigned i) {
+        if (menu) chosen_ = i;
+        else still_ = i != 0;
+    }
+    bool store(unsigned menu, unsigned i) const {
+        if (menu) return dpf_page::save_language(DPF_PACKS, DPF_LANGUAGE, i);
+        return dpf_page::save_animations(DPF_ANIMATIONS, !i);
+    }
     const Feed* feed(unsigned i) const {
         static const Feed feeds[dpf_page::Car::feeds] = {
             {"controls.lights", 200, 2000, false}, {"controls.headlights", 200, 2000, false},
@@ -129,6 +138,7 @@ private:
     uint64_t since_ms_, now_ms_, shown_ms_;  // shown_ms_: when this page came up, 0 until the first look after it
     unsigned cylinders_;  // of the engine, four or six: the installer also put the matching picture here
     unsigned still_;  // 1 with the animations off
+    unsigned language_, chosen_;  // of this start, as the images are, and as picked for the next one
     dpf_page::Values values_;
     dpf::Sample last_[dpf::metric_count];  // the last reading of each value, kept from one visit to the next
     dpf::Faults faults_, last_faults_;

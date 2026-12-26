@@ -22,6 +22,7 @@ import parts
 import spin_art
 import tyre_art
 import welcome_art
+import words
 
 BASES = {"big": 55100, "monitor": 55130}
 FACTORY_FLAG = 56892
@@ -68,12 +69,13 @@ def png(image):
 
 
 class Panel(SportPanel):
-    # factory_flag keeps the head unit's own checkered flag on the toolbar button; the images are drawn for an
-    # engine of four or six cylinders, which only the injection picture shows
-    def __init__(self, factory_flag=False, cylinders=4):
+    # factory_flag keeps the head unit's own checkered flag on the toolbar button; the images are drawn in one
+    # language and for an engine of four or six cylinders, which only the injection picture shows
+    def __init__(self, factory_flag=False, cylinders=4, language="en"):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
         self.factory_flag = factory_flag
         self.cylinders = cylinders
+        self.language = language
         model = self.tree.find(".//imageIdModel[@id='30']")
         if factory_flag:
             model.set("imageId", str(FACTORY_FLAG))
@@ -95,6 +97,7 @@ class Panel(SportPanel):
         self.add(base, [cropped(image, slot) for image in images])
 
     def install(self):
+        words.use(self.language)
         tabs = [tab(split)[0] for split in (False, True) for tab in (monitor, statistics)]
         self.add(55000, [fewer_shades(image, 24, 12) for image in tabs])
         self.pad(55010, [honeycomb.photo(), honeycomb.blank()], HONEYCOMB_SLOT)
