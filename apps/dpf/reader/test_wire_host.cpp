@@ -114,7 +114,19 @@ void testRecords() {
 }
 }
 
+// the installer's reset of the head unit, on the tunnel: the unit's address, the tester's, then the request
+void testRestart() {
+    const std::vector<uint8_t> asked = dpf_reader::restart_request();
+    const uint8_t reset[] = {0x63, 0xF0, 0x11, 0x01}, done[] = {0xF0, 0x63, 0x51, 0x01};
+    const uint8_t refused[] = {0xF0, 0x63, 0x7F, 0x11, 0x22}, other[] = {0xF0, 0x63, 0x7F, 0x31, 0x22};
+    assert(asked.size() == sizeof reset && !memcmp(&asked[0], reset, sizeof reset));
+    assert(dpf_reader::restart_reply(done, sizeof done) == 0);
+    assert(dpf_reader::restart_reply(refused, sizeof refused) == 0x22);
+    assert(dpf_reader::restart_reply(other, sizeof other) < 0 && dpf_reader::restart_reply(done, 3) < 0);
+}
+
 int main() {
+    testRestart();
     testDefaults();
     testFrames();
     testSigned();

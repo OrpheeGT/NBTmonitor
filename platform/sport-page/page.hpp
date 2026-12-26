@@ -51,6 +51,7 @@ private:
         if (active) static_cast<Page*>(object)->tickSettings(menu);
         return true;
     }
+    static bool askRestart(void*, const bmw::Parcel&);
     void configureSettings();
     void tickSettings(unsigned);
     bool take(unsigned, unsigned);

@@ -25,6 +25,19 @@ inline std::vector<uint8_t> request(unsigned did, unsigned size = 0) {
     return frame;
 }
 
+// the restart of the head unit, as the installer asks for it: a hard reset sent to the unit's own address
+inline std::vector<uint8_t> restart_request() {
+    static const uint8_t frame[] = {0x63, 0xF0, 0x11, 0x01};
+    return std::vector<uint8_t>(frame, frame + sizeof frame);
+}
+
+// the unit's answer to it: 0 when it restarts, its reason when it does not, -1 for any other frame
+inline int restart_reply(const uint8_t* p, size_t size) {
+    if (!p || size < 4 || be16(p) != 0xF063) return -1;
+    if (size == 4 && p[2] == 0x51 && p[3] == 0x01) return 0;
+    return size == 5 && p[2] == 0x7F && p[3] == 0x11 ? p[4] : -1;
+}
+
 // a well formed positive reply to something else: the answer to an earlier request that came late
 inline bool late(unsigned did, const uint8_t* p, size_t size) {
     static const uint8_t head[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B};

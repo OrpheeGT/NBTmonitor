@@ -21,7 +21,7 @@
 namespace bmw {
 class IDispatcher {};
 class Bundle {};
-static FocusHandler focus, refresh, choices[7], settings[2], options[2][4];
+static FocusHandler focus, refresh, choices[7], settings[2], options[2][4], restart;
 static int ticks[2][4];  // the radio buttons of each settings menu as sent last
 static char title[64];
 static char labels[258][sport_page::text_bytes];
@@ -118,7 +118,7 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
     return true;
 }
 void PluginApp::addHandler(unsigned action, const FocusHandler& button) {
-    if (action == 21) refresh = button;
+    if (action == 21 || action == sport_page::restart_action) (action == 21 ? refresh : restart) = button;
     if (action >= 22 && action <= 28) choices[action - 22] = button;
     for (unsigned m = 0, i; m < sport_page::settings_menus; ++m)  // i is past the end for another's action
         if ((i = action - sport_page::settings_menu(m).action) < sport_page::max_choices) options[m][i] = button;

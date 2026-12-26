@@ -8,7 +8,7 @@ namespace dpf_reader {
 namespace most = nbt::most;
 
 Transport::Transport(const Table& table, bool survey)
-    : session_(table), target_(0), device_(0), up_(false), due_ms_(0) {
+    : session_(table), target_(0), device_(0), up_(false), restart_(false), due_ms_(0) {
     stop_ = NULL;
     session_.survey(survey);
 }
@@ -46,13 +46,20 @@ void Transport::receive(const most::View& frame, void* self) {
     Transport& t = *static_cast<Transport*>(self);
     Guard guard(t.lock_);
     if (t.device_ && frame.dst && frame.dst != t.device_) return;
+    const int reason = restart_reply(frame.data, frame.len);
     if (!matches(frame, t.target_, t.device_)) t.session_.fail(kExchange, "route");
+    else if (reason >= 0) fprintf(stderr, "nbt_dpf restart answered nrc=%02X\n", reason);
     else t.session_.receive(frame.data, frame.len, nowMs());
 }
 
 void Transport::clear() {
     Guard guard(lock_);
     session_.askClear();
+}
+
+void Transport::restart() {
+    Guard guard(lock_);
+    restart_ = true;
 }
 
 Status Transport::poll(dpf::mask_t mask, Samples& samples, bool& updated, Event& event) {
@@ -69,6 +76,7 @@ Status Transport::poll(dpf::mask_t mask, Samples& samples, bool& updated, Event&
             if (session_.queue(mask, now_ms)) pthread_cond_signal(&wake_);
         }
     }
+    if (restartDue()) pthread_cond_signal(&wake_);
     event = session_.event();
     return session_.status();
 }
@@ -86,25 +94,33 @@ void* Transport::worker(void* self) {
 
 bool Transport::send() {
     most::Msg msg;
+    bool reset;
     {
         Guard guard(lock_);
-        while (session_.status() == kOk && !session_.queued()) pthread_cond_wait(&wake_, &lock_);
+        while (session_.status() == kOk && !session_.queued() && !restartDue()) pthread_cond_wait(&wake_, &lock_);
         if (*stop_ || session_.status() != kOk) return false;
         msg.src = 0; msg.dst = target_; msg.inst = kInst; msg.fblock = kBlock; msg.fkt = kFunction;
         msg.txType = 0; msg.opType = 0; msg.varTag = 1; msg.varVal = 0; msg.hdrTag = 0xFFFF;
-        msg.data = request(session_.spec().did, session_.spec().width);
-        if (!target_ || !session_.spec().did || most_.state() != most::kUp || most_.deviceId() != device_)
-            session_.fail(kLink, "route-invalid");
-        const long long now_ms = nowMs();
-        if (*stop_) return false;
-        dpf::mask_t wanted;
-        demand(now_ms, wanted);  // an unusable line leaves it idle, which drops the request
-        if (!session_.begin(wanted, now_ms)) return session_.status() == kOk;
+        reset = restartDue();
+        if (reset) {
+            restart_ = false;
+            msg.data = restart_request();
+        } else {
+            msg.data = request(session_.spec().did, session_.spec().width);
+            if (!target_ || !session_.spec().did || most_.state() != most::kUp || most_.deviceId() != device_)
+                session_.fail(kLink, "route-invalid");
+            const long long now_ms = nowMs();
+            if (*stop_) return false;
+            dpf::mask_t wanted;
+            demand(now_ms, wanted);  // an unusable line leaves it idle, which drops the request
+            if (!session_.begin(wanted, now_ms)) return session_.status() == kOk;
+        }
     }
     // DSI send can block even after the response callback
     const bool success = most_.send(msg);
     Guard guard(lock_);
-    session_.sent(success, nowMs());
+    if (reset) fprintf(stderr, "nbt_dpf restart %s\n", success ? "sent" : "not sent");
+    else session_.sent(success, nowMs());
     return session_.status() == kOk;
 }
 }

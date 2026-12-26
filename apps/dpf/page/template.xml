@@ -22,6 +22,9 @@
       <raAction id="932"/>
       <raAction id="933"/>
       <raAction id="934"/>
+      <hmiAction id="948" target="960"/>
+      <hmiAction id="955" target="960"/>
+      <raAction id="952"/>
     </actions>
     <models>
       <textIdModel id="3" textId="1" preinst="false"/>
@@ -53,6 +56,10 @@
       <textIdModel id="940" textId="96" preinst="false"/>
       <textIdModel id="941" textId="97" preinst="false"/>
       <textIdModel id="942" textId="98" preinst="false"/>
+      <textIdModel id="949" textId="99" preinst="false"/>
+      <textIdModel id="950" textId="99" preinst="false"/>
+      <textIdModel id="953" textId="100" preinst="false"/>
+      <textIdModel id="956" textId="101" preinst="false"/>
     </models>
     <events>
       <focusEvent id="20" target="10"/>
@@ -84,6 +91,7 @@
         <components>
           <button id="922" action="923" model="924" text="Animations"/>
           <button id="925" action="926" model="927" text="Language"/>
+          <button id="947" action="948" model="949" text="Reboot"/>
         </components>
       </hmiState>
       <hmiState id="903" parentId="920" textModel="904" text="Animations">
@@ -98,6 +106,12 @@
           <radiobutton id="944" action="932" model="936" textModel="940" text="English"/>
           <radiobutton id="945" action="933" model="937" textModel="941" text="Francais"/>
           <radiobutton id="946" action="934" model="938" textModel="942" text="Deutsch"/>
+          <button id="954" action="955" model="956" text="Reboot after choosing"/>
+        </components>
+      </hmiState>
+      <hmiState id="960" parentId="920" textModel="950" text="Reboot">
+        <components>
+          <button id="951" action="952" model="953" text="Yes, reboot"/>
         </components>
       </hmiState>
     </hmiStates>

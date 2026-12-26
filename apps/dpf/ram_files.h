@@ -13,4 +13,5 @@
 #define RAM3_DPF_SURVEYED "/fs/ram3/dpf-surveyed"
 #define RAM3_DPF_FAULTS "/fs/ram3/dpf-faults"
 #define RAM3_DPF_CLEAR "/fs/ram3/dpf-clear"
+#define RAM3_DPF_RESTART "/fs/ram3/dpf-restart"
 #endif

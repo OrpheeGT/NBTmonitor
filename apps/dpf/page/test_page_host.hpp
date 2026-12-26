@@ -7,6 +7,9 @@
 #define DPF_LANGUAGE "test-dpf-language"
 #define DPF_PACKS "test-dpf-packs"
 #include "platform/sport-page/test_hmi_host.hpp"
+#include "apps/dpf/ram_files.h"
+#undef RAM3_DPF_RESTART
+#define RAM3_DPF_RESTART "test-dpf-restart"
 #include "apps/dpf/page/dpf.hpp"
 #include <sys/stat.h>
 
@@ -110,6 +113,21 @@ static void languages() {
     assert(bmw::ticks[1][0] == 1 && bmw::ticks[1][3] == 0 && holds(DPF_LANGUAGE, "ro\n"));
     assert(holds(DPF_PACKS "/Dpf_ALL_Images.zip", "romanian images"));
     unlink(DPF_LANGUAGE);
+}
+
+// OPTION > Settings > Reboot > Yes, reboot: the reader is asked and one is started. a start still being
+// proven is not counted as a failed one
+static void restarting() {
+    put("attempt", "1\n");
+    put("active", "1\n");
+    const unsigned started = sport_page::programs;
+    press(bmw::restart);
+    assert(sport_page::programs == started + 1 && access("attempt", F_OK) && access("active", F_OK));
+    char line[32] = {};
+    const int fd = open(RAM3_DPF_RESTART, O_RDONLY);
+    uint64_t ms = 0;
+    assert(fd >= 0 && read(fd, line, sizeof line - 1) > 0 && !close(fd) && dpf::parse_clear(line, ms));
+    assert(ms <= page_runtime::now_ms() && page_runtime::now_ms() < ms + 1000);
 }
 
 static void settings() {

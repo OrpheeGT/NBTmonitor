@@ -141,6 +141,7 @@ int main() {
     assert(shows(dpf_page::page_backdrops + 4, "Injection") && programs == 2);
     welcome(screen);
     hazards();
+    restarting();
     page.close();
     usleep(190000);
     assert(!bmw::queue.load());

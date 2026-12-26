@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the Option menu's settings: a radio button for each choice of the screen, which keeps the chosen one
+// the Option menu's settings: radio buttons for the choices of the screen, and the restart of the head unit
 #include "platform/sport-page/page.hpp"
+#include "platform/sport-page/launch.hpp"
 
 namespace sport_page {
 void Page::configureSettings() {
@@ -18,6 +19,26 @@ void Page::configureSettings() {
         const bmw::FocusHandler shown = {this, opened[m]};
         addHandler(settings_menu(m).state, 1, shown);
     }
+    const bmw::FocusHandler reboot = {this, askRestart};
+    if (screen_.restartable()) addHandler(restart_action, reboot);
+}
+
+// a restart the driver asks for is not a failed start, also while a new page is still proving itself
+bool Page::askRestart(void* object, const bmw::Parcel&) {
+    Page& p = *static_cast<Page*>(object);
+    pthread_mutex_lock(&p.lock_);
+    const bool live = !p.closing_;
+    if (live) {
+        unlink(files.guard.attempt);
+        unlink(files.active);
+        page_guard::sync_directory(files.guard.directory);
+        p.screen_.restart();
+    }
+    pthread_mutex_unlock(&p.lock_);
+    if (!live) return false;
+    note("restart asked");
+    if (p.screen_.program() && launch(p.screen_.program()) < 1) note("app program unavailable");
+    return true;
 }
 
 // the radio buttons are checkboxes underneath: a press may untick the ticked one, so all are sent again

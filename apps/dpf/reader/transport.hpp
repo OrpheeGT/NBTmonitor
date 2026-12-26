@@ -19,6 +19,7 @@ public:
     bool start(const volatile sig_atomic_t* stop);
     Status poll(dpf::mask_t mask, Samples& samples, bool& updated, Event& event);
     void clear();  // the next request clears the fault codes
+    void restart();  // restarts the head unit, as soon as the tunnel is there
 
 private:
     static void link(nbt::most::LinkState state, void* self);
@@ -26,6 +27,7 @@ private:
     static void receive(const nbt::most::View& frame, void* self);
     static void* worker(void* self);
     bool send();
+    bool restartDue() const { return restart_ && up_ && target_; }
 
     nbt::most::Client most_;
     pthread_mutex_t lock_;
@@ -33,7 +35,7 @@ private:
     const volatile sig_atomic_t* stop_;
     Session session_;
     unsigned target_, device_;
-    bool up_;
+    bool up_, restart_;  // restart_: asked for and not sent yet
     long long due_ms_;
 };
 }

@@ -40,20 +40,19 @@ Status run(Transport& tunnel, const Table& table) {
             fprintf(stderr, "nbt_dpf invalid demand or clock\n");
             return kLocal;
         }
-        const bool want = mask != kIdle;
-        if (want && mask != asked) {
-            asked = mask;
-            fprintf(stderr, "nbt_dpf page asks mask=%llX\n", asked);
-        }
-        if (want) {
-            wanted_ms = now_ms;
+        const bool want = mask != kIdle, restart = restartAsked(now_ms);
+        if (want && mask != asked) fprintf(stderr, "nbt_dpf page asks mask=%llX\n", asked = mask);
+        if (want) wanted_ms = now_ms;
+        if (want || restart) {  // the Option menu may ask for a restart while nothing is read
             if (!started && !tunnel.start(&stopping)) return kLink;
             started = true;
-        } else if (active) {
+        }
+        if (!want && active) {
             samples = Samples();
             if (!clearSamples()) return kLocal;
         }
         active = want;
+        if (restart) tunnel.restart();
         if (started && want && clearAsked(now_ms)) tunnel.clear();
         if (started) {
             Event event;
@@ -83,7 +82,7 @@ int main(int argc, char**) {
     static Table table;
     if (!setup() || !load_table(DPF_TABLE, table)) return kUsage;
     if (!lockReader(kLockWaitMs)) { fprintf(stderr, "nbt_dpf reader lock unavailable\n"); return kLocked; }
-    fputs("nbt_dpf start build=30\n", stderr);
+    fputs("nbt_dpf start build=31\n", stderr);
     // the survey of further values was read on the car: it stays off, so it costs no requests
     static Transport tunnel(table, false);
     Status status = clearSamples() ? run(tunnel, table) : kLocal;

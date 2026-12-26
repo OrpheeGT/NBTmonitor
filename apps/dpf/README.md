@@ -17,8 +17,14 @@ Most words are drawn into the images, so the build makes an image archive and a 
 (`images-ro.zip`, `texts-ro.zip`, and so on), each image archive within iDrive's limit. The installer puts all four
 languages on the head unit, and `Dpf_ALL_Images.zip` and `Dpf_ALL_Texts.zip` are copies of one of them. Picking a
 language copies its archives over these two. iDrive and the page read them at the next start, so the change shows after
-**Restart NBT**. The names of the fault codes and the first-start notice stay in English. The words are in
+a reboot; the line under the languages says so and leads to **Reboot**. The names of the fault codes and the first-start notice stay in English. The words are in
 `panel/words_*.py` (images) and `page/words.hpp` (written by the page code).
+
+**Option > Settings > Reboot > Yes, reboot** restarts the head unit. It asks for the same diagnostic hard reset
+as the installer's Restart NBT (`11 01` to the unit's address `63`), but the page has no cable to the car's gateway, so
+`nbt_dpf` sends it on the MOST diagnostic tunnel the values are read through. **This was not tried on a head unit**: if
+it does not restart, hold the volume button for 20 seconds. The reader's log says what the unit answered. A restart
+asked for this way is not counted as a failed start of the page.
 
 How many cylinders the engine has, four (the default) or six, is picked in the installer on the PC. The build makes
 each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer puts
@@ -185,7 +191,7 @@ temperature before the filter is at least 500 °C. Both rules are assumptions th
 ## Where the values come from
 
 The values are not in CDS. The reader `nbt_dpf` asks the diesel control unit (DDE, diagnostic address 0x12), on
-Welcome two other units and on Gearbox the gearbox's, through the MOST diagnostic tunnel, like ISTA does. It never writes a setting and never starts a regeneration. It runs only while
+Welcome two other units and on Gearbox the gearbox's, through the MOST diagnostic tunnel, like ISTA does. It never writes a setting and never starts a regeneration, and it resets the head unit only when asked to as above. It runs only while
 the page is on screen, holds the same lock as every reader of this project (so two apps never talk to the control unit
 at once). It stays for five minutes after the page is left, without asking anything, so that the values are there at once
 when the page comes back.
@@ -314,7 +320,7 @@ covered by the defaults.
   `22 5595` and `22 5596`.
 - **The identifiers are from the BMW data descriptions, not from a car.** Whether your control unit answers them is only
   known once it has. Check `/fs/ram3/dpf-reader.log` after opening the page: it names, for each value, the identifier
-  that gave the first reading and the ones the control unit refused. `nbt_dpf start build=30` shows which reader ran.
+  that gave the first reading and the ones the control unit refused. `nbt_dpf start build=31` shows which reader ran.
 - **Interrupted** is a status word in the data descriptions, not a counter. It may show a code, not a count.
 - **The toolbar icons** are custom images. With `--factory-flag` the DPF button keeps the factory flag; the others have
   no factory picture.
