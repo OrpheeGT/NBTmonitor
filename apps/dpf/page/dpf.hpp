@@ -16,7 +16,7 @@ public:
     Dpf() : page_(dpf_page::welcome_page), tab_(dpf_page::monitor), beat_(0), rows_(0), since_ms_(0), now_ms_(0),
             shown_ms_(0), cylinders_(dpf_page::load_cylinders(DPF_CYLINDERS)), values_(), last_(), faults_(),
             last_faults_(), car_(), actions_(), texts_() {
-        texts_.speak(dpf_page::words_of(language_));
+        texts_.speak(language_);
     }
     unsigned first() const { return dpf_page::Models::start; }
     unsigned count() const { return dpf_page::Models::size; }

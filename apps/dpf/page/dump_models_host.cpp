@@ -84,7 +84,7 @@ int main(int argc, char** argv) {
     Texts texts;
     const char* code = getenv("DPF_TEXTS");
     for (unsigned i = 0; code && i < language_count; ++i)
-        if (!strcmp(code, language_code(i))) texts.speak(words_of(i));
+        if (!strcmp(code, language_code(i))) texts.speak(i);
     const unsigned tab = !strcmp(scene, "statistics") ? statistics : monitor;
     if (strcmp(scene, "blank")) texts.compose(page, shown, example(), 0, values, tab);
     for (unsigned i = 0; i < Texts::count; ++i) printf("text %u %s\n", Texts::model(i), texts.at(i));

@@ -13,8 +13,11 @@ namespace dpf_page {
 class Texts {
 public:
     enum { count = text_end - entry_texts, bytes = 80 };
-    Texts() : words_(&words_of(english)) { clear(); }
-    void speak(const Words& words) { words_ = &words; }
+    Texts() : words_(&words_of(english)), language_(english) { clear(); }
+    void speak(unsigned language) {
+        words_ = &words_of(language);
+        language_ = language;
+    }
     const char* at(unsigned i) const { return text_[i]; }
     static unsigned model(unsigned i) { return entry_texts + i; }
 
@@ -48,7 +51,7 @@ private:
             const char* state = status & dpf::fault_failed_now ? words_->active :
                                 status & dpf::fault_confirmed ? words_->stored : words_->pending;
             snprintf(slot(entry_texts + row), bytes, "%06lX   %s", (unsigned long)(entry >> 8),
-                     fault_name(entry >> 8, words_->unnamed));
+                     fault_name(entry >> 8, words_->unnamed, language_));
             snprintf(slot(state_texts + row), bytes, "%s", state);
         }
         if (!faults.count) snprintf(slot(count_text), bytes, "%s", words_->none);
@@ -101,6 +104,7 @@ private:
 
     char text_[count][bytes];
     const Words* words_;
+    unsigned language_;
 };
 }
 #endif

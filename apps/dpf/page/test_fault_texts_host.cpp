@@ -10,11 +10,27 @@ int main() {
     assert(!strcmp(fault_name(0x000100), "Short name"));
     assert(!strcmp(fault_name(0x000400), "Quote \" and \\ and ?\?="));
     // every code of the list is found, and one it lacks keeps its built-in name, or none
-    for (unsigned i = 0; i < sizeof fault_texts / sizeof *fault_texts; ++i)
-        assert(listed_name(fault_texts[i].code) == fault_texts[i].text);
-    assert(!listed_name(0) && !listed_name(0xFFFFFF));
+    for (unsigned i = 0; i < fault_lists[english].count; ++i)
+        assert(found_in(fault_lists[english], fault_texts_en[i].code) == fault_texts_en[i].text);
+    assert(!found_in(fault_lists[english], 0) && !found_in(fault_lists[english], 0xFFFFFF));
     assert(!strcmp(fault_name(0x245700), "DPF heavily loaded, high back pressure"));
     assert(!strcmp(fault_name(0x999999), "No short text for this code"));
+    // a language's list comes first, then its built-in names; without either, the English ones
+    assert(!strcmp(fault_name(0x000100, "?", romanian), "Nume scurt"));
+    assert(!strcmp(fault_name(0x245700, "?", romanian), "DPF foarte încărcat, contrapresiune"));
+    assert(!strcmp(fault_name(0x245700, "?", french), "FAP très chargé, contre-pression"));
+    assert(!strcmp(fault_name(0x245700, "?", german), "DPF stark beladen, Gegendruck"));
+    assert(!strcmp(fault_name(0x000400, "?", german), "Quote \" and \\ and ?\?="));
+    assert(!strcmp(fault_name(0x999999, "?", french), "?"));
+    // the built-in names: the same codes in every language, in rising order
+    for (unsigned language = 0; language < language_count; ++language) {
+        const FaultList list = short_list(language);
+        assert(list.count == short_list(english).count);
+        for (unsigned i = 0; i < list.count; ++i) {
+            assert(list.names[i].code == short_list(english).names[i].code);
+            assert(!i || list.names[i - 1].code < list.names[i].code);
+        }
+    }
 
     dpf::Faults faults;
     faults.stamp_ms = 100;

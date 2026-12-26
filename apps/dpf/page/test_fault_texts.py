@@ -28,6 +28,16 @@ def names(fits):
     assert short["000600"].startswith("A made-up sens.") and short["000600"].endswith("...: short gnd"), short["000600"]
 
 
+# a name in another language: shortened its own way, never over the row's bytes, and what happened kept whole
+def other_rows(fits):
+    for language, long, ending in (("ro", "Senzor presiune diferenţială DPF: furtunuri inversate", "inversate"),
+                                   ("fr", "Capteur pression différentielle FAP: durites inversées", "inversées"),
+                                   ("de", "DPF-Differenzdrucksensor: Schläuche vertauscht", "vertauscht")):
+        short = fault_texts.one_row(long, fits, language)
+        assert fits(short) and len(short.encode("utf-8")) <= 70 and short.endswith(ending), short
+    assert not fits("ă" * 36)
+
+
 def main():
     names(fault_texts.fitting())
     with tempfile.TemporaryDirectory() as temp:
@@ -35,9 +45,12 @@ def main():
         source = folder / "names.tsv"
         lines = ["# unit, code, text"] + ["\t".join(row) for row in ROWS]
         source.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        romanian = folder / "names-ro.tsv"
+        romanian.write_text("12\t000100\tNume scurt\n", encoding="utf-8")
         table = folder / "apps/dpf/page/fault_texts.inc"
         table.parent.mkdir(parents=True)
-        assert fault_texts.write(source, table) == (6, 3)
+        assert fault_texts.write({"en": source, "ro": romanian}, table) == {"en": (6, 3), "ro": (1, 0)}
+        other_rows(fault_texts.fitting())
         program = folder / "test_fault_texts"
         subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror", "-I", ROOT, "-I", folder,
                         "-DDPF_FAULT_TEXTS", ROOT / "apps/dpf/page/test_fault_texts_host.cpp", "-o", program],
@@ -45,7 +58,7 @@ def main():
         subprocess.run([program], check=True)
         source.write_text("12\t00\tNot a code\n", encoding="utf-8")
         try:
-            fault_texts.write(source, table)
+            fault_texts.write({"en": source}, table)
         except SystemExit as error:
             assert "line 1" in str(error)
         else:

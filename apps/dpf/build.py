@@ -23,7 +23,14 @@ import qnx_toolchain as qnx
 from idrive_page import build_images, build_library, write_symbols, LANGUAGES
 
 PROGRAMS = ("nbt_sport", "nbt_dpf")
-FAULT_TEXTS = ROOT / "local/fault-texts.tsv"  # your own list of fault code names, if you have one
+# your own lists of fault code names, if you have them: fault-texts.tsv in English, the others named after it
+def fault_lists():
+    found = {}
+    for language in fault_texts.LANGUAGES:
+        path = ROOT / "local" / ("fault-texts.tsv" if language == "en" else f"fault-texts-{language}.tsv")
+        if path.is_file():
+            found[language] = path
+    return found
 
 
 def page(args, stage):
@@ -31,15 +38,15 @@ def page(args, stage):
     files = ("page.cpp", "visit.cpp", "subscriptions.cpp", "tick.cpp", "settings.cpp")
     sources = [HERE / "page/entry.cpp", *(shared / f for f in files)]
     library = stage / f"lib{NAME}.so"
-    flags, include = [], stage / "include"
-    if FAULT_TEXTS.is_file():
+    flags, include, lists = [], stage / "include", fault_lists()
+    if lists:
         table = include / "apps/dpf/page/fault_texts.inc"
         table.parent.mkdir(parents=True)
-        count, cut = fault_texts.write(FAULT_TEXTS, table)
-        print(f"Fault texts: {count} engine codes from local/{FAULT_TEXTS.name}, {cut} of them cut with ...")
+        for language, (count, cut) in fault_texts.write(lists, table).items():
+            print(f"Fault texts: {count} engine codes from local/{lists[language].name}, {cut} of them cut with ...")
         flags = ["-I", include, "-DDPF_FAULT_TEXTS"]
     else:
-        print(f"Fault texts: no local/{FAULT_TEXTS.name}, only the short built-in names")
+        print("Fault texts: no local/fault-texts*.tsv, only the short built-in names")
     nm, providers = build_library(args, library, sources, flags)
     shutil.rmtree(include, ignore_errors=True)  # in the library now: not a file of the head unit
     write_symbols(library, nm, providers, stage / "symbols.txt")
