@@ -13,7 +13,8 @@ public:
     unsigned index(const Spec& spec, unsigned metric) const {
         const unsigned count = spec.choices();
         if (!count) return 0;
-        return (settled_ & dpf::bit(metric)) ? pick_[metric] : (family_ + tried_[metric]) % count;
+        const unsigned first = family(metric) ? family_ : 0;
+        return (settled_ & dpf::bit(metric)) ? pick_[metric] : (first + tried_[metric]) % count;
     }
 
     // the unit refused it: true when another identifier of the value is left to ask
@@ -27,7 +28,7 @@ public:
     void answer(const Spec& spec, unsigned metric) {
         pick_[metric] = index(spec, metric);
         settled_ |= dpf::bit(metric);
-        if (spec.choices() > 1) family_ = pick_[metric];
+        if (spec.choices() > 1 && family(metric)) family_ = pick_[metric];
     }
 
     // values that were given up are asked again, under each of their identifiers
@@ -37,6 +38,9 @@ public:
     }
 
 private:
+    // the second identifier of the battery charge is another block, not the same value of another family
+    static bool family(unsigned metric) { return metric != dpf::battery_soc; }
+
     unsigned tried_[dpf::metric_count], pick_[dpf::metric_count];
     dpf::mask_t settled_;
     unsigned family_;

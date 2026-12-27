@@ -65,6 +65,18 @@ inline Result lamp(const uint8_t* data, unsigned size, Reading& out) {
     return kValue;
 }
 
+// 403B: the capacity the battery has left, five older ones, its quality, then the charge in it now, all in Ah.
+// the value is the charge in percent of the capacity
+enum { kChargeBytes = 14, kLeastCapacity = 20 };
+inline Result charge(const uint8_t* data, unsigned size, Reading& out) {
+    if (size < kChargeBytes) return kShape;
+    const unsigned capacity = data[0], now = data[7];
+    if (capacity < kLeastCapacity || now > capacity + capacity / 10) return kRange;
+    out.raw = (capacity << 8) | now;
+    out.value = now < capacity ? int((now * 100 + capacity / 2) / capacity) : 100;
+    return kValue;
+}
+
 // five clutches, A to E, each a signed 16 bit figure with the high byte first
 inline Result clutches(const uint8_t* data, unsigned size, Reading& out) {
     if (size != 10) return kShape;

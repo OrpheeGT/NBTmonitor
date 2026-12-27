@@ -12,6 +12,8 @@ enum { kTyreBytes = 10, kLampBytes = 9, kClutchBytes = 11, kListBytes = 12 };
 const dpf::mask_t kFollowers = (dpf::mask_t(15) << dpf::fill_b) | (dpf::mask_t(15) << dpf::rapid_b);
 // computed from other readings, so not asked for either
 const dpf::mask_t kDerived = dpf::mask_t(1) << dpf::fuel_flow;
+// the battery sensor's memory: the charge is computed from two of its figures, see reading.hpp
+const unsigned kChargeDid = 0x403B;
 struct Spec {
     const char* name;
     unsigned did, width;  // a did of zero is not read
@@ -89,7 +91,7 @@ struct Table {
             {"battery_temp", 0x428C, 2, false, 0.00923705, -50, -40, 120, {0, 0}},
             {"alternator", 0x4290, 1, false, 1, 0, 0, 255, {0, 0}},
             {"outside_temp", 0x50A6, 2, false, 0.1, -273.14, -50, 70, {0, 0}},
-            {"battery_soc", 0x43C2, 1, false, 1, -127, 0, 100, {0, 0}},
+            {"battery_soc", 0x43C2, 1, false, 1, -127, 0, 100, {kChargeDid, 0}},
             // the four wheel blocks of the tyre pressure unit, pressures in tenths of a bar
             {"tyre_1", tyres(0xDCD5), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},
             {"tyre_2", tyres(0xDCD6), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},

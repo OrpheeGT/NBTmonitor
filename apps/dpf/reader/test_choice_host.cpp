@@ -96,6 +96,33 @@ void testNames() {
 }
 }
 
+// 403B is asked where 43C2 is refused: the charge it holds over the capacity left, and no word on the car's family
+void testCharge() {
+    Table table = direct();
+    Session s(table);
+    Samples out;
+    const dpf::mask_t charge = dpf::bit(dpf::battery_soc);
+    const uint8_t memory[] = {0x62, 0x40, 0x3B, 80, 80, 80, 80, 80, 80, 90, 60, 60, 60, 60, 60, 60, 85};
+    std::vector<uint8_t> uds(memory, memory + sizeof memory);
+    assert(read(s, out, reply(table.at[dpf::soot], 1861), 500));  // the filter answers first, as the session asks
+    assert(read(s, out, bad, 1000, charge) && s.spec().did == kChargeDid);
+    assert(read(s, out, wrap(kChargeDid, uds), 2000, charge) && out.at[dpf::battery_soc].value == 75);
+    assert(s.queue(dpf::bit(dpf::ash), 3000) && s.spec().did == 0x44BD);
+
+    const Spec spec = second(table, dpf::battery_soc);
+    Reading got;
+    std::vector<uint8_t> frame = wrap(kChargeDid, std::vector<uint8_t>(uds.begin(), uds.end() - 4));
+    assert(decode(spec, &frame[0], frame.size(), got) == kShape);
+    const uint8_t odd[][3] = {{0, 60, kRange}, {60, 90, kRange}, {70, 72, kValue}};  // capacity, charge, result
+    for (unsigned i = 0; i < sizeof odd / sizeof *odd; ++i) {
+        uds[3] = odd[i][0];
+        uds[10] = odd[i][1];
+        frame = wrap(kChargeDid, uds);
+        assert(decode(spec, &frame[0], frame.size(), got) == Result(odd[i][2]));
+    }
+    assert(got.value == 100);
+}
+
 int main() {
     testNames();
     testFirstFamily();
@@ -103,5 +130,6 @@ int main() {
     testMissing();
     testLate();
     testSettled();
+    testCharge();
     puts("DPF reader identifier choice checks passed");
 }

@@ -73,6 +73,7 @@ inline Result decode(const Spec& spec, const uint8_t* p, size_t size, Reading& o
     if (what >= kEmpty) return count >= 2 && uds[0] == 0x6C ? kValue : kBad;
     if (!spec.width) return any(uds, count, spec.did, out);
     if (count < 3 || uds[0] != 0x62 || be16(uds + 1) != (spec.did & 0xFFFF)) return kBad;
+    if ((spec.did & 0xFFFF) == kChargeDid) return charge(uds + 3, count - 3, out);
     if (spec.width == kTyreBytes) return tyre(uds + 3, count - 3, spec, out);
     if (spec.width == kLampBytes) return lamp(uds + 3, count - 3, out);
     if (spec.width == kClutchBytes) return clutches(uds + 3, count - 3, out);

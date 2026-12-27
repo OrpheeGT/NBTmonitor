@@ -246,7 +246,8 @@ second list, takes fewer values or keeps only the last one is read accordingly, 
 as before. The log has `nbt_dpf list` lines: the first replies with their bytes, and each request that was refused.
 
 The values of the Engine, Turbo, Injection and Battery pages were read this way on a **B47** standing with the engine
-idling. The battery's charge (`43C2`) was not among them and may stay a dash. The fuel consumption in l/h is computed
+idling. The battery's charge (`43C2`) was not among them: where the unit refuses it, the charge is computed from
+the battery sensor's memory (`403B`), as the charge it holds over the capacity it has left. The fuel consumption in l/h is computed
 from the engine speed and the injected quantity. The DPF values have not been read through a list on a car yet; where the
 unit refuses them there, they are asked one by one as described below.
 
