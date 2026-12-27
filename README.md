@@ -101,6 +101,17 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 - Clearing fault codes: on **Fault codes**, press the button again until the bin shows (with many codes the next ones
   come first), press once more to be asked, and the next press confirms.
 
+## Switch it off with a USB stick
+
+If the page causes trouble and you have no PC at hand, a USB stick keeps it from loading:
+
+1. Put an empty file named `disable_aacp.txt` in the root of the stick, not in a folder. In the Windows command prompt,
+   with the stick as `E:`, this makes it: `type nul > E:\disable_aacp.txt`
+2. Plug the stick into the car and restart the head unit: hold the volume button for 20 seconds.
+3. NBTmonitor does not load while the stick is there. To have it back, take the stick out and restart again.
+
+This has not been tried on a car yet. To remove the app for good, use **Uninstall** in the installer.
+
 ## Compatibility
 
 - **First-generation NBT (Next Big Thing) only.** Not for NBT Evo, whatever its version (ID4, ID5 or ID6),
@@ -110,6 +121,7 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 - Not all values have been compared with a tester (ISTA).
 - Clearing fault codes has not been tried on a car yet.
 - The changes of version 1.3 were tested on an emulator only, not in a car.
+- The new car of version 1.4 has not been tried in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
