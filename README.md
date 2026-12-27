@@ -109,6 +109,7 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 - Six cylinders (N57, B57) have not been tried on a car.
 - Not all values have been compared with a tester (ISTA).
 - Clearing fault codes has not been tried on a car yet.
+- The changes of version 1.3 were tested on an emulator only, not in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
