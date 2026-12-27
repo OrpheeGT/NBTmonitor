@@ -50,6 +50,10 @@ The car on the screen reacts to your car.
 |---|---|
 | ![Lights](docs/images/screens/welcome-lights.png) | ![Open doors](docs/images/screens/welcome-open.png) |
 
+The page speaks Romanian, English, French and German:
+
+![The Welcome page in the four languages](docs/images/welcome-languages.png)
+
 ### Particulate filter (DPF)
 
 The honeycomb in the filter fills up with the soot load and changes colour. It pulses during a regeneration.
@@ -86,10 +90,13 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 - On **DPF**, press its button once more for **Statistics**.
 - Press **Option** on the iDrive controller, then **Settings**:
   - **Animations**: pick **Off** to have the engine, the turbocharger and the filter drawn still.
-  - **Language**: **Română**, **English**, **Français** or **Deutsch**. It shows after a reboot. The names of the fault
-    codes stay in English.
+  - **Language**: **Română**, **English**, **Français** or **Deutsch**. The page starts in English; the language picked
+    shows after a reboot, also in the names of about 90 common fault codes.
   - **Reboot**, then **Yes, reboot**: restarts the head unit (not tried on a car yet; if nothing happens, hold the
     volume button for 20 seconds).
+
+![The Settings menu under Option: an illustration](docs/images/settings-menu.png)
+
 - Values appear within a few seconds. A `--` means there is no value or the control unit does not give it.
 - Clearing fault codes: on **Fault codes**, press the button again until the bin shows (with many codes the next ones
   come first), press once more to be asked, and the next press confirms.
