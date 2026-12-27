@@ -56,6 +56,18 @@ static void silentCar() {
     assert(!kmh.due(3900900, 0, 1000) && kmh.due(3901000, 0, 1000));
 }
 
+// asked once: no second request without a reply, and a change that comes late still counts
+static void askedOnce() {
+    Poll doors;
+    assert(doors.due(1000, 0, 0) && !doors.due(1100, 0, 0) && doors.expire(6000));
+    assert(!doors.due(90000, 0, 0) && doors.answered());
+    assert(!doors.due(91000, 90000, 0));
+    doors.refresh();
+    assert(!doors.due(92000, 90000, 0) && doors.due(92000, 0, 0));
+    doors.blur();
+    assert(doors.answered());
+}
+
 static void partialRecovery() {
     Sample v[5] = {}, d[5] = {};
     Permission want = {1000, 9};
@@ -83,6 +95,7 @@ int main() {
     assert(!refusedField("S2 refused 900 8 extra\n", 1040, 100));
     quietValues();
     silentCar();
+    askedOnce();
     partialRecovery();
     puts("Sport quiet CDS values and partial CDS recovery passed");
 }

@@ -25,10 +25,11 @@ public:
     unsigned pages() const { return dpf_page::page_count; }
     const char* title() const { return dpf_page::words_of(language_).pages[page_]; }
     const Feed* feed(unsigned i) const {
+        // asked once per visit: asking again and again for what a car does not answer can hold the screen up
         static const Feed feeds[dpf_page::Car::feeds] = {
-            {"controls.lights", 200, 2000, false}, {"controls.headlights", 200, 2000, false},
-            {"sensors.doors", 200, 2000, false}, {"sensors.trunk", 200, 2000, false},
-            {"sensors.lid", 200, 2000, false}, {"controls.turnSignal", 50, 2000, false}};
+            {"controls.lights", 200, 0, false}, {"controls.headlights", 200, 0, false},
+            {"sensors.doors", 200, 0, false}, {"sensors.trunk", 200, 0, false},
+            {"sensors.lid", 200, 0, false}, {"controls.turnSignal", 50, 0, false}};
         return i < dpf_page::Car::feeds ? &feeds[i] : 0;
     }
     void deliver(unsigned i, const char* text, uint64_t ms) { car_.deliver(i, text, ms); }

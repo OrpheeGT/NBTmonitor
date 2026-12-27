@@ -31,8 +31,9 @@ Its messages go to the reader log. Name it in `installer/core/app.js` and `tools
 
 Return pointers to stable `Feed` entries from `feed(i)`, starting at zero and ending at null or eight entries.
 Use distinct additional property names. For example, `{"sensors.fuel", 700, 900, true}` requests 700 ms
-notifications, a GET after 900 ms of quiet and first-text logging. Subscriptions start on a live tick at least
-3 s after creation and stay registered. A 5 s GET timeout pauses polling until a callback, refresh or re-entry.
+notifications, a GET after 900 ms of quiet and first-text logging. A quiet time of 0 sends one GET per visit and
+then relies on the notifications. Subscriptions start on a live tick at least 3 s after creation and stay
+registered. A 5 s GET timeout pauses polling until a callback, refresh or re-entry.
 The first ambiguous reply after timeout or blur with a pending GET only settles the request.
 
 Clear feed state in `enter()` on each visit. In `deliver(i, text, stamp_ms)`, store values and monotonic

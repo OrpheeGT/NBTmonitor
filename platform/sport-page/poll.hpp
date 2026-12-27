@@ -7,11 +7,13 @@
 namespace sport_page {
 class Poll {
 public:
-    Poll() : asked_(0), pending_(0), misses_(0), disabled_(false), stale_(false) {}
+    Poll() : asked_(0), pending_(0), misses_(0), disabled_(false), stale_(false), once_(false) {}
 
+    // quiet_ms 0 asks once, then the car's change events are enough: no reply is waited for or thrown away
     bool due(uint64_t now, uint64_t received, unsigned quiet_ms) {
         const uint64_t latest = received > asked_ ? received : asked_;
-        if (!now || pending_ || disabled_ || recent(now, latest, quiet_ms)) return false;
+        once_ = !quiet_ms;
+        if (!now || pending_ || disabled_ || (once_ ? latest != 0 : recent(now, latest, quiet_ms))) return false;
         if (misses_ && recent(now, asked_, retry_ms())) return false;
         asked_ = pending_ = now;
         return true;
@@ -21,7 +23,7 @@ public:
     // A value that this car does not have is not asked for without end.
     bool expire(uint64_t now) {
         if (!pending_ || now < pending_ || now - pending_ < timeout_ms) return false;
-        stale_ = true;
+        stale_ = !once_;
         disabled_ = ++misses_ >= max_misses;
         pending_ = 0;
         return true;
@@ -33,7 +35,7 @@ public:
     }
 
     // GET replies and changes share a delegate, so the first ambiguous callback only settles the request
-    void blur() { if (pending_) stale_ = true; }
+    void blur() { if (pending_ && !once_) stale_ = true; }
     bool answered() {
         const bool accept = !stale_;
         if (stale_) asked_ = 0;
@@ -51,7 +53,7 @@ private:
     }
     uint64_t asked_, pending_;
     unsigned misses_;
-    bool disabled_, stale_;
+    bool disabled_, stale_, once_;
 };
 
 struct Permission {
