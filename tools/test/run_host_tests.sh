@@ -26,6 +26,8 @@ for t in test_wire_host test_demand_host test_session_host test_choice_host test
     g++ -std=c++11 $F "$DPF/reader/$t.cpp" -o "$t"
     run "$t"
 done
+g++ -std=c++11 $F -pthread "$DPF/reader/test_enet_host.cpp" -o test_enet_host
+run test_enet_host
 g++ -std=c++11 $F "$DPF/reader/test_profile_host.cpp" -o test_profile_host
 echo "== test_profile_host"
 ./test_profile_host "$DPF/dids.cfg"

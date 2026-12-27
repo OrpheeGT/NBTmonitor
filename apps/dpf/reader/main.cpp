@@ -5,6 +5,7 @@
 #include "apps/dpf/reader/profile.hpp"
 #include "apps/dpf/reader/transport.hpp"
 #include "apps/dpf/reader/diagnostics.hpp"
+#include "apps/dpf/reader/enet.hpp"
 
 namespace dpf_reader {
 namespace {
@@ -40,7 +41,9 @@ Status run(Transport& tunnel, const Table& table) {
             fprintf(stderr, "nbt_dpf invalid demand or clock\n");
             return kLocal;
         }
-        const bool want = mask != kIdle, restart = restartAsked(now_ms);
+        const bool want = mask != kIdle;
+        // the unit's own server first, the diagnostic tunnel only when that does not restart it
+        const bool restart = restartAsked(now_ms) && restartOwnUnit("127.0.0.1", kEnetPort, kEnetWaitMs, stderr);
         if (want && mask != asked) fprintf(stderr, "nbt_dpf page asks mask=%llX\n", asked = mask);
         if (want) wanted_ms = now_ms;
         if (want || restart) {  // the Option menu may ask for a restart while nothing is read

@@ -78,7 +78,7 @@ def dpf_program(binary):
     reader = HERE / "reader"
     sources = [reader / "main.cpp", reader / "transport.cpp", most / "dsi_client.cpp", most / "most/client.cpp"]
     command = [qnx.tool("qcc"), *qnx.CXX_FLAGS, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
-               *(path.as_posix() for path in sources), "-o", binary.as_posix(), "-lm"]
+               *(path.as_posix() for path in sources), "-o", binary.as_posix(), "-lm", "-lsocket"]
     subprocess.run(command, cwd=binary.parent, check=True)
 
 

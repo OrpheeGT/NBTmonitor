@@ -21,10 +21,11 @@ a reboot; the line under the languages says so and leads to **Reboot**. The name
 `panel/words_*.py` (images) and `page/words.hpp` (written by the page code).
 
 **Option > Settings > Reboot > Yes, reboot** restarts the head unit. It asks for the same diagnostic hard reset
-as the installer's Restart NBT (`11 01` to the unit's address `63`), but the page has no cable to the car's gateway, so
-`nbt_dpf` sends it on the MOST diagnostic tunnel the values are read through. **This was not tried on a head unit**: if
-it does not restart, hold the volume button for 20 seconds. The reader's log says what the unit answered. A restart
-asked for this way is not counted as a failed start of the page.
+as the installer's Restart NBT (`11 01` to the unit's address `63`). The page has no cable to the car's gateway, so
+`nbt_dpf` asks the unit's own diagnostic server (`127.0.0.1`, port `6801`). If that does not restart it, the request
+goes on the MOST diagnostic tunnel the values are read through, which an F15 refused (`nrc=11`). **The first way was
+not tried on a head unit**: if nothing happens, hold the volume button for 20 seconds. The reader's log says what
+the unit answered. A restart asked for this way is not counted as a failed start of the page.
 
 How many cylinders the engine has, four (the default) or six, is picked in the installer on the PC. The build makes
 each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer puts
