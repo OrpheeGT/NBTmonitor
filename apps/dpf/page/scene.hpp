@@ -5,6 +5,10 @@
 #include "apps/dpf/page/motion.hpp"
 
 namespace dpf_page {
+// what opens on the car, in the order of the door bits, then the bonnet and the boot
+enum Part { front_left_door, front_right_door, rear_left_door, rear_right_door, bonnet_lid, boot_lid, car_openings };
+enum { swing_steps = 3 };  // of a swing, from shut to wide open
+
 struct Scene {
     unsigned doors;  // open doors: bit 0 front left, 1 front right, 2 rear left, 3 rear right
     bool lights, hood, boot;  // hood and boot: the bonnet and the trunk are open
@@ -12,8 +16,17 @@ struct Scene {
     unsigned turns;           // indicators lit in this beat: bit 0 left, bit 1 right
     unsigned dialog;
     unsigned cylinders;  // of the engine, as the driver set it
+    int swing[car_openings];  // the step each part is seen at while it swings, below 0 as the car says it
     Scene() : doors(0), lights(false), hood(false), boot(false), cabin(false), turns(0), dialog(no_dialog),
-              cylinders(4) {}
+              cylinders(4) {
+        for (unsigned i = 0; i < car_openings; ++i) swing[i] = -1;
+    }
+    // the step a part is seen at: 0 shut, swing_steps wide open
+    unsigned swung(unsigned part) const {
+        if (swing[part] >= 0) return swing[part];
+        const bool open = part == boot_lid ? boot : part == bonnet_lid ? hood : (doors >> part) & 1;
+        return open ? swing_steps : 0;
+    }
 };
 
 // tenths of a bar: low under 1.8 bar, or 0.4 bar and more under the highest wheel
@@ -36,42 +49,40 @@ inline unsigned tyre_picture(const Values& v, unsigned wheel) {
     return tenths <= 40 ? 28 + tenths - 18 : 51;
 }
 
-// the colour of a wheel's tyre: 0 without a reading, 1 green, 2 red where its pressure is shown in red
-inline unsigned tyre_state(const Values& v, unsigned wheel) {
-    const unsigned shown = tyre_picture(v, wheel);
-    if (!shown) return 0;
-    return shown >= 28 && shown < 51 ? 1 : 2;
+// a door that faces the driver: closed, closed under the cabin's light, or a step of its swing
+inline unsigned near_door(unsigned first, unsigned step, bool cabin) {
+    return first + (step ? step + 1 : unsigned(cabin));
 }
 
-// the three models of the big digits show the tyres here, those of the rear wheels their side's indicators,
-// and the left one the cabin's light, on when the unit says so or a door is open
-inline void tyre_images(unsigned* ids, const Values& v, const Scene& scene) {
-    unsigned state[4];
-    for (unsigned wheel = 0; wheel < 4; ++wheel) state[wheel] = tyre_state(v, wheel);
-    const unsigned rear_left = scene.cabin || scene.doors ? cabin_colours : tyre_colours;
-    ids[percent - backdrop] = rear_left + state[2] + 3 * (scene.turns & 1);
-    ids[percent + 1 - backdrop] = tyre_colours + 6 + state[3] + 3 * ((scene.turns >> 1) & 1);
-    ids[percent + 2 - backdrop] = tyre_colours + 12 + 3*state[0] + state[1];
+// the indicators of the sides lit in this beat, nothing of the big digits' blank while they are dark
+inline unsigned indicator_picture(unsigned turns, unsigned driver_door) {
+    if (!turns) return big_digits + 11;
+    if (driver_door && (turns & 1)) return car_indicators + 3 + (turns == 3);
+    return car_indicators + turns - 1;
 }
 
-// what the model of a wheel shows while something is open: its door, the bonnet by the front left, the trunk
-// by the rear left, and the badge of the closed bonnet by the front left
-inline unsigned open_picture(const Scene& scene, unsigned wheel) {
-    const unsigned door = (scene.doors >> wheel) & 1;
-    if (wheel == 0) return car_parts + (scene.hood ? 2 : 0) + door;
-    if (wheel == 1) return car_parts + (door ? 4 : 5);
-    if (wheel == 2 && scene.boot) return car_parts + (door ? 8 : 7);
-    return car_parts + (door ? (wheel == 2 ? 6 : 9) : 10);
-}
-
-// the pressures leave the picture while anything is open, the tyres keep their colour
+// the welcome page: the car's parts over its backdrop, each on a model of its own, and a pressure at each corner.
+// the cabin's light is on when the unit says so or a door is open
 inline void welcome_images(unsigned* ids, const Values& v, const Scene& scene) {
-    static const unsigned slots[4] = {moving, picture, load, photo};
-    const bool shut = !scene.doors && !scene.hood && !scene.boot;
-    for (unsigned wheel = 0; wheel < 4; ++wheel)
-        ids[slots[wheel] - backdrop] =
-            shut ? tyre_pictures + tyre_block*wheel + tyre_picture(v, wheel) : open_picture(scene, wheel);
-    tyre_images(ids, v, scene);
+    const unsigned front = scene.swung(front_left_door), rear = scene.swung(rear_left_door);
+    const unsigned far_front = scene.swung(front_right_door), far_rear = scene.swung(rear_right_door);
+    const unsigned boot = scene.swung(boot_lid);
+    const bool cabin = scene.cabin || front || rear || far_front || far_rear;
+    ids[photo - backdrop] = cabin ? unsigned(car_cabin) : unsigned(no_filter);
+    ids[load - backdrop] = near_door(car_rear_left, rear, cabin);
+    ids[percent - backdrop] = car_bonnet + scene.swung(bonnet_lid);
+    ids[percent + 1 - backdrop] = near_door(car_front_left, front, cabin);
+    ids[percent + 2 - backdrop] = indicator_picture(scene.turns, front);
+
+    ids[corr_cells + near_front_box - backdrop] = tyre_pictures + tyre_picture(v, 0);
+    ids[corr_cells + far_front_box - backdrop] = tyre_pictures + tyre_block + tyre_picture(v, 1);
+    ids[moving - backdrop] = tyre_pictures + 2 * tyre_block + tyre_picture(v, 2);
+    ids[picture - backdrop] = tyre_pictures + 3 * tyre_block + tyre_picture(v, 3);
+
+    ids[corr_cells + far_doors_box - backdrop] = far_front || far_rear
+        ? car_far_doors + (swing_steps + 1) * far_front + far_rear - 1 : unsigned(corr_blank);
+    const unsigned lid = boot == swing_steps && scene.lights ? unsigned(swing_steps) : boot - 1;
+    ids[corr_cells + boot_box - backdrop] = boot ? car_boot + lid : unsigned(corr_blank);
     ids[0] = welcome_backdrop + (scene.lights ? 1 : 0);
     ids[split_backdrop - backdrop] = welcome_split;
 }

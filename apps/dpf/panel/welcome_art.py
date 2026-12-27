@@ -19,6 +19,8 @@ PAGES = ("DPF", "Engine", "Turbo", "Injection", "Battery", "Gearbox", "Faults")
 LINK = "www.tiktok.com/@hucraftro"
 NOTICE = "For personal use. Not for sale."
 TEXT, LINE = "#dfe4ea", (96, 106, 120, 200)
+# the room of a step's lines: beside the car they end before the pressures of its front wheels
+BESIDE_CAR, ALONE = 248, 330
 
 
 # translated words that have a room shrink to it
@@ -29,7 +31,7 @@ def write(image, x, baseline, text, size, color=WHITE, weight="Medium", anchor="
     ImageDraw.Draw(image).text((x, baseline), text, color, font=font(size, weight), anchor=anchor)
 
 
-def how_to(image):
+def how_to(image, room):
     write(image, 20, 34, HEADLINE, 30, WHITE, "Bold", room=420)
     write(image, 20, 76, "How to use", 26, AMBER, "Bold", room=250)
     for n, lines in enumerate(STEPS):
@@ -38,8 +40,8 @@ def how_to(image):
         dot.dot(12, 12, 11)
         dot.draw.text((48, 50), str(n + 1), WHITE, font=font(60, "Bold"), anchor="mm")
         image.alpha_composite(dot.result(), (20, top + 10))
-        write(image, 54, top + 19, lines[0], 22, TEXT, room=330)
-        write(image, 54, top + 42, lines[1], 22, TEXT, room=330)
+        write(image, 54, top + 19, lines[0], 22, TEXT, room=room)
+        write(image, 54, top + 42, lines[1], 22, TEXT, room=room)
 
 
 def hexagon(middle, radius):
@@ -76,25 +78,18 @@ def page_marks(image):
         write(image, middle, 367, name, 17, "#c3cad3", "Medium", "ms", room=63)
 
 
-# the closed car, with its lamps lit when the real ones are on; what opens and the pressures lie above it.
-# the beams keep finer shades than the rest, so that they fade without rings
+# the closed car without its near doors and bonnet lines, its lamps lit when the real ones are on; the doors, the
+# bonnet, what opens and the pressures lie above it
 def backdrop(lights):
-    image = car_art.layer("car")
-    car_art.unlit_lamps(image)
-    how_to(image)
+    image = car_art.layer("body-lit" if lights else "body")
+    how_to(image, BESIDE_CAR)
     signature(image)
     page_marks(image)
-    image = fewer_shades(image, 20, 10)
-    if lights:
-        lit = fewer_shades(car_art.head_lamps(), 8, 12)
-        lit.alpha_composite(image)
-        car_art.lamps(lit)
-        image = lit
-    return image
+    return fewer_shades(image, 12, 8)
 
 
 def split_backdrop():
     image = Image.new("RGBA", (690, 374))
-    how_to(image)
+    how_to(image, ALONE)
     signature(image)
     return fewer_shades(image, 20, 10)

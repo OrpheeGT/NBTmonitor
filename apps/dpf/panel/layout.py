@@ -28,17 +28,19 @@ BASES = {"big": 55100, "monitor": 55130}
 FACTORY_FLAG = 56892
 # right of the filter's middle, so that two digits and the percent sign are centred under it
 PERCENT_AT = tuple(at + offset for at, offset in zip(honeycomb.AT, honeycomb.PERCENT_AT))
-# the big digits sit low in their three models, whose shared size reaches a wheel of the car from each
-BIG_SIZE, BIG_AT = (582, 224), (21, 150)
+# the big digits sit low in their three models, whose shared size reaches the parts of the car they also show
+BIG_SIZE, BIG_AT = (584, 246), (23, 172)
 BIG_END, BIG_LINE = 92, 60  # the large cells end here, beside the unit, on the baseline of 60 high ones
 FIGURE_AT = (BIG_AT[0], BIG_AT[1] + BIG_LINE - GLYPHS["big"][1])
 SOOT_PERCENT = (36, "big", 3, False, PERCENT_AT[0] - BIG_AT[0], PERCENT_AT[1] - BIG_AT[1])
 # a model has one size, so that each picture of it is padded to the slot that holds all of them
-HONEYCOMB_SLOT = (*honeycomb.AT, 730, 290)  # the filter's photo and soot load, and by the car's rear wheels
-PICTURE_SLOT = (*art.SLOT, *art.SIZE)        # also by the car's front right wheel, pills and notices
-MOVING_SLOT = (*art.MOVING_AT, 420, 356)     # also by the car's front left wheel
-# the slot of the model at each wheel of the car
-WHEEL_SLOTS = (MOVING_SLOT, PICTURE_SLOT, HONEYCOMB_SLOT, HONEYCOMB_SLOT)
+HONEYCOMB_SLOT = (*honeycomb.AT, 730, 290)  # the filter's photo and soot load; the cabin's light and a rear door
+PICTURE_SLOT = (*art.SLOT, 746, 298)        # pages' pictures, pills and notices; a rear wheel's pressure
+MOVING_SLOT = (*art.MOVING_AT, 674, 356)    # what moves on a page; the other rear wheel's pressure
+# the boxes of the cylinders reach the pressures of the front wheels and, on the welcome page, the far doors and the
+# boot: their pictures have one size, with the box of the cylinder at CORRECTION_AT in it
+CORRECTION_SIZE, CORRECTION_AT, CORRECTION_TOP = (300, 283), (42, 249), 253
+NEAR_FRONT, FAR_FRONT, FAR_DOORS, BOOT = 0, 1, 3, 5  # the boxes the welcome page uses
 
 def fitted(image, slot, at=None):
     x, y = at or slot[:2]
@@ -53,13 +55,21 @@ def big_slot(model):
     return (SOOT_PERCENT[4] + BIG_END - (model + 1)*width, SOOT_PERCENT[5] - BIG_LINE + 4, *BIG_SIZE)
 
 
+def correction_slot(box):
+    x = injectors.BOXES[box] - parts.CORRECTION[0]//2 - CORRECTION_AT[0]
+    return (x, CORRECTION_TOP - CORRECTION_AT[1], *CORRECTION_SIZE)
+
+
+# the slot of the model that shows each part of the car, and of each wheel's pressure: front left, front right,
+# rear left and rear right
+CAR_SLOTS = {"cabin": HONEYCOMB_SLOT, "rear-left": HONEYCOMB_SLOT, "bonnet": big_slot(0), "front-left": big_slot(1),
+             "turn": big_slot(2), "far": correction_slot(FAR_DOORS), "boot": correction_slot(BOOT)}
+PILL_SLOTS = (correction_slot(NEAR_FRONT), correction_slot(FAR_FRONT), MOVING_SLOT, PICTURE_SLOT)
+
+
 def cropped(image, slot):
     x, y, w, h = slot
     return image.crop((x, y, x + w, y + h))
-
-
-def within(box, slot):
-    return box[0] - slot[0], box[1] - slot[1], box[2] - slot[0], box[3] - slot[1]
 
 
 def png(image):
@@ -115,7 +125,8 @@ class Panel(SportPanel):
         self.add(55301, [icons.toolbar_engine(), icons.toolbar_turbo(), icons.toolbar_injector(),
                          icons.toolbar_battery()])
         self.add(55400, [art.backdrop(page, split) for page in art.PAGES for split in (False, True)])
-        self.add(55410, [art.blank_picture(), *(art.picture(page, cylinders=self.cylinders) for page in art.PAGES)])
+        pictures = [art.blank_picture(), *(art.picture(page, cylinders=self.cylinders) for page in art.PAGES)]
+        self.pad(55410, pictures, PICTURE_SLOT)
         self.pad(55420, art.charges(), MOVING_SLOT, art.MOVING_AT)
         self.pad(55440, motion.soot(), MOVING_SLOT, art.MOVING_AT)
         self.pad(55444, motion.burn(), MOVING_SLOT, art.MOVING_AT)
@@ -125,8 +136,8 @@ class Panel(SportPanel):
         self.add(55510, [parts.plus(*GLYPHS["monitor"])])
         self.add(55511, parts.wide_digits(*GLYPHS["monitor"]))
         self.pad(55530, parts.points(*GLYPHS["big"], stroke=2), (0, 0, *BIG_SIZE), FIGURE_AT)
-        self.add(55600, parts.correction_marks())
-        self.add(55610, parts.corrections())
+        self.pad(55600, parts.correction_marks(), (0, 0, *CORRECTION_SIZE), CORRECTION_AT)
+        self.pad(55610, parts.corrections(), (0, 0, *CORRECTION_SIZE), CORRECTION_AT)
 
     # the welcome page, the fault codes, the last buttons, the state of a regeneration and the notices
     def install_extras(self):
@@ -135,42 +146,39 @@ class Panel(SportPanel):
         self.add(55305, [icons.toolbar_welcome(), icons.toolbar_faults(), icons.toolbar_gearbox(),
                          icons.toolbar_clear()])
         self.install_car()
-        self.add(55820, [notices.regeneration_pill(state) for state in ("off", "on", "blocked")])
-        self.add(55830, notices.notices())
+        self.pad(55820, [notices.regeneration_pill(state) for state in ("off", "on", "blocked")], PICTURE_SLOT)
+        self.pad(55830, notices.notices(), PICTURE_SLOT)
 
-    # what opens on the car, and the pressure beside each wheel
+    # the parts of the car, each on its model, and the pressure at each corner
     def install_car(self):
-        for i, (image, wheel) in enumerate(zip(car_art.opened(), car_art.OPENED_BY)):
-            self.cut(55800 + i, [image], WHEEL_SLOTS[wheel])
-        # the tyres are on the models of the big digits, apart from the figures so that they take little space
-        for model, pictures in enumerate(car_art.tyre_colours()):
-            slot = big_slot(model)
-            small = [indexed.tyre(cropped(image, slot), lamps and cropped(lamps, slot)) for image, lamps in pictures]
-            self.add(56400 + 6*model, small)
-            if model == 0:  # the same again with the cabin lit
-                light = cropped(car_art.cabin_light(), slot)
-                self.add(56421, [indexed.glowing(image, light, car_art.WARM, car_art.GLOW, car_art.STEPS)
-                                 for image in small])
-        for wheel, slot in enumerate(WHEEL_SLOTS):
-            badge = car_art.badge_box() if wheel == 0 else None
-            self.add(56000 + 100*wheel, [indexed.pressure(cropped(image, slot), badge and within(badge, slot))
-                                         for image in tyre_art.pictures(wheel)])
+        for part, (first, names) in car_art.PARTS.items():
+            pictures = []
+            for name in names:
+                image, (x, y, w, h) = car_art.layer(name), CAR_SLOTS[part]
+                left, top, right, bottom = image.getbbox()
+                assert x <= left and y <= top and right <= x + w and bottom <= y + h, (name, image.getbbox())
+                pictures.append(indexed.quantized(cropped(image, CAR_SLOTS[part]), indexed.LAYER_COLORS))
+            self.add(first, pictures)
+        pills = tyre_art.pills()
+        for wheel, (slot, at) in enumerate(zip(PILL_SLOTS, tyre_art.PILLS)):
+            self.add(56000 + 100*wheel, [indexed.pressure(fitted(pill, slot, at)) for pill in pills])
 
     def generate(self, target):
         self.install()
-        # the description installs the welcome page without any value: a dash beside each wheel
+        # the description installs the welcome page without any value: the shut car and a dash at each corner
         self.place(32, 55004, 0, 0)
-        self.place(34, 56300, *HONEYCOMB_SLOT[:2])
-        self.place(35, 56200, *HONEYCOMB_SLOT[:2])
+        self.place(34, 55011, *HONEYCOMB_SLOT[:2])
+        self.place(35, car_art.PARTS["rear-left"][0], *HONEYCOMB_SLOT[:2])
         # the other pages' picture, and what moves on every page, lie under the centre value
-        self.place(59, 56100, *PICTURE_SLOT[:2])
-        self.place(60, 56000, *MOVING_SLOT[:2])
-        for i in range(3):  # the big digits start as tyres without a colour
-            self.place(SOOT_PERCENT[0] + i, 56400 + 6*i, *big_slot(i)[:2])
+        self.place(59, 56300, *PICTURE_SLOT[:2])
+        self.place(60, 56200, *MOVING_SLOT[:2])
+        for i, image in enumerate((car_art.PARTS["bonnet"][0], car_art.PARTS["front-left"][0], 55111)):
+            self.place(SOOT_PERCENT[0] + i, image, *big_slot(i)[:2])
         for group in monitor(False)[1]:
             self.group(*group)
-        for model, x in enumerate(injectors.BOXES, 61):
-            self.place(model, 55601, x - parts.CORRECTION[0]//2, 253)
+        for box in range(len(injectors.BOXES)):
+            image = {NEAR_FRONT: 56000, FAR_FRONT: 56100}.get(box, 55601)
+            self.place(61 + box, image, *correction_slot(box)[:2])
         self.beside_split_screen()
         labels.add(self.tree)
         return self.save(target)

@@ -63,21 +63,23 @@ static void limits() {
     assert(id(m.ids, percent+1) == big_digits && id(m.ids, percent+2) == big_digits + 1);
 }
 
-// the installed state is the welcome page without any value: a dash beside each wheel
+// the installed state is the welcome page without any value: the shut car and a dash at each corner
 static void blankAndButtons() {
     sport_page::Dpf screen;
     unsigned empty[64], ids[64];
     screen.blank(empty);
     assert(screen.first() == 32 && screen.count() == 35 && !screen.readings() && screen.program());
     assert(id(empty, backdrop) == welcome_backdrop && id(empty, split_backdrop) == welcome_split);
-    assert(id(empty, moving) == tyre_pictures && id(empty, picture) == tyre_pictures + tyre_block);
-    assert(id(empty, load) == tyre_pictures + 2*tyre_block && id(empty, photo) == tyre_pictures + 3*tyre_block);
+    assert(id(empty, moving) == tyre_pictures + 2*tyre_block && id(empty, picture) == tyre_pictures + 3*tyre_block);
+    assert(id(empty, photo) == no_filter && id(empty, load) == car_rear_left);
     assert(id(empty, soot_cells) == monitor_digits + 11 && id(empty, soot_cells+2) == monitor_digits + 22);
-    assert(id(empty, percent) == tyre_colours && id(empty, percent+1) == tyre_colours + 6u);
-    assert(id(empty, percent+2) == tyre_colours + 12u && id(empty, corr_cells) == corr_blank);
+    assert(id(empty, percent) == car_bonnet && id(empty, percent+1) == car_front_left);
+    assert(id(empty, percent+2) == big_digits + 11);
+    assert(id(empty, corr_cells) == tyre_pictures && id(empty, corr_cells+1) == tyre_pictures + tyre_block);
+    assert(id(empty, corr_cells+far_doors_box) == corr_blank && id(empty, corr_cells+boot_box) == corr_blank);
     // the backdrops and the large pictures are written before the figures
     for (unsigned slot = backdrop; slot <= last_slot; ++slot) {
-        const bool large = slot <= load || slot == picture || slot == moving;
+        const bool large = slot <= percent + 1 || slot == picture || slot == moving;
         assert(screen.early(slot - backdrop) == large);
     }
     screen.select(SportData(), ids);

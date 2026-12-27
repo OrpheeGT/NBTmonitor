@@ -37,15 +37,22 @@ enum Image {
     points = 55500, plus_sign = 55510, wide_digits = 55511, big_points = 55530,
     corr_dash = 55600, corr_blank = 55601, corr_below = 55602, corr_above = 55603,
     corr_values = 55610,     // -4.00 to 4.00 milligrams in steps of 0.05
-    car_parts = 55800,       // the badge and what opens on the car, each on the model of the wheel next to it
     regen_pills = 55820,     // not running, running, blocked
     dialogs = 55830,         // ask to clear, clearing
-    tyre_pictures = 56000,   // a block of tyre_block pictures for each wheel
-    tyre_colours = 56400,    // six of the rear left tyre with the left indicators, six of the right, nine front
-    cabin_colours = 56421    // the six of the rear left tyre again, over the light of the cabin
+    // the parts of the car of the welcome page, layers of light over its backdrop
+    car_cabin = 55900,       // the light of the cabin
+    car_front_left = 55910,  // closed, closed under the cabin's light, then the steps of its swing
+    car_rear_left = 55920,   // as the front left
+    car_bonnet = 55930,      // closed, then the steps of its swing
+    car_far_doors = 55940,   // both on one picture: (swing_steps + 1) steps of the front right times the rear right's
+    car_boot = 55960,        // the steps of its swing, then wide open with its lamp lit
+    car_indicators = 55970,  // left, right, both, then left and both with the driver's door open
+    tyre_pictures = 56000    // a block of tyre_block pressures for each wheel
 };
 enum { load_steps = 10, soot_full_tenths = 450 };
 enum { tyre_block = 100 };
+// the box of the cylinders that shows each of these on the welcome page
+enum { near_front_box = 0, far_front_box = 1, far_doors_box = 3, boot_box = 5 };
 enum { charge_steps = 10, corr_limit = 400, corr_step = 5, corr_count = 2 * corr_limit / corr_step + 1 };
 enum { standard_hpa = 1013 };  // the ambient pressure assumed while the control unit does not give it
 enum { soot_frames = 4, burn_frames = 4, spin_phases = 4 };

@@ -41,20 +41,22 @@ design; the head unit writes the texts in its own font. Nothing here shows a rea
 
 ## Welcome
 
-A short guide, the HUCraft mark and link, and the see-through car seen from above with its cabin, and the
-pressure and the colour of each tyre.
+A short guide, the HUCraft mark and link, and a see-through F10 saloon seen from its front left, with the pressure of
+each tyre in a corner: the front wheels left of the car, the rear ones right of it, the far side above the near one.
 
 | What the car does | What the picture does | Source |
 |---|---|---|
-| lights on | two head beams, both head lamps and both tail lamps light up | CDS `controls.lights`, `controls.headlights` |
-| indicators or hazard lights | amber lamps flash on that side, front and rear | CDS `controls.turnSignal` |
+| lights on | both head lamps light with their beams, and the near tail lamp | CDS `controls.lights`, `controls.headlights` |
+| indicators or hazard lights | amber lamps flash on that side; on the far side only the front ones | CDS `controls.turnSignal` |
 | a door opens | that door swings out, and a warm light fills the cabin | CDS `sensors.doors` |
-| the interior light is switched on | the same warm light | the light and footwell unit (FRM) |
-| the bonnet opens | it lifts, with its badge | CDS `sensors.lid` |
-| the trunk opens | its lid lifts | CDS `sensors.trunk` |
-| a tyre's pressure is right | the tyre turns green | the tyre pressure unit |
-| a tyre is low | tyre and pill turn red: under 1.8 bar, or 0.4 bar and more under the highest | the tyre pressure unit |
-| a tyre is over 4 bar | tyre and pill turn red | the tyre pressure unit |
+| the interior light is switched on | the same warm light and the two roof lamps | the light and footwell unit (FRM) |
+| the bonnet opens | it lifts on its struts | CDS `sensors.lid` |
+| the trunk opens | its lid lifts, and a lamp in it lights with the head lamps | CDS `sensors.trunk` |
+| a tyre's pressure is right | its figure is framed in green | the tyre pressure unit |
+| a tyre is low | frame and figure turn red: under 1.8 bar, or 0.4 bar and more under the highest | the tyre pressure unit |
+| a tyre is over 4 bar | frame and figure turn red | the tyre pressure unit |
+
+A door, the bonnet and the trunk lid take a few steps to open or close; with Animations off they are drawn at once.
 
 The values of `controls.turnSignal` are not documented: the page takes 1 as left, 2 as right and 3 or more as both,
 and was not checked further on a car. On one F10, lamps drawn as soon as the car reported them ran opposite to the
@@ -67,10 +69,10 @@ front interior light (`22 D57C`, from its data description), about once a second
 tried on a car.** If the unit does not answer, only an open door lights the cabin of the picture. `dpf-reader.log` has
 a `did=D57C` line with the reply at the first reading and at each of the first changes.
 
-The pressures leave the picture while anything is open, and the tyres keep their colour. A wheel without a fresh
-reading, as just after another page, shows the last pressure read for it, until it is read again: what you see may then
-be old. A wheel not read yet shows `--` and keeps the colour of the drawing. The page shows `<1.0` under 1 bar and `>4.0`
-over 4 bar. Pressures need sensors in the wheels: a car that only has the flat tyre indicator measures none.
+The pressures stay on the picture while something is open. A wheel without a fresh reading, as just after another page,
+shows the last pressure read for it, until it is read again: what you see may then be old. A wheel not read yet shows
+`--` in a grey frame. The page shows `<1.0` under 1 bar and `>4.0` over 4 bar. Pressures need sensors in the wheels: a
+car that only has the flat tyre indicator measures none.
 
 The tyre pressure unit sends an absolute pressure, so the page takes 1 bar off it for the air around. On one F10 the
 sent figures were 1.0 bar over those of the car's own Vehicle status page. The page was not compared with a gauge: go by

@@ -6,6 +6,7 @@
 #include "apps/dpf/page/actions.hpp"
 #include "apps/dpf/page/car.hpp"
 #include "apps/dpf/page/models.hpp"
+#include "apps/dpf/page/opening.hpp"
 #include "apps/dpf/page/options.hpp"
 #include "apps/dpf/page/texts.hpp"
 #include "platform/sport-page/sport-page.hpp"
@@ -15,7 +16,7 @@ class Dpf : public DpfOptions {
 public:
     Dpf() : page_(dpf_page::welcome_page), tab_(dpf_page::monitor), beat_(0), rows_(0), since_ms_(0), now_ms_(0),
             shown_ms_(0), cylinders_(dpf_page::load_cylinders(DPF_CYLINDERS)), values_(), last_(), faults_(),
-            last_faults_(), car_(), actions_(), texts_() {
+            last_faults_(), car_(), opening_(), actions_(), texts_() {
         texts_.speak(language_);
     }
     unsigned first() const { return dpf_page::Models::start; }
@@ -46,6 +47,7 @@ public:
         values_ = dpf_page::Values();
         faults_ = dpf::Faults();
         actions_.cancel();
+        opening_.rest();
     }
     // the first button: the welcome page
     void flag() { pick(dpf_page::welcome_page); }
@@ -72,7 +74,8 @@ public:
     }
     // each refresh is one beat of what moves; without animations the beat stays at the first drawing
     void select(const SportData&, unsigned* ids) {
-        const dpf_page::Scene scene = this->scene();
+        dpf_page::Scene scene = this->scene();
+        opening_.move(scene, still_);
         dpf_page::Values shown = values_;
         shown.recall(last_, now_ms_, shown_ms_);
         const unsigned beat = still_ ? 0 : ++beat_;
@@ -84,7 +87,7 @@ public:
         using namespace dpf_page;
         const unsigned model = first() + i;
         return model == backdrop || model == split_backdrop || model == picture || model == moving ||
-               model == photo || model == load;
+               model == photo || model == load || model == percent || model == percent + 1;
     }
     void blank(unsigned* ids) {
         copy(dpf_page::Models(dpf_page::Values(), dpf_page::welcome_page, dpf_page::monitor), ids);
@@ -129,6 +132,7 @@ private:
     dpf::Sample last_[dpf::metric_count];  // the last reading of each value, kept from one visit to the next
     dpf::Faults faults_, last_faults_;
     dpf_page::Car car_;
+    dpf_page::Opening opening_;
     dpf_page::Actions actions_;
     dpf_page::Texts texts_;
 };

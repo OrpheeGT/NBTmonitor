@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # checks of the welcome page, the fault codes, the notices and the text components
+import car_art
+import layout
 import split_screen
 
 PRESSURES = 52  # the pictures of each wheel's pressure
-EXTRAS = [*range(55004, 55009), *range(55305, 55309), *range(55800, 55811), *range(55820, 55823),
-          *range(55830, 55832), *(56000 + 100*wheel + i for wheel in range(4) for i in range(PRESSURES)),
-          *range(56400, 56427)]
-FULL, HALF, PICTURE, MOVING, REAR = (1024, 374), (690, 374), (480, 298), (420, 356), (730, 290)
+CAR = [first + i for first, names in car_art.PARTS.values() for i in range(len(names))]
+EXTRAS = [*range(55004, 55009), *range(55305, 55309), *range(55820, 55823), *range(55830, 55832), *CAR,
+          *(56000 + 100*wheel + i for wheel in range(4) for i in range(PRESSURES))]
+FULL, HALF, PICTURE = (1024, 374), (690, 374), layout.PICTURE_SLOT[2:]
 # the models of the toolbar buttons and their images: welcome, filter, four pages, gearbox, fault codes
 BUTTONS = ((95, 55305), (30, 55300), (97, 55301), (98, 55302), (99, 55303), (93, 55304), (94, 55307), (92, 55306))
 
@@ -19,26 +21,17 @@ def check_extras(images):
     assert all(images[i].size == PICTURE and images[i].getbbox() for i in (*range(55820, 55823), *range(55830, 55832)))
 
 
-# what opens on the car and the pressures have the size of the slot of their wheel's model
+# the car's parts and the pressures have the size of the slot of their model, and each picture differs
 def check_car(images):
-    opened = (MOVING,)*4 + (PICTURE,)*2 + (REAR,)*5
-    assert [images[55800 + i].size for i in range(len(opened))] == list(opened)
-    empty = {i for i in range(len(opened)) if not images[55800 + i].getbbox()}
-    assert empty == {5, 10}, empty
-    assert len({images[55800 + i].tobytes() for i in range(len(opened)) if i not in empty}) == len(opened) - 2
-    for wheel, size in enumerate((MOVING, PICTURE, REAR, REAR)):
+    assert len(CAR) == len(set(CAR)) == 39
+    for part, (first, names) in car_art.PARTS.items():
+        states = [images[first + i] for i in range(len(names))]
+        assert all(image.size == layout.CAR_SLOTS[part][2:] and image.getbbox() for image in states), part
+        assert len({image.tobytes() for image in states}) == len(names), part
+    for wheel, slot in enumerate(layout.PILL_SLOTS):
         states = [images[56000 + 100*wheel + i] for i in range(PRESSURES)]
-        assert all(image.size == size and image.getbbox() for image in states), wheel
+        assert all(image.size == slot[2:] and image.getbbox() for image in states), wheel
         assert len({image.tobytes() for image in states}) == PRESSURES, wheel
-    # without a colour or a lit indicator a tyre picture is empty, every other one differs
-    for first, count in ((56400, 6), (56406, 6), (56412, 9)):
-        pictures = [images[first + i] for i in range(count)]
-        assert not pictures[0].getbbox() and all(image.getbbox() for image in pictures[1:]), first
-        assert len({image.tobytes() for image in pictures}) == count and pictures[0].size == images[55100].size, first
-    # with the cabin lit every one of the rear left pictures shows something, its own tyre on top
-    lit = [images[56421 + i].convert("RGBA") for i in range(6)]
-    assert all(image.getbbox() and image.size == images[55100].size for image in lit)
-    assert len({image.tobytes() for image in lit}) == 6
 
 
 # the buttons take their icons from their own models, and each text has a model and a place on the full screen
