@@ -16,7 +16,7 @@ PAYLOAD = REPOSITORY / "build" / "payload"
 # the images of each language for four and for six cylinders, and its texts
 PACKS = tuple(name % language for language in ("ro", "en", "fr", "de")
               for name in ("images-%s.zip", "images-%s-6.zip", "texts-%s.zip"))
-# the phone app puts the English images and texts on the head unit under these names
+# the English images and texts again, under the names the page loads them by
 ENGLISH = ("Dpf_ALL_Texts.zip", "Dpf_ALL_Images.zip")
 FILES = ("libDpf.so", "Dpf.xml", "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt", *ENGLISH, *PACKS)
 # the sizes above which iDrive leaves a page out

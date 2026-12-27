@@ -29,7 +29,7 @@ asked for this way is not counted as a failed start of the page.
 How many cylinders the engine has, four (the default) or six, is picked in the installer on the PC. The build makes
 each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer puts
 the set for that engine on the head unit, under the names without `-6`, and writes `4` or `6` into the file
-`cylinders`. The phone app asks for neither yet: it copies the English images for four cylinders.
+`cylinders`.
 
 ![The Welcome page](../../docs/images/welcome.png)
 ![The Monitor tab](../../docs/images/dpf-monitor.png)
