@@ -362,7 +362,7 @@ covered by the defaults.
 - **The gearbox values** were not compared with those of ISTA.
 - **The moving pictures** were not tried on a head unit. It is not known how smoothly it redraws them.
 - **The regeneration status** `0x5372` and the meaning of its bit 0 are not confirmed on a car.
-- **The page's texts as wide strings** were not tried on a head unit.
+- **The page's texts as wide strings** showed right in an emulator; they were not tried on a head unit.
 - **The regeneration popup** was seen in an emulator, not on a head unit: its coming up by itself was tried only with
   the test harness on a PC. Neither is it known that the engine speed reaches the app while its page was never opened;
   without it nothing is looked at.

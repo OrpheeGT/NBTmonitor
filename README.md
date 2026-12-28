@@ -61,7 +61,9 @@ The honeycomb in the filter fills up with the soot load and changes colour. It p
 
 When a regeneration starts, a popup says so over whatever the head unit shows, also while NBTmonitor is closed. It
 closes by its button or after 20 seconds, and comes once for each regeneration. It is not there on a car whose DPF page
-was left out in the installer. **It was not tried on a car.**
+was left out in the installer. **It was not tried on a car**; the picture, in Romanian, is from an emulator.
+
+![The regeneration popup](docs/images/screens/regeneration-popup.png)
 
 ![DPF](docs/images/screens/dpf.png)
 
@@ -128,8 +130,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 - Clearing fault codes has not been tried on a car yet.
 - The changes of version 1.3 were tested on an emulator only, not in a car.
 - The new car of version 1.4 has not been tried in a car.
-- What version 1.5 adds, the choice of car and language in the installer, the number or name on the car and **Hide
-  DPF**, has not been tried on a head unit in a car.
+- What version 1.5 adds, the choice of car and language in the installer, the number or name on the car, **Hide DPF**
+  and the popup at the start of a regeneration, has not been tried on a head unit in a car.
 - Version 1.5 takes the oil temperature from the figure the engine sends to the instrument cluster; this has not been
   tried in a car.
 
