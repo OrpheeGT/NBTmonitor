@@ -61,6 +61,17 @@ inline bool parse(Field route, const char* text, Sample* dest, uint64_t stamp) {
     return token(text, "}") && token(text, "") && !*text;
 }
 
+// a message of the framework as plain text; false when it is longer than the room or not ASCII
+inline bool ascii(const unsigned short* from, char* text, size_t size) {
+    size_t used = 0;
+    while (from && used + 1 < size && from[used] && from[used] < 128) {
+        text[used] = char(from[used]);
+        ++used;
+    }
+    text[used] = 0;
+    return from && !from[used];
+}
+
 // a rejected message invalidates only the fields belonging to its subscription
 inline bool accept(Field route, const char* text, Sample* samples, uint64_t stamp) {
     if (route < rpm || route > coolant) return false;

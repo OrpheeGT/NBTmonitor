@@ -9,7 +9,7 @@ button with the iDrive controller and press it. The DPF page has two tabs, **Mon
 Monitor tab shows Statistics, and pressing it again goes back. The app opens on Welcome, and coming back to it from
 Vehicle information shows the page picked last. Back returns to Vehicle information.
 
-**Option > Settings** holds **Animations** and **Reboot**. Animations is on at first and moves the engine, the
+**Option > Settings** holds **Animations**, **Reboot** and **Test notification** (see below). Animations is on at first and moves the engine, the
 turbocharger and what is in the filter; off, they are drawn still. The choice is kept in the app's folder
 (`animations`) and survives a reinstall.
 
@@ -210,13 +210,35 @@ A regeneration runs when bit 0 of the status value `0x5372` is set (the status b
 description). A car that refuses that value shows the glow while the control unit asks for a regeneration and the
 temperature before the filter is at least 500 °C. Both rules are assumptions that no car has confirmed.
 
+## The regeneration popup
+
+When a regeneration starts, a popup of the app comes up over whatever the head unit shows. It closes by its button or
+20 seconds after it came up. **Option > Settings > Test notification** shows it at once. A car whose DPF page was left
+out in the installer has neither.
+
+The rule for a running regeneration is the one above, and it has to hold in readings 1.5 s apart. It is told once: again
+only after a minute of readings without a regeneration (and without a request for one), or after the engine stood for
+five minutes, so a stop at the lights does not repeat it.
+
+- **While the app is closed** the page library looks every half minute or so, starting 30 s after the head unit: it
+  asks for `44BB`, `44EF` and `5372` alone, for at most 12 s, and stops as soon as the filter is known to be idle. The
+  reader is started if it is not running and then stays while the engine runs, holding its lock, so another app that
+  reads through the same lock waits.
+- **Only while the engine runs**, by the engine speed from CDS (400 rpm or more): a switched off car is not asked, so
+  that the watch does not keep it awake.
+- **The extended session is not asked for** by these looks. A car that refuses the values until it was asked for gets
+  no popup before one of the pages was opened.
+- **While a page is shown** the request `44BB` is read with its values (with `44EF` while a regeneration is requested),
+  so the unit's lists are not filled again for the watch. The Injection page fills both lists: the popup waits there
+  until another page is picked.
+
 ## Where the values come from
 
 The values are not in CDS. The reader `nbt_dpf` asks the diesel control unit (DDE, diagnostic address 0x12), on
-Welcome two other units and on Gearbox the gearbox's, through the MOST diagnostic tunnel, like ISTA does. It never writes a setting and never starts a regeneration, and it resets the head unit only when asked to as above. It runs only while
-the page is on screen, holds the same lock as every reader of this project (so two apps never talk to the control unit
-at once). It stays for five minutes after the page is left, without asking anything, so that the values are there at once
-when the page comes back.
+Welcome two other units and on Gearbox the gearbox's, through the MOST diagnostic tunnel, like ISTA does. It never writes a setting and never starts a regeneration, and it resets the head unit only when asked to as above. It reads while a
+page is on screen, holds the same lock as every reader of this project (so two apps never talk to the control unit
+at once). It stays for five minutes after the last request, without asking anything, so that the values are there at
+once when the page comes back. Without a page shown only the regeneration popup's looks ask (above).
 
 | What it sends | To | When |
 |---|---|---|
@@ -337,6 +359,10 @@ covered by the defaults.
 - **The gearbox values** were not compared with those of ISTA.
 - **The moving pictures** were not tried on a head unit. It is not known how smoothly it redraws them.
 - **The regeneration status** `0x5372` and the meaning of its bit 0 are not confirmed on a car.
+- **The regeneration popup** was tried only with the test harness on a PC: not on a head unit or an emulator. Neither is
+  it known that the engine speed reaches the app while its page was never opened; without it nothing is looked at.
+- **The reader's requests for its lists** are 10 ms apart (30 ms before), so that values come sooner. The control unit
+  was not asked this fast on a car.
 - **The values of the Engine, Turbo, Injection and Battery pages** come from the B47 data descriptions and were not
   compared with another tool.
 - **The oil temperature from `428E`** was not tried on a car: that the unit answers it and that it matches the cluster.

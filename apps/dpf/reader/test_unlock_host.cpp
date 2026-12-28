@@ -70,9 +70,27 @@ void testNever() {
     }
     assert(sessions == kRounds && others && s.status() == kOk);
 }
+
+// the look for a regeneration, with no page shown, asks for no other session however often it is refused
+void testWatch() {
+    Table table = direct();
+    Session s(table);
+    Samples out;
+    unsigned asked = 0;
+    for (long long time = 1000; time < 200000; time += 200) {
+        if (!s.queue(dpf::watch_metrics, time)) continue;
+        assert(s.begin(dpf::watch_metrics, time) && !s.event().wake);
+        ++asked;
+        s.receive(&bad[0], bad.size(), time + 30);
+        s.sent(true, time + 45);
+        s.take(out, time + 50);
+    }
+    assert(asked > 3 && s.status() == kOk);
+}
 }
 
 int main() {
+    testWatch();
     testSlow();
     testOtherPage();
     testNever();

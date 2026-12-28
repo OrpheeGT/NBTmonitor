@@ -47,6 +47,7 @@ public:
 
     bool has(unsigned metric) const { return samples_[metric].stamp_ms != 0; }
     int value(unsigned metric) const { return samples_[metric].value; }
+    uint64_t read_at(unsigned metric) const { return samples_[metric].stamp_ms; }
 
     // a reading of this moment: a remembered one does not count
     bool link() const { return live_; }
@@ -81,9 +82,11 @@ public:
 
     // the reader works while this line is fresh and reads the metrics in its mask
     void demand(uint64_t ms, unsigned page, unsigned tab, const char* path = RAM3_DPF_DEMAND,
-                unsigned cylinders = 4, bool fitted = true) const {
+                unsigned cylinders = 4, bool fitted = true, dpf::mask_t more = 0) const {
+        ask(ms, wanted_metrics(page, tab, cylinders, fitted) | more, path);
+    }
+    static void ask(uint64_t ms, dpf::mask_t mask, const char* path = RAM3_DPF_DEMAND) {
         char line[48], temporary[96];
-        const dpf::mask_t mask = wanted_metrics(page, tab, cylinders, fitted);
         const int size = dpf::format_demand(line, sizeof line, ms, mask);
         if (size <= 0 || snprintf(temporary, sizeof temporary, "%s.new", path) >= int(sizeof temporary)) return;
         const int fd = open(temporary, O_WRONLY | O_CREAT | O_TRUNC, 0644);

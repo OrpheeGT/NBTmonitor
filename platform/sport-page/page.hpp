@@ -5,6 +5,7 @@
 #include "platform/sport-page/poll.hpp"
 #include "platform/sport-page/session.hpp"
 #include "platform/sport-page/screen.hpp"
+#include "platform/sport-page/watching.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
@@ -17,6 +18,7 @@ public:
     void close();
 
 private:
+    friend class Watching;
     class Task : public bmw::Runnable {
     public:
         typedef void (Page::*Work)();
@@ -52,6 +54,7 @@ private:
         return true;
     }
     static bool askRestart(void*, const bmw::Parcel&);
+    static bool showSample(void*, const bmw::Parcel&);
     void configureSettings();
     void tickSettings(unsigned);
     bool take(unsigned, unsigned);
@@ -87,6 +90,7 @@ private:
     Task proof_, tick_, rescue_;
     page_runtime::Wakeup wakeup_, proofClock_;
     page_runtime::Notice notice_;
+    Watching watching_;
     const Install install_;
     pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[capacity];

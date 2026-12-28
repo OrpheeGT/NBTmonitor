@@ -4,6 +4,7 @@
 #include "apps/dpf/page/test_page_host.hpp"
 #include "platform/sport-page/page.cpp"
 #include "platform/sport-page/settings.cpp"
+#include "platform/sport-page/watching.cpp"
 #include "platform/sport-page/visit.cpp"
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/tick.cpp"

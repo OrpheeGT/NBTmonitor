@@ -11,17 +11,15 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
            Screen& screen)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
-      wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note), install_(installed()),
+      wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note), watching_(*this), install_(installed()),
       routes_(), routeCount_(builtins), permission_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false), subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)),
       trial_(false), imagePending_(false), visitPending_(false),
       screen_(screen), titled_(0), timing_(screen.timing()), readings_(screen.readings()), images_(), texts_(),
-      written_(0), icon_(0), writes_(0),
-      seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0), guardTries_(0),
-      faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
-      created_(page_runtime::now_ms()), entered_(0),
-      firstQuery_(0), firstShown_(0), readerAsked_(0), ticked_(0), reader_(0), picked_(0) {
+      written_(0), icon_(0), writes_(0), seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0), guardTries_(0),
+      faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0), created_(page_runtime::now_ms()),
+      entered_(0), firstQuery_(0), firstShown_(0), readerAsked_(0), ticked_(0), reader_(0), picked_(0) {
     screen_.blank(images_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -56,6 +54,7 @@ void Page::wake(void* context, unsigned ticket) {
 
 // Delayed posts carry that wall time too, so the proof waits on elapsed time.
 void Page::schedule() {
+    watching_.start();
     if (proofDone_) return;
     if (!proofClock_.arm(proof_ms, 0)) post(&proof_, proof_ms);
     notice_.start();
@@ -144,6 +143,7 @@ void Page::close() {
     pthread_mutex_unlock(&cds_lock_);
     proofClock_.close();
     notice_.close();
+    watching_.close();
     wakeup_.close();
     stop();
 }

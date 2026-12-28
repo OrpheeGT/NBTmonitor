@@ -20,7 +20,8 @@ The `.exe` is not code-signed, so Windows may warn about it: **More info → Run
 ## What it does
 
 NBTmonitor adds diagnostic pages to the head unit. The values are read from the car's control units while a page is on
-the screen. It writes no control unit settings and never starts a regeneration. The only thing it deletes is the engine's
+the screen and, on a car with its particulate filter, for a moment about every half minute while the engine runs, so
+that a popup can tell you when a regeneration starts. It writes no control unit settings and never starts a regeneration. The only thing it deletes is the engine's
 fault codes, and only after you confirm. To read, it prepares a temporary list of values in the engine control unit and,
 if every value is refused, briefly asks for the extended diagnostic session.
 
@@ -58,6 +59,10 @@ The page speaks Romanian, English, French and German:
 
 The honeycomb in the filter fills up with the soot load and changes colour. It pulses during a regeneration.
 
+When a regeneration starts, a popup says so over whatever the head unit shows, also while NBTmonitor is closed. It
+closes by its button or after 20 seconds, and comes once for each regeneration. It is not there on a car whose DPF page
+was left out in the installer. **It was not tried on a car.**
+
 ![DPF](docs/images/screens/dpf.png)
 
 | Regenerating | Statistics |
@@ -90,6 +95,7 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 - On **DPF**, press its button once more for **Statistics**.
 - Press **Option** on the iDrive controller, then **Settings**:
   - **Animations**: pick **Off** to have the engine, the turbocharger and the filter drawn still.
+  - **Test notification**: shows the regeneration popup at once, to see what it looks like.
   - **Reboot**, then **Yes, reboot**: restarts the head unit (not tried on a car yet; if nothing happens, hold the
     volume button for 20 seconds).
 

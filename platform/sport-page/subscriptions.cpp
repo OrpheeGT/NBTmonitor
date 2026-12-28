@@ -103,15 +103,8 @@ void Page::requestCurrent() {
 bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) {
     Subscription& route = *static_cast<Subscription*>(object);
     Page& p = *route.page;
-    const unsigned short* src = value.data();
     char text[160];
-    unsigned used = 0;
-    while (src && used < sizeof text - 1 && src[used] && src[used] < 128) {
-        text[used] = char(src[used]);
-        ++used;
-    }
-    text[used] = 0;
-    const bool complete = src && !src[used];
+    const bool complete = cds::ascii(value.data(), text, sizeof text);
     pthread_mutex_lock(&p.lock_);
     unsigned notify = 0;
     const uint64_t now = page_runtime::now_ms();

@@ -37,6 +37,9 @@ const mask_t locked_metrics = (mask_t(1) << soot) | (mask_t(1) << ash) | (mask_t
                               (mask_t(1) << filter_temp) | (mask_t(1) << pressure_diff) |
                               (mask_t(1) << interval_km) | (mask_t(1) << regen_count) |
                               (mask_t(1) << interrupted) | (mask_t(1) << since_hours);
+// all that is asked while no page is shown, to tell a regeneration: never a reason for the extended session
+const mask_t watch_metrics = (mask_t(1) << filter_temp) | (mask_t(1) << regen_wanted) |
+                             (mask_t(1) << regen_status);
 // the readings of the filter's monitor page: until one of them answers, the engine is asked for nothing else
 const mask_t monitor_metrics = (mask_t(1) << soot) | (mask_t(1) << ash) | (mask_t(1) << since_km) |
                                (mask_t(1) << filter_temp) | (mask_t(1) << pressure_diff) |

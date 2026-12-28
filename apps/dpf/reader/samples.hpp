@@ -6,7 +6,7 @@
 
 namespace dpf_reader {
 enum Status { kOk = 0, kUsage = 2, kLink = 3, kRegistry = 4, kExchange = 5, kLocal = 6, kLocked = 7 };
-enum { kGapMs = 100, kListGapMs = 30, kReplyMs = 2000, kPendingMs = 5000, kFreshMs = 1000, kLockWaitMs = 12000 };
+enum { kGapMs = 100, kListGapMs = 10, kReplyMs = 2000, kPendingMs = 5000, kFreshMs = 1000, kLockWaitMs = 12000 };
 // the reader stays this long after the page is left, so the values are there at once when it comes back
 enum { kIdleMs = 300000 };
 // after an unusable answer the next read waits longer; this many in a row end the session

@@ -21,6 +21,8 @@ void Page::configureSettings() {
     }
     const bmw::FocusHandler reboot = {this, askRestart};
     if (screen_.restartable()) addHandler(restart_action, reboot);
+    const bmw::FocusHandler sample = {this, showSample};
+    if (screen_.sample()) addHandler(sample_action, sample);
 }
 
 // a restart the driver asks for is not a failed start, also while a new page is still proving itself

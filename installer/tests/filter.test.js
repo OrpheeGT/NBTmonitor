@@ -35,6 +35,7 @@ test('without the filter there is no button for its page and no word of it, unti
   await install(unit, payload, undefined, 4, 'de', 'f30', null, false);
   assert.equal(String(await kept(FILTER)), '0\n');
   const described = String(await kept('Dpf.xml'));
+  // neither the page's button nor the one that tries the popup
   assert.deepEqual([...described.matchAll(/action="(\d+)"/g)].map(found => found[1]), ['21', '23']);
   assert.deepEqual(await picture('55004.png'), own('nofilter-f30-de.zip', '55004.png'));
   assert.deepEqual(await picture('55100.png'), own('images-de.zip', '55100.png'));

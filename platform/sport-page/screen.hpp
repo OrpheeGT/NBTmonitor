@@ -10,6 +10,7 @@ enum { max_images = 60, max_feeds = 8, max_texts = 32, text_bytes = 80 };
 // OPTION > Settings of a description has a menu of radio buttons for each thing that can be set
 enum { settings_menus = 2, max_choices = 4 };
 enum { restart_action = 952 };  // of the button that confirms a restart of the head unit
+enum { sample_action = 955 };  // of the button that shows the watch's popup to try it
 // the state of such a menu, and the first of its buttons' actions and tick models
 struct Menu {
     unsigned state, action, tick;
@@ -18,6 +19,11 @@ inline Menu settings_menu(unsigned i) {
     const Menu menus[settings_menus] = {{903, 908, 911}, {930, 931, 935}};
     return menus[i];
 }
+
+// the words of a popup over whatever the head unit shows
+struct Message {
+    const char *title, *lines[2], *button;
+};
 
 struct Feed {
     const char* property;
@@ -73,6 +79,12 @@ public:
     // OPTION > Settings > Reboot: restart() asks for it under the lock, then program() is started to send it
     virtual bool restartable() const { return false; }
     virtual void restart() {}
+    // a screen that watches the car also while its page is not shown: watch() is a step of that, under the lock.
+    // running: the engine runs; start: its program is to be started. The popup to open now, none for most steps
+    virtual bool watches() const { return false; }
+    // the popup shown on the driver's asking, none for a screen without a watch
+    virtual const Message* sample() const { return 0; }
+    virtual const Message* watch(uint64_t, bool /* shown */, bool /* running */, bool& /* start */) { return 0; }
 
 protected:
     ~Screen() {}

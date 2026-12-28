@@ -29,12 +29,15 @@ inline bool Session::queue(dpf::mask_t mask, long long now_ms) {
         start(now_ms);
         return true;
     }
-    const dpf::mask_t asked = narrow(wanted);
+    // only the watch for a regeneration asks: as it is, and the extended session is not asked for on its own
+    const bool watching = !(mask & dpf::value_metrics & ~dpf::watch_metrics);
+    const dpf::mask_t asked = watching ? wanted : narrow(wanted);
+    if (watching) unlocking_ = false;
     // a unit that was not ready may answer now. while unlocking, a slow round is not cut short
     if (again_ms_ && now_ms >= again_ms_ && !unlocking_) again();
     // the extended session is for an engine unit that refuses the filter's locked values, or has answered nothing
     const dpf::mask_t values = asked & dpf::value_metrics, locked = values & dpf::locked_metrics;
-    if (step_ == kWakes && values && !((locked ? locked : values) & ~refused_)) {
+    if (!watching && step_ == kWakes && values && !((locked ? locked : values) & ~refused_)) {
         if (answered_ && !(asked & dpf::dpf_metrics)) return false;
         if (!wake(now_ms) && !(asked & ~refused_)) return false;  // between rounds the others are still read
     }

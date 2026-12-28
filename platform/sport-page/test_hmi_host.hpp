@@ -22,6 +22,9 @@ namespace bmw {
 class IDispatcher {};
 class Bundle {};
 static FocusHandler focus, refresh, choices[7], settings[2], options[2][4], restart;
+static FocusHandler popup, popupButton, popupSample;
+static unsigned raised, lowered;  // the watch's popup opened and closed
+static char popupWords[8][sport_page::text_bytes];
 static int ticks[2][4];  // the radio buttons of each settings menu as sent last
 static char title[64];
 static char labels[258][sport_page::text_bytes];
@@ -46,6 +49,7 @@ bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
 void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler) {
     if (state == 10) focus = handler;
+    if (state == page_runtime::Popup::state) popup = handler;
     for (unsigned m = 0; m < sport_page::settings_menus; ++m)
         if (state == sport_page::settings_menu(m).state) settings[m] = handler;
 }
@@ -120,6 +124,8 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
 void PluginApp::addHandler(unsigned action, const FocusHandler& button) {
     if (action == 21 || action == sport_page::restart_action) (action == 21 ? refresh : restart) = button;
     if (action >= 22 && action <= 28) choices[action - 22] = button;
+    if (action == page_runtime::Popup::dismiss) popupButton = button;
+    if (action == sport_page::sample_action) popupSample = button;
     for (unsigned m = 0, i; m < sport_page::settings_menus; ++m)  // i is past the end for another's action
         if ((i = action - sport_page::settings_menu(m).action) < sport_page::max_choices) options[m][i] = button;
 }
@@ -133,18 +139,12 @@ bool PluginApp::updateModel(unsigned model, const char* text) {
     order[ordered++ % 1024] = model;
     if (model == 4) snprintf(title, sizeof title, "%s", text);
     if (model >= 32 && model < 258) snprintf(labels[model], sizeof labels[model], "%s", text);
+    const unsigned word = model - page_runtime::Popup::title_model;
+    if (word < 8) snprintf(popupWords[word], sizeof popupWords[word], "%s", text);
     return true;
 }
-void PluginApp::triggerEvent(unsigned) {}
-void PluginApp::triggerEvent(unsigned, const Parcel&) {}
-static inline void sample(int value, bool speed = false) {
-    char text[64];
-    unsigned short payload[64] = {};
-    snprintf(text, sizeof text, speed ? "{\"speedActual\":%d}" : "{\"RPMSpeed\":%d}", value);
-    for (unsigned i = 0; text[i]; ++i) payload[i] = text[i];
-    BasicString<unsigned short> str(payload);
-    CdsDelegate handler = speed ? road : rpm;
-    handler.function(handler.object, str);
+void PluginApp::triggerEvent(unsigned event) { raised += event == page_runtime::Popup::event; }
+void PluginApp::triggerEvent(unsigned event, const Parcel&) { lowered += event == page_runtime::Popup::event; }
 }
-}
+#include "platform/sport-page/test_signals_host.hpp"
 #endif
