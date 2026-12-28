@@ -1,28 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// one-line files of the app's folder: the cylinders the installer wrote and what the Option menu keeps
+// one-line files of the app's folder: what the Option menu keeps, and what the setup wrote for the page
 #ifndef APPS_DPF_PAGE_SETTINGS_HPP
 #define APPS_DPF_PAGE_SETTINGS_HPP
+#include "apps/dpf/choices.hpp"
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
 namespace dpf_page {
-// the word of such a one-line file, empty when the file is missing
-inline void kept(const char* path, char (&word)[4]) {
-    memset(word, 0, sizeof word);
-    const int fd = open(path, O_RDONLY | O_NONBLOCK);
-    if (fd < 0) return;
-    const ssize_t got = read(fd, word, sizeof word - 1);
-    close(fd);
-    if (got > 0 && word[got - 1] == '\n') word[got - 1] = 0;
-}
-
-inline unsigned load_cylinders(const char* path) {
-    char word[4];
-    kept(path, word);
-    return !strcmp(word, "6") ? 6 : 4;
-}
+using dpf::kept;
+using dpf::load_cylinders;
 
 inline bool load_animations(const char* path) {
     char word[4];

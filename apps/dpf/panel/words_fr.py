@@ -22,6 +22,8 @@ WORDS = {
     "Oil pressure": "Pression d'huile",
     "Oil pressure target": "Consigne pression huile",
     "Oil level": "Niveau d'huile",
+    "Gearbox oil temperature": "Température huile de boîte",
+    "Engine load": "Charge moteur",
     "Boost target": "Consigne suralimentation",
     "Turbo speed": "Régime turbo",
     "Air mass": "Débit d'air",

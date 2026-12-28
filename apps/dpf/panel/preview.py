@@ -105,7 +105,9 @@ def main(folder, images, language="en"):
     six = Panel(cylinders=6, language=language)
     for _ in six.generate(folder / "Dpf.xml"):
         pass
-    compose(six, models(binary, folder, "injection-six")).save(images / "injection-six.png")
+    for name in ("injection-six", "engine-six"):
+        compose(six, models(binary, folder, name)).save(images / f"{name}.png")
+    compose(six, models(binary, folder, "engine-six"), True).save(images / "engine-six-split.png")
     for split in (False, True):
         name = "gearbox-split" if split else "gearbox"
         chosen, words = models(binary, folder, "gearbox"), texts(binary, folder, "gearbox")

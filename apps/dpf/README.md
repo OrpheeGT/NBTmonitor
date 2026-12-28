@@ -176,13 +176,20 @@ value starts empty.
 
 | Page | Under the picture | Left cards | Right cards |
 |---|---|---|---|
-| Engine | oil temperature, °C | coolant and fuel temperature, engine speed | oil pressure and its target, oil level |
+| Engine | oil temperature, °C | coolant and fuel temperature, engine speed | oil pressure and its target (four cylinders) or gearbox oil temperature and engine load (six), oil level |
 | Turbo | boost, bar | boost target, turbo speed, air mass | intake and charge air temperature, ambient pressure |
 | Injection | four or six cylinder corrections, mg | injected quantity, l/h, rail pressure | fuel temperature, l/100km, rail target |
 | Battery | state of charge, % | voltage, battery temperature, current | alternator current, DDE voltage, outside temperature |
 
 The oil temperature is the figure the engine control unit sends to the instrument cluster (`22 428E`). Its own filtered
 figure (`4517`) reads lower than the cluster's.
+
+The N57 has no oil pressure sensor, so its two pressure cards always showed 0.0 bar. With **6 cylinders** chosen (N57,
+B57) the page shows two other values where four cylinders show the oil pressure and its target: the gearbox
+oil temperature (`22 DA12` of the gearbox 0x18, raw − 48 °C, `--` with a manual gearbox) and the engine load
+(`22 F404`, the standard OBD figure, raw × 100 / 255 %). The installer's choice sets this: the reader reads the
+`cylinders` file when it starts. Not verified: the engine load has not been read from a car at all, and neither value
+has been seen on the page of a car. An F10 B47 answered `DA12` with 007F and 0083, which is 79 and 83 °C.
 
 Boost and its target are shown above the ambient pressure (above 1013 mbar while the ambient pressure is unknown), and
 never below 0. A cylinder correction is green up to 2.5 mg either way and amber beyond. The colours are a reading aid
@@ -251,6 +258,7 @@ once when the page comes back. Without a page shown only the regeneration popup'
 | `22 DCD5` to `22 DCD8` | tyre pressure unit 0x20 (assumed) | on Welcome, one block for each wheel |
 | `22 D57C` interior light status | light and footwell unit 0x72 | on Welcome, about once a second |
 | `22 413A`, `22 4140` clutch adaptation | gearbox 0x18 | on Gearbox, every 3 s |
+| `22 DA12` oil temperature | gearbox 0x18 | on Engine, six cylinders only |
 | `19 02 0C` read fault codes | DDE 0x12 | on Fault codes, every 3 s |
 | `14 FF FF FF` clear fault codes | DDE 0x12 | only after the confirming press on the bin |
 | `10 03`, `10 01` session control | DDE 0x12 | only while the filter's six values are refused (see below) |

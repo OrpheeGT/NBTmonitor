@@ -30,7 +30,7 @@ if every value is refused, briefly asks for the extended diagnostic session.
 | **Welcome** | your car, see-through: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
 | **DPF** | soot, ash, distance since regeneration, temperature and pressure at the filter, soot load, regeneration |
 | **Statistics** | regenerations, interrupted ones, time and fuel since the last one, measured and modelled soot |
-| **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed |
+| **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed. With 6 cylinders: gearbox oil temperature and engine load in place of the oil pressure |
 | **Turbo** | boost pressure and its target, turbine speed, air mass, intake temperatures |
 | **Injection** | the corrections of 4 or 6 cylinders, injected quantity, fuel consumption, rail pressure |
 | **Battery** | state of charge, voltage, current, temperature, alternator |
@@ -95,6 +95,11 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 
 ![Injection with six cylinders](docs/images/screens/injection-six.png)
 
+Also only with **6 cylinders**, the Engine page shows the **gearbox oil temperature** and the **engine load** in place
+of the oil pressure and its target: the N57 has no oil pressure sensor, so those two always showed 0.0 bar.
+
+![Engine with six cylinders](docs/images/screens/engine-six.png)
+
 ### Gearbox and fault codes
 
 | Gearbox | Fault codes |
@@ -144,6 +149,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
   and the popup at the start of a regeneration, has not been tried on a head unit in a car.
 - Version 1.5 takes the oil temperature from the figure the engine sends to the instrument cluster; this has not been
   tried in a car.
+- What version 1.5.1 adds for 6 cylinders, the gearbox oil temperature and the engine load on the Engine page, has not
+  been tried in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 

@@ -22,6 +22,8 @@ WORDS = {
     "Oil pressure": "Öldruck",
     "Oil pressure target": "Öldruck Soll",
     "Oil level": "Ölstand",
+    "Gearbox oil temperature": "Getriebeöltemperatur",
+    "Engine load": "Motorlast",
     "Boost target": "Ladedruck Soll",
     "Turbo speed": "Turbodrehzahl",
     "Air mass": "Luftmasse",

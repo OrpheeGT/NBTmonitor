@@ -33,6 +33,8 @@ CARDS = {
                 ("Current", power.ampere, "A"), ("Alternator current", power.alternator, "A"),
                 ("Voltage at engine", power.chip, "V"), ("Outside temperature", icons.weather, DEGREES))}
 PAGES = (*CARDS, "gearbox")
+# the N57 has no oil pressure sensor: at six cylinders these take the engine's fourth and fifth cards
+SIX = {3: ("Gearbox oil temperature", icons.gear_oil, DEGREES), 4: ("Engine load", gauge, "%")}
 # wide cards whose value has no tenths: the further cell holds a plain digit and the unit moves up to it
 CLOSE = {"engine": (0, 1), "turbo": (0, 1), "battery": (1,)}
 SLOT, SIZE = (272, 0), (480, 298)  # the place of a picture on the page and its size
@@ -48,11 +50,12 @@ CHARGE_AT, CHARGE_SIZE = (468, 99), (160, 64)
 MOVING_AT, MOVING = (344, 18), (404, 250)
 
 
-def backdrop(page, split):
+def backdrop(page, split, cylinders=4):
     if page == "gearbox":
         return gearbox.backdrop(split)
     cards = []
-    for i, (name, icon, unit) in enumerate(CARDS[page]):
+    for i, card in enumerate(CARDS[page]):
+        name, icon, unit = SIX.get(i, card) if page == "engine" and cylinders == 6 else card
         model, count, wide = MODELS[i]
         if i in CLOSE.get(page, ()):
             count, wide = count + 1, False

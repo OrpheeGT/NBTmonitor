@@ -80,7 +80,7 @@ def png(image):
 
 class Panel(SportPanel):
     # factory_flag keeps the head unit's own checkered flag on the toolbar button; the images are drawn in one
-    # language, for an engine of four or six cylinders, which only the injection picture shows, and for one car
+    # language, for an engine of four or six cylinders (the engine's cards, the injectors), and for one car
     def __init__(self, factory_flag=False, cylinders=4, language="en", car=car_art.CARS[0]):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
         self.factory_flag = factory_flag
@@ -126,7 +126,7 @@ class Panel(SportPanel):
     def install_pages(self):
         self.add(55301, [icons.toolbar_engine(), icons.toolbar_turbo(), icons.toolbar_injector(),
                          icons.toolbar_battery()])
-        self.add(55400, [art.backdrop(page, split) for page in art.PAGES for split in (False, True)])
+        self.add(55400, [art.backdrop(page, split, self.cylinders) for page in art.PAGES for split in (False, True)])
         pictures = [art.blank_picture(), *(art.picture(page, cylinders=self.cylinders) for page in art.PAGES)]
         self.pad(55410, pictures, PICTURE_SLOT)
         self.pad(55420, art.charges(), MOVING_SLOT, art.MOVING_AT)

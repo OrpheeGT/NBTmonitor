@@ -51,7 +51,7 @@ def filterless_packs(args, stage):
             lay(stage, language, name, own)
 
 
-# images and texts for each language, the images once more with six injectors, the other cars and the pictures
+# images and texts for each language, the images once more for six cylinders, the other cars and the pictures
 # without the filter. the installer puts on the head unit what was picked in the setup
 def packs(args, stage):
     drawn = stage / "drawn"

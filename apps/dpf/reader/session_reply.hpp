@@ -34,12 +34,12 @@ inline void Session::skip(long long now_ms, const char* error, const uint8_t* fr
     if (frame) memcpy(event_.data, frame, size < kDataBytes ? size : size_t(kDataBytes));
     finish(now_ms, error);
     if (waking_ || surveying_ || clearing_) return;
-    if (metric_ < dpf::metric_other) {
-        if (++errors_ >= kMaxErrors) fail(kExchange, error);
+    if (Rest* unit = resting(metric_)) {
+        unit->unanswered(now_ms);
     } else if (metric_ == dpf::cabin_light) {
         lamp_.unanswered(now_ms);
-    } else if (Rest* unit = resting(metric_)) {
-        unit->unanswered(now_ms);
+    } else if (metric_ < dpf::metric_other) {
+        if (++errors_ >= kMaxErrors) fail(kExchange, error);
     }
 }
 
@@ -63,10 +63,11 @@ inline void Session::receive(const uint8_t* p, size_t size, long long now_ms) {
         memcpy(event_.data, p, size < kDataBytes ? size : size_t(kDataBytes));
     }
     if (own) {
-        const bool value = metric_ < dpf::metric_other;
+        Rest* const unit = resting(metric_);
+        const bool value = metric_ < dpf::metric_other && !unit;
         if (value) errors_ = 0;
         else if (metric_ == dpf::cabin_light) lamp_.answered();
-        else if (Rest* unit = resting(metric_)) unit->answered();
+        else if (unit) unit->answered();
         if (result == kValue && value) {
             answered_ = true;
             if (dpf::locked_metrics & dpf::bit(metric_)) {

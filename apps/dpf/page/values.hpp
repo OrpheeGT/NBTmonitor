@@ -23,7 +23,7 @@ inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab, unsigned cylinder
     if (page == welcome_page) return tyre_metrics | bit(cabin_light) | (fitted ? filter : mask_t(0));
     if (page == faults_page) return bit(fault_count);
     if (page == gearbox_page) return clutch_metrics;
-    if (page == engine_page)
+    if (page == engine_page)  // at six cylinders the two oil pressures carry other readings: reader/table.hpp
         return bit(rpm) | bit(coolant) | bit(fuel_temp) | bit(oil_pressure) | bit(oil_target) | bit(oil_level) |
                bit(oil_temp);
     if (page == turbo_page)

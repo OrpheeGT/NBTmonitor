@@ -46,7 +46,7 @@ def check_settings(tree):
     assert animations.get("parentId") == "920" and tree.find(".//focusEvent[@target='903']") is not None
 
 
-# the images for six cylinders have the same names, and differ in the injection picture alone
+# six cylinders: the same names, differing in the engine page's two backdrops and the injection picture
 def check_six(folder):
     target = folder / "six"
     target.mkdir()
@@ -54,7 +54,8 @@ def check_six(folder):
     assert (target / "Dpf.xml").read_bytes() == (folder / "Dpf.xml").read_bytes()
     with ZipFile(folder / "Dpf_ALL_Images.zip") as four, ZipFile(target / "Dpf_ALL_Images.zip") as six:
         assert sorted(four.namelist()) == sorted(six.namelist())
-        assert [n for n in four.namelist() if four.read(n) != six.read(n)] == ["55413.png"]
+        differ = [n for n in four.namelist() if four.read(n) != six.read(n)]
+        assert differ == ["55400.png", "55401.png", "55413.png"]
 
 
 def check_layout(tree, images, flag):

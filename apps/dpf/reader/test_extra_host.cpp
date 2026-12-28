@@ -57,6 +57,33 @@ void testSilentTyres() {
     assert(!s.queue(dpf::tyre_metrics, time) && s.queue(dpf::tyre_metrics, time + kTyrePauseMs));
 }
 
+// six cylinders: the engine load and, from outside the engine unit's list, the gearbox's oil temperature
+void testGearOil() {
+    Table table = direct();
+    table.sixCylinders();
+    const Spec &gear = table.at[dpf::oil_pressure], &load = table.at[dpf::oil_target];
+    const dpf::mask_t slot = dpf::bit(dpf::oil_pressure), engine = dpf::bit(dpf::coolant) | dpf::bit(dpf::oil_target);
+    Table listed;
+    listed.sixCylinders();
+    assert(address(gear.did) == kGearEcu && List().takes(listed, engine | slot) == engine);
+    Reading out;
+    const std::vector<uint8_t> half = reply(load, 0x80);
+    assert(load.did == 0xF404 && decode(load, &half[0], half.size(), out) == kValue && out.value == 50);
+    const std::vector<uint8_t> warm = reply(gear, 127), invalid = reply(gear, 255);  // 00 7F, as an F10 answered
+    assert(decode(gear, &warm[0], warm.size(), out) == kValue && out.value == 79);
+    assert(decode(gear, &invalid[0], invalid.size(), out) == kRange);
+    // a manual gearbox stays silent: it rests, the session goes on
+    Session s(table);
+    Samples samples;
+    long long time = 1000;
+    for (unsigned silent = 0; silent < kTyreTries; ++silent, time += 3000) {
+        assert(s.queue(slot, time) && s.begin(slot, time));
+        s.sent(true, time + 45);
+        assert(s.check(time + kReplyMs) && s.take(samples, time + kReplyMs) && s.status() == kOk);
+    }
+    assert(!s.queue(slot, time) && s.queue(slot, time + kTyrePauseMs));
+}
+
 void testFaults() {
     Table table = direct();
     Session s(table);
@@ -106,6 +133,7 @@ void testClear() {
 int main() {
     testTyres();
     testSilentTyres();
+    testGearOil();
     testFaults();
     testClear();
     puts("DPF reader tyre and fault checks passed");

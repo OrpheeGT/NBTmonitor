@@ -66,6 +66,17 @@ def target():
     return pen.result()
 
 
+def gear_oil():
+    pen = new()
+    pen.circle(19, 14, 7.5)
+    pen.circle(19, 14, 2.5)
+    for k in range(8):
+        a = 2*pi*k/8
+        pen.line((19 + 8*cos(a), 14 + 8*sin(a)), (19 + 11.5*cos(a), 14 + 11.5*sin(a)))
+    waves(pen, 3, (30, 35))
+    return pen.result()
+
+
 def level():
     pen = new()
     pen.line((10, 4), (16, 14))

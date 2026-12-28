@@ -22,6 +22,8 @@ WORDS = {
     "Oil pressure": "Presiune ulei",
     "Oil pressure target": "Presiune ulei cerută",
     "Oil level": "Nivel ulei",
+    "Gearbox oil temperature": "Temperatură ulei cutie",
+    "Engine load": "Sarcină motor",
     "Boost target": "Presiune turbo cerută",
     "Turbo speed": "Turație turbină",
     "Air mass": "Debit de aer",

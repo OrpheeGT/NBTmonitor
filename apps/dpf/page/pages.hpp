@@ -22,6 +22,10 @@ static const Shown page_cards[4][6] = {
     {{dpf::voltage, 1}, {dpf::battery_temp, 0}, {dpf::current, 0},
      {dpf::alternator, 0}, {dpf::voltage_dde, 1}, {dpf::outside_temp, 0}}};
 
+// the N57 has no oil pressure sensor: at six cylinders the fourth and fifth cards show the gearbox's oil temperature
+// and the engine load, which the reader puts in the places of the pressures
+static const Shown six_cards[2] = {{dpf::oil_pressure, 0}, {dpf::oil_target, 0}};
+
 // boost pressures are shown above the ambient one, in hundredths of a bar
 inline Number number(const Values& v, const Shown& s) {
     Number n = {v.value(s.metric), s.decimals, s.metric == dpf::current};
@@ -41,7 +45,8 @@ inline unsigned correction(int hundredths) {
 // ids is indexed by slot - backdrop
 inline void page_values(unsigned* ids, const Values& v, unsigned page, unsigned cylinders = 4) {
     for (unsigned i = 0; i < 6; ++i) {
-        const Shown& s = page_cards[page - engine_page][i];
+        const bool other = page == engine_page && cylinders == 6 && (i == 3 || i == 4);
+        const Shown& s = other ? six_cards[i - 3] : page_cards[page - engine_page][i];
         digits(ids + cards[i].slot - backdrop, cards[i], number(v, s), v.has(s.metric));
     }
     static const Shown middle[4] = {
