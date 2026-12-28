@@ -14,13 +14,13 @@ enum Page { welcome_page, filter_page, engine_page, turbo_page, injection_page, 
 // hold_ms: how long a page goes on showing an earlier reading while no newer one comes
 enum { max_age_ms = 8000, hold_ms = 60000 };
 
-// only the values of the page shown are asked for, so each comes back soon
-inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab, unsigned cylinders = 4) {
+// only the values of the page shown are asked for, so each comes back soon. fitted: the car has its filter
+inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab, unsigned cylinders = 4, bool fitted = true) {
     using namespace dpf;
     const mask_t filter = bit(soot) | bit(ash) | bit(since_km) | bit(filter_temp) | bit(pressure_diff) |
                           bit(interval_km) | bit(regen_wanted) | bit(regen_locked) | bit(regen_status);
     // the welcome page shows the tyres and the cabin light, and reads the filter's values for when its page opens
-    if (page == welcome_page) return tyre_metrics | bit(cabin_light) | filter;
+    if (page == welcome_page) return tyre_metrics | bit(cabin_light) | (fitted ? filter : mask_t(0));
     if (page == faults_page) return bit(fault_count);
     if (page == gearbox_page) return clutch_metrics;
     if (page == engine_page)
@@ -81,9 +81,10 @@ public:
 
     // the reader works while this line is fresh and reads the metrics in its mask
     void demand(uint64_t ms, unsigned page, unsigned tab, const char* path = RAM3_DPF_DEMAND,
-                unsigned cylinders = 4) const {
+                unsigned cylinders = 4, bool fitted = true) const {
         char line[48], temporary[96];
-        const int size = dpf::format_demand(line, sizeof line, ms, wanted_metrics(page, tab, cylinders));
+        const dpf::mask_t mask = wanted_metrics(page, tab, cylinders, fitted);
+        const int size = dpf::format_demand(line, sizeof line, ms, mask);
         if (size <= 0 || snprintf(temporary, sizeof temporary, "%s.new", path) >= int(sizeof temporary)) return;
         const int fd = open(temporary, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (fd < 0) return;

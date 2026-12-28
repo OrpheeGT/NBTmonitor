@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # checks of the welcome page, the fault codes, the notices and the text components
+import io
+
+from PIL import Image
+
 import car_art
 import layout
 import split_screen
@@ -32,6 +36,17 @@ def check_car(images):
         states = [images[56000 + 100*wheel + i] for i in range(PRESSURES)]
         assert all(image.size == slot[2:] and image.getbbox() for image in states), wheel
         assert len({image.tobytes() for image in states}) == PRESSURES, wheel
+
+
+# without the filter the welcome page's words change and nothing else: the car stays as it is beside them
+def check_unfitted(make_panel):
+    words = dict(make_panel().car_images(False, True, True))
+    without = dict(make_panel().car_images(False, False, True))
+    assert sorted(words) == sorted(without) == [55004, 55005, 55006]
+    for index in words:
+        drawn = [Image.open(io.BytesIO(found[index])).convert("RGBA") for found in (words, without)]
+        assert drawn[0].size == drawn[1].size and drawn[0].tobytes() != drawn[1].tobytes(), index
+    assert len(without[55004]) < len(words[55004])
 
 
 # every car of the setup has all of its drawings, each inside the slot of its part; a car with two doors has

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Copyright (C) 2026 HUCraft */
-/* the install step: the car on its stage, the codes under it, then the engine, the language and the number */
+/* the install step: the car on its stage, the codes under it, then engine, language, number and the DPF */
 section.install { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .title h2 { margin: 0; }
@@ -43,7 +43,8 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { margin-bottom: 4px; padding: 0 2px; color: var(--dim); font-size: 10.5px; letter-spacing: 1.2px;
   text-transform: uppercase; }
 #engine { flex: 0 0 214px; }
-#numbered { flex: 0 0 300px; }
+#numbered { flex: 0 0 262px; }
+#filter { flex: 0 0 158px; }
 #language, #own { flex: 1; }
 #number { height: 46px; margin: 0; border-radius: 12px; background: var(--card);
   font: 700 20px Saira, "Segoe UI", sans-serif; letter-spacing: 1.5px; }
@@ -57,4 +58,19 @@ legend { margin-bottom: 4px; padding: 0 2px; color: var(--dim); font-size: 10.5p
 .chips input:focus-visible + span, .seg input:focus-visible + span { outline: 2px solid var(--cyan);
   outline-offset: 1px; }
 .seg input:disabled + span, fieldset:disabled .seg span { opacity: 0.45; }
+.tick { display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; margin: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+.tick input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--red); }
+.tick span { color: #97a3b6; white-space: nowrap; }
+.tick:has(input:checked) { border-color: var(--red); }
+.tick:has(input:checked) span { color: var(--text); font-weight: 700; }
+fieldset:disabled .tick { opacity: 0.45; }
+/* the smallest window: the three of the second row share less room */
+@media (max-width: 860px) {
+  #numbered { flex-basis: 222px; }
+  #filter { flex-basis: 132px; }
+  .tick { gap: 8px; }
+  .seg span { font-size: 12.5px; }
+  #number { padding: 0 9px; font-size: 16px; letter-spacing: 1px; }
+}
 .install .big { flex: none; margin-top: 12px; }

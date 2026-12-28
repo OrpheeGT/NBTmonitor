@@ -39,6 +39,11 @@ each image archive twice, with four injectors (`images-en.zip`) and with six (`i
 the set for that engine on the head unit, under the names without `-6`, and writes `4` or `6` into the file
 `cylinders`.
 
+A car without its particulate filter is told to the installer too, with **Hide DPF**. It writes `0` into the file
+`filter` (`1` otherwise), takes the DPF button out of `Dpf.xml`, lays welcome pictures whose words leave the filter
+out over the images (`nofilter-ro.zip`, and `nofilter-f30-ro.zip` for another car than the F10), and the page does not
+ask for the filter's values on the Welcome page. The filter in the drawing of the car stays.
+
 ![The Welcome page](../../docs/images/welcome.png)
 ![The Monitor tab](../../docs/images/dpf-monitor.png)
 ![The Statistics tab](../../docs/images/dpf-statistics.png)

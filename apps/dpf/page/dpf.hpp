@@ -15,7 +15,8 @@ namespace sport_page {
 class Dpf : public DpfOptions {
 public:
     Dpf() : page_(dpf_page::welcome_page), tab_(dpf_page::monitor), beat_(0), rows_(0), since_ms_(0), now_ms_(0),
-            shown_ms_(0), cylinders_(dpf_page::load_cylinders(DPF_CYLINDERS)), values_(), last_(), faults_(),
+            shown_ms_(0), cylinders_(dpf_page::load_cylinders(DPF_CYLINDERS)),
+            fitted_(dpf_page::load_filter(DPF_FILTER)), values_(), last_(), faults_(),
             last_faults_(), car_(), opening_(), actions_(), texts_() {
         texts_.speak(language_);
     }
@@ -67,7 +68,7 @@ public:
         if (!shown_ms_) shown_ms_ = ms;
         now_ms_ = ms;
         values_.read(ms);
-        values_.demand(ms, page_, tab_, RAM3_DPF_DEMAND, cylinders_);
+        values_.demand(ms, page_, tab_, RAM3_DPF_DEMAND, cylinders_, fitted_);
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
         if (faults_.stamp_ms) last_faults_ = faults_;
         if (page_ == dpf_page::faults_page) actions_.step(ms, faults_);
@@ -128,6 +129,7 @@ private:
     unsigned page_, tab_, beat_, rows_;
     uint64_t since_ms_, now_ms_, shown_ms_;  // shown_ms_: when this page came up, 0 until the first look after it
     unsigned cylinders_;  // of the engine, four or six: the installer also put the matching picture here
+    bool fitted_;  // the particulate filter: without it the installer left out its button and its words
     dpf_page::Values values_;
     dpf::Sample last_[dpf::metric_count];  // the last reading of each value, kept from one visit to the next
     dpf::Faults faults_, last_faults_;

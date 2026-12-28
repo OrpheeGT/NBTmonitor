@@ -123,8 +123,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 - Clearing fault codes has not been tried on a car yet.
 - The changes of version 1.3 were tested on an emulator only, not in a car.
 - The new car of version 1.4 has not been tried in a car.
-- What version 1.5 adds, the choice of car and language in the installer and the number or name on the car, has
-  not been tried on a head unit in a car.
+- What version 1.5 adds, the choice of car and language in the installer, the number or name on the car and **Hide
+  DPF**, has not been tried on a head unit in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
@@ -136,10 +136,11 @@ the ignition on, and a Windows PC.
 Run **NBTmonitor-Installer.exe**. It walks you through four steps: accept the risk and press **Start**, then
 **Connect**, **Install** and **Restart NBT**. Before **Install**, pick the car, which the window shows, the engine, **4
 cylinders** or **6 cylinders**, and the language of the car's screen, **English**, **Română**, **Français** or
-**Deutsch**: only the pictures for that car, engine and language go on the head unit. With **With number / name** you
-also type up to 10 letters, your number plate or your name, which go on the plate of the car on the Welcome page; with
-**No number** the car has none. To change any of this, install again. The names of about 90 common fault codes are in
-that language too. Keep the ignition on for 2 minutes at the first start of the page.
+**Deutsch**: only the pictures for that car, engine and language go on the head unit. With **With number** you also
+type up to 10 letters, your number plate or your name, which go on the plate of the car on the Welcome page; with **No
+number** the car has none. If the car has no particulate filter any more, tick **Hide DPF**: the app then has no DPF
+page and no Statistics, and does not ask for the filter's values. To change any of this, install again. The names of
+about 90 common fault codes are in that language too. Keep the ignition on for 2 minutes at the first start of the page.
 
 The cars to pick from, drawn on the Welcome page:
 

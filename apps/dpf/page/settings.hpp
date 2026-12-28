@@ -30,6 +30,13 @@ inline bool load_animations(const char* path) {
     return strcmp(word, "0") != 0;
 }
 
+// whether the car has its particulate filter: it has, unless the setup was told otherwise
+inline bool load_filter(const char* path) {
+    char word[4];
+    kept(path, word);
+    return strcmp(word, "0") != 0;
+}
+
 // written beside it and renamed, so a power cut leaves the old choice or the new one
 inline bool save(const char* path, const char* line) {
     char temporary[128];

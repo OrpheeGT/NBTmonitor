@@ -96,6 +96,8 @@ static void demands() {
     assert((first | second) == dpf::dpf_metrics && (first & second & dpf::bit(dpf::filter_temp)));
     const dpf::mask_t welcome = wanted_metrics(welcome_page, monitor);
     assert(welcome == (first | dpf::tyre_metrics | dpf::bit(dpf::cabin_light)));
+    // without the filter the welcome page asks nothing of it
+    assert(wanted_metrics(welcome_page, monitor, 4, false) == (dpf::tyre_metrics | dpf::bit(dpf::cabin_light)));
     assert(wanted_metrics(faults_page, monitor) == dpf::bit(dpf::fault_count));
     dpf::mask_t every = first | second | welcome;
     for (unsigned page = engine_page; page < page_count; ++page) {
@@ -125,7 +127,8 @@ static void files() {
     unlink(path);
     assert(load_cylinders(path) == 4 && load_animations(path));
     assert(save_animations(path, false) && !load_animations(path));
-    assert(save_animations(path, true) && load_animations(path));
+    assert(save_animations(path, true) && load_animations(path) && load_filter(path));
+    assert(save(path, "0\n") && !load_filter(path) && save(path, "1\n") && load_filter(path));
     FILE* file = fopen(path, "w");
     assert(file && fputs("6\n", file) >= 0 && !fclose(file));
     assert(load_cylinders(path) == 6);

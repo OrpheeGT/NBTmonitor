@@ -31,10 +31,11 @@ def write(image, x, baseline, text, size, color=WHITE, weight="Medium", anchor="
     ImageDraw.Draw(image).text((x, baseline), text, color, font=font(size, weight), anchor=anchor)
 
 
-def how_to(image, room):
+# a car without its particulate filter has no page for it, so no step and no mark of it
+def how_to(image, room, fitted=True):
     write(image, 20, 34, HEADLINE, 30, WHITE, "Bold", room=420)
     write(image, 20, 76, "How to use", 26, AMBER, "Bold", room=250)
-    for n, lines in enumerate(STEPS):
+    for n, lines in enumerate(STEPS if fitted else STEPS[:1] + STEPS[2:]):
         top = 87 + 52*n
         dot = Pen(24, 24, "#e2282e")
         dot.dot(12, 12, 11)
@@ -69,27 +70,28 @@ def signature(image):
     write(image, right, 369, NOTICE, 15, GRAY, anchor="rs", room=270)
 
 
-def page_marks(image):
+def page_marks(image, fitted=True):
     drawn = (icons.toolbar(), icons.toolbar_engine(), icons.toolbar_turbo(), icons.toolbar_injector(),
              icons.toolbar_battery(), icons.toolbar_gearbox(), icons.toolbar_faults())
-    for i, (name, icon) in enumerate(zip(PAGES, drawn)):
-        middle = 290 + 66*i
+    marks = list(zip(PAGES, drawn))[0 if fitted else 1:]
+    for i, (name, icon) in enumerate(marks):
+        middle = 290 + 33*(len(PAGES) - len(marks)) + 66*i  # fewer marks stay centred
         image.alpha_composite(icon.resize((44, 34), Image.Resampling.LANCZOS), (middle - 22, 306))
         write(image, middle, 367, name, 17, "#c3cad3", "Medium", "ms", room=63)
 
 
 # the closed car without its near doors and bonnet lines, its lamps lit when the real ones are on; the doors, the
 # bonnet, what opens and the pressures lie above it
-def backdrop(lights):
+def backdrop(lights, fitted=True):
     image = car_art.layer("body-lit" if lights else "body")
-    how_to(image, BESIDE_CAR)
+    how_to(image, BESIDE_CAR, fitted)
     signature(image)
-    page_marks(image)
+    page_marks(image, fitted)
     return fewer_shades(image, 12, 8)
 
 
-def split_backdrop():
+def split_backdrop(fitted=True):
     image = Image.new("RGBA", (690, 374))
-    how_to(image, ALONE)
+    how_to(image, ALONE, fitted)
     signature(image)
     return fewer_shades(image, 20, 10)

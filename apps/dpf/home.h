@@ -14,4 +14,7 @@
 #ifndef DPF_LANGUAGE
 #define DPF_LANGUAGE DPF_HOME "/language"  // picked in the setup on the PC
 #endif
+#ifndef DPF_FILTER
+#define DPF_FILTER DPF_HOME "/filter"  // 0 when the setup was told there is none
+#endif
 #endif

@@ -163,11 +163,13 @@ class Panel(SportPanel):
                 pictures.append(indexed.quantized(cropped(image, CAR_SLOTS[part]), indexed.LAYER_COLORS))
             self.add(first, pictures)
 
-    # the images that differ from car to car: the two backdrops, which have words, and unless left out the parts
-    def car_images(self, parts=True):
+    # the images that differ from car to car: the two backdrops, which have words, and unless left out the parts.
+    # without the filter the words leave its page out; split also draws the split screen's backdrop, without a car
+    def car_images(self, parts=True, fitted=True, split=False):
         words.use(self.language)
         car_art.use(self.car)
-        self.add(55004, [welcome_art.backdrop(False), welcome_art.backdrop(True)])
+        drawn = [welcome_art.backdrop(False, fitted), welcome_art.backdrop(True, fitted)]
+        self.add(55004, drawn + ([welcome_art.split_backdrop(fitted)] if split else []))
         if parts:
             self.install_car()
         for index, image in self.images.items():

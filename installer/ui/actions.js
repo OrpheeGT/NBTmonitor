@@ -39,7 +39,8 @@ $('install').addEventListener('click', async () => {
   $('bar').value = 0;
   const cylinders = Number(document.querySelector('[name="cylinders"]:checked').value);
   const language = document.querySelector('[name="language"]:checked').value;
-  const status = await ask('install', { cylinders, language, car: chosenCar(), plate }, 'Installing…');
+  const chosen = { cylinders, language, car: chosenCar(), plate, fitted: !$('no-filter').checked };
+  const status = await ask('install', chosen, 'Installing…');
   $('bar').hidden = true;
   if (!status) return;
   show(status);

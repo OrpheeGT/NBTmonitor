@@ -4,10 +4,11 @@
 const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
-const { BUILT, CYLINDERS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE, CAR, CARS, CAR_PACKS, PLATE,
-  LIBRARY } = require('./app');
+const { BUILT, CYLINDERS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE, CAR, CARS, CAR_PACKS, NOFILTER_PACKS, PLATE,
+  FILTER, LIBRARY } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
+const { withoutButton, withoutWords } = require('./filter');
 const { stamped, written } = require('./stamp');
 const { laidOver } = require('./zip');
 
@@ -53,9 +54,9 @@ async function loadPayload(folder) {
   return { files, needs, version: list.version, built: list.built };
 }
 
-// what goes on the head unit for an engine of four or six cylinders, in one language, with one car, and with a
-// number or name on it or none
-function filesFor(payload, cylinders, language, car, plate = null) {
+// what goes on the head unit for an engine of four or six cylinders, in one language, with one car, with a number
+// or name on it or none, and with the page of the particulate filter unless the car has none
+function filesFor(payload, cylinders, language, car, plate = null, fitted = true) {
   const six = cylinders === 6;
   const used = LANGUAGES.includes(language) ? language : 'en';
   const chosen = CARS.includes(car) ? car : CARS[0];
@@ -63,11 +64,17 @@ function filesFor(payload, cylinders, language, car, plate = null) {
   files[LANGUAGE] = Buffer.from(used + '\n');
   files[CAR] = Buffer.from(chosen + '\n');
   const images = files[`images-${used}${six ? '-6' : ''}.zip`];
-  const drawn = chosen === CARS[0] ? images : laidOver(images, files[`car-${chosen}-${used}.zip`]);
+  let drawn = chosen === CARS[0] ? images : laidOver(images, files[`car-${chosen}-${used}.zip`]);
+  if (!fitted) {
+    drawn = withoutWords(files, drawn, used, chosen);
+    files['Dpf.xml'] = withoutButton(files['Dpf.xml']);
+  }
   files[IMAGES] = plate ? stamped(drawn, chosen, plate.mask) : drawn;
   files[PLATE] = written(plate);
+  files[FILTER] = Buffer.from(fitted ? '1\n' : '0\n');
   files[TEXTS] = files[`texts-${used}.zip`];
-  for (const name of [...PACKS, ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS]) delete files[name];
+  const packs = [...PACKS, ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, ...NOFILTER_PACKS];
+  for (const name of packs) delete files[name];
   return files;
 }
 

@@ -12,16 +12,14 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "build/dpf"
-NAME = "Dpf"
 sys.path.insert(0, str(ROOT / "tools/build"))
 sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "panel"))
-from layout import Panel
-import car_art
+sys.path.insert(0, str(HERE))
 import fault_texts
-import words
+from packs import packs, NAME
 import qnx_toolchain as qnx
-from idrive_page import build_images, build_library, write_symbols, IMAGE_LIMIT_BYTES, LANGUAGES
+from idrive_page import build_library, write_symbols
 
 PROGRAMS = ("nbt_sport", "nbt_dpf")
 # your own lists of fault code names, if you have them: fault-texts.tsv in English, the others named after it
@@ -55,52 +53,6 @@ def page(args, stage):
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
 
 
-# the size of the images with a car's own put over them, as the installer writes that archive
-def merged_bytes(images, car):
-    sizes = {}
-    for path in (images, car):
-        with ZipFile(path) as archive:
-            sizes.update((entry.filename, entry.compress_size) for entry in archive.infolist())
-    return 22 + sum(76 + 2*len(name) + size for name, size in sizes.items())
-
-
-# what differs for every other car than the one in the images, in each language
-def car_packs(args, stage):
-    for car in car_art.CARS[1:]:
-        parts = {}
-        for language in words.LANGUAGES:
-            own = dict(Panel(args.factory_flag, 4, language, car).car_images(not parts))
-            parts = parts or {index: data for index, data in own.items() if index >= 55900}
-            pack = stage / f"car-{car}-{language}.zip"
-            with ZipFile(pack, "w", ZIP_DEFLATED) as archive:
-                for index, data in sorted({**parts, **own}.items()):
-                    archive.writestr(f"{index}.png", data)
-            size = max(merged_bytes(stage / f"images-{language}{tail}.zip", pack) for tail in ("", "-6"))
-            print(f"{pack.name}: images with this car {size:,} bytes")
-            if size >= IMAGE_LIMIT_BYTES:
-                raise ValueError(f"The images with {pack.name} exceed {IMAGE_LIMIT_BYTES:,} bytes")
-
-
-# images and texts for each language, the images once more with six injectors, and the other cars. the installer
-# puts those of one car, one number of cylinders and one language on the head unit, picked in the setup
-def packs(args, stage):
-    drawn = stage / "drawn"
-    for language in words.LANGUAGES:
-        for cylinders, tail in ((4, ""), (6, "-6")):
-            drawn.mkdir()
-            panel = Panel(args.factory_flag, cylinders, language)
-            build_images(drawn / f"{NAME}_ALL_Images.zip", panel.generate(drawn / f"{NAME}.xml"))
-            (drawn / f"{NAME}_ALL_Images.zip").replace(stage / f"images-{language}{tail}.zip")
-            (drawn / f"{NAME}.xml").replace(stage / f"{NAME}.xml")  # the same from every set
-            shutil.rmtree(drawn)
-        with ZipFile(stage / f"texts-{language}.zip", "w", ZIP_DEFLATED) as texts:
-            for unit in LANGUAGES:  # whatever the head unit is set to, it gets the app's language
-                texts.writestr(unit + ".txt", f"100000={unit}\n" + words.menu_lines(language))
-    car_packs(args, stage)
-    shutil.copyfile(stage / "images-en.zip", stage / f"{NAME}_ALL_Images.zip")
-    shutil.copyfile(stage / "texts-en.zip", stage / f"{NAME}_ALL_Texts.zip")
-
-
 def dpf_program(binary):
     most = ROOT / "platform/most-dsi"
     reader = HERE / "reader"
@@ -115,7 +67,8 @@ def package(stage, folder):
     payload.mkdir(exist_ok=True)
     with ZipFile(folder / f"{NAME}.zip", "w") as archive:
         for path in sorted(stage.iterdir()):
-            if path.name != "symbols.txt" and not path.name.endswith("-6.zip") and path.name[:4] != "car-":
+            picked = path.name.endswith("-6.zip") or path.name.startswith(("car-", "nofilter-"))
+            if path.name != "symbols.txt" and not picked:  # what the setup picks from is not in the plain archive
                 info = ZipInfo(f"{NAME}/" + path.name)
                 info.create_system = 3
                 info.external_attr = (0o100755 if path.name in PROGRAMS else 0o100644) << 16

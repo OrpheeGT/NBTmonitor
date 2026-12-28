@@ -22,10 +22,13 @@ PACKS = tuple(name % language for language in LANGUAGES
               for name in ("images-%s.zip", "images-%s-6.zip", "texts-%s.zip"))
 # the other cars' own images in each language; the first car is in the images themselves
 CAR_PACKS = tuple("car-%s-%s.zip" % (car, language) for car in CARS[1:] for language in LANGUAGES)
+# the welcome pictures for a car without its particulate filter, the first car's under no name of a car
+NOFILTER_PACKS = tuple("nofilter-%s%s.zip" % (car and car + "-", language)
+                       for car in ("", *CARS[1:]) for language in LANGUAGES)
 # the English images and texts again, under the names the page loads them by
 ENGLISH = ("Dpf_ALL_Texts.zip", "Dpf_ALL_Images.zip")
 FILES = ("libDpf.so", "Dpf.xml", "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt",
-         *ENGLISH, *PACKS, *CAR_PACKS)
+         *ENGLISH, *PACKS, *CAR_PACKS, *NOFILTER_PACKS)
 # the sizes above which iDrive leaves a page out
 LIMITS = {"Dpf.xml": 100000, **{name: 900000 for name in ("Dpf_ALL_Images.zip", *PACKS) if "mages" in name}}
 

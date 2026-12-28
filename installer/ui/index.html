@@ -132,12 +132,16 @@
           <legend>Number on the car</legend>
           <div class="seg">
             <label><input type="radio" name="numbered" value="no" checked><span>No number</span></label>
-            <label><input type="radio" name="numbered" value="yes"><span>With number / name</span></label>
+            <label><input type="radio" name="numbered" value="yes"><span>With number</span></label>
           </div>
         </fieldset>
         <fieldset id="own">
-          <legend>Your number or name</legend>
+          <legend>Number or name</legend>
           <input type="text" id="number" maxlength="10" placeholder="B123ABC" autocomplete="off" spellcheck="false">
+        </fieldset>
+        <fieldset id="filter">
+          <legend>DPF off?</legend>
+          <label class="tick"><input type="checkbox" id="no-filter"><span>Hide DPF</span></label>
         </fieldset>
       </div>
       <button type="button" class="main big" id="install" data-needs="link">Install</button>
