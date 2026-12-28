@@ -55,7 +55,7 @@ def page(args, stage):
 
 
 # images and texts for each language, the images once more with six injectors. the installer puts those of one
-# number of cylinders on the head unit; in use are the English ones until the Option menu picks another language
+# number of cylinders and one language on the head unit, picked in the setup
 def packs(args, stage):
     drawn = stage / "drawn"
     for language in words.LANGUAGES:

@@ -58,6 +58,15 @@ static void codes() {
 
 #include "apps/dpf/page/test_page_car_host.hpp"  // after what it tests
 
+// the language is picked in the setup on the PC: a start reads it, and the car's menu does not offer it
+static void languages() {
+    put(DPF_LANGUAGE, "ro\n");
+    const Dpf picked;
+    assert(!strcmp(picked.title(), dpf_page::words_of(dpf_page::romanian).pages[dpf_page::welcome_page]));
+    assert(picked.choices(0) == 2 && !picked.choices(1));
+    unlink(DPF_LANGUAGE);
+}
+
 int main() {
     char dir[] = "dpf-page-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
@@ -76,7 +85,9 @@ int main() {
     codes();
     turns();
     settings();
+    languages();
     // the page picked last is shown again on the next visit
+    open(dpf_page::injection_page);
     bmw::setFocus(false);
     bmw::title[0] = 0;
     bmw::setFocus(true);

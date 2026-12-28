@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const test = require('node:test');
-const { at, CYLINDERS, FILES, FOLDER, IMAGES, TEXTS, LANGUAGE } = require('../core/app');
+const { at, CYLINDERS, FILES, FOLDER, IMAGES, TEXTS, PACKS, LANGUAGE } = require('../core/app');
 const { install, askRemoval, finishRemoval } = require('../core/install');
 const { loadPayload, filesFor } = require('../core/payload');
 const { status, saveLogs } = require('../core/status');
@@ -46,30 +46,32 @@ test('an engine of six cylinders gets its own images, and four get theirs back',
   assert.equal((await status(unit, payload)).cylinders, null);
   await install(unit, payload, undefined, 6);
   assert.deepEqual(await kept(IMAGES), payload.files['images-en-6.zip']);
-  assert.deepEqual(await kept('images-ro.zip'), payload.files['images-ro-6.zip']);
   assert.equal(String(await kept(CYLINDERS)), '6\n');
   assert.deepEqual(await status(unit, payload).then(now => [now.cylinders, now.current]), [6, true]);
-  assert.equal(await there(fake.path(at('images-en-6.zip'))), false);
   await install(unit, payload);
   assert.deepEqual(await kept(IMAGES), payload.files['images-en.zip']);
   assert.equal(String(await kept(CYLINDERS)), '4\n');
   assert.deepEqual(await status(unit, payload).then(now => [now.cylinders, now.current]), [4, true]);
 });
 
-test('the language picked in the car stays in use after an update', async () => {
+test('one language goes on the head unit, the one picked in the setup, and it is kept', async () => {
   const { fake, unit, payload } = await setup();
   const kept = name => fs.readFile(fake.path(at(name)));
+  assert.equal((await status(unit, payload)).language, null);
   await install(unit, payload);
-  assert.deepEqual(await kept(TEXTS), payload.files['texts-en.zip']);
-  // what the page does when Romanian is picked
-  await fs.writeFile(fake.path(at(LANGUAGE)), 'ro\n');
-  await fs.copyFile(fake.path(at('images-ro.zip')), fake.path(at(IMAGES)));
-  await fs.copyFile(fake.path(at('texts-ro.zip')), fake.path(at(TEXTS)));
-  assert.equal((await status(unit, payload)).current, true);
-  await install(unit, payload);
+  assert.equal(String(await kept(LANGUAGE)), 'en\n');
+  // an earlier version left every language's images and texts there, for a menu in the car
+  for (const name of PACKS) await fs.writeFile(fake.path(at(name)), 'old');
+  await install(unit, payload, undefined, 4, 'ro');
   assert.deepEqual(await kept(IMAGES), payload.files['images-ro.zip']);
   assert.deepEqual(await kept(TEXTS), payload.files['texts-ro.zip']);
   assert.equal(String(await kept(LANGUAGE)), 'ro\n');
+  for (const name of PACKS) assert.equal(await there(fake.path(at(name))), false, name);
+  assert.deepEqual(await status(unit, payload).then(now => [now.language, now.current]), ['ro', true]);
+  await install(unit, payload, undefined, 6);
+  assert.deepEqual(await kept(IMAGES), payload.files['images-ro-6.zip']);
+  await install(unit, payload, undefined, 4, 'de');
+  assert.deepEqual(await kept(TEXTS), payload.files['texts-de.zip']);
 });
 
 test('the marks of the startup guard become states, and a new install clears them', async () => {

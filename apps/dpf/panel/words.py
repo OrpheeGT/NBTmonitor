@@ -7,25 +7,19 @@ import words_ro
 
 LANGUAGES = ("en", "ro", "fr", "de")
 TABLES = {"ro": words_ro.WORDS, "fr": words_fr.WORDS, "de": words_de.WORDS}
-# the head unit's own menus, in its font: Welcome, Animations, On, Off, Settings, Language, Reboot, its Yes, and
-# the line under the languages
-MENUS = {"en": ("Welcome", "Animations", "On", "Off", "Settings", "Language", "Reboot", "Yes, reboot",
-                "Reboot after choosing"),
-         "ro": ("Bun venit", "Animaţii", "Pornite", "Oprite", "Setări", "Limbă", "Reboot", "Da, reboot",
-                "După alegere: Reboot"),
-         "fr": ("Accueil", "Animations", "Activées", "Désactivées", "Paramètres", "Langue", "Reboot", "Oui, reboot",
-                "Après le choix : Reboot"),
-         "de": ("Willkommen", "Animationen", "An", "Aus", "Einstellungen", "Sprache", "Reboot", "Ja, reboot",
-                "Nach der Wahl: Reboot")}
-NAMES = ("Română", "English", "Français", "Deutsch")  # in the order of the radio buttons
+# the head unit's own menus, in its font: Welcome, Animations, On, Off, Settings, Reboot and its Yes
+MENUS = {"en": ("Welcome", "Animations", "On", "Off", "Settings", "Reboot", "Yes, reboot"),
+         "ro": ("Bun venit", "Animaţii", "Pornite", "Oprite", "Setări", "Reboot", "Da, reboot"),
+         "fr": ("Accueil", "Animations", "Activées", "Désactivées", "Paramètres", "Reboot", "Oui, reboot"),
+         "de": ("Willkommen", "Animationen", "An", "Aus", "Einstellungen", "Reboot", "Ja, reboot")}
 current = ["en"]
 
 
 # the lines of a texts archive for the description's text ids
 def menu_lines(language):
-    welcome, animations, on, off, settings, chosen, reboot, yes, after = MENUS[language]
-    rows = [(1, "NBTmonitor"), (2, welcome), (90, animations), (91, on), (92, off), (93, settings), (94, chosen),
-            *enumerate(NAMES, 95), (99, reboot), (100, yes), (101, after)]
+    welcome, animations, on, off, settings, reboot, yes = MENUS[language]
+    rows = [(1, "NBTmonitor"), (2, welcome), (90, animations), (91, on), (92, off), (93, settings), (99, reboot),
+            (100, yes)]
     return "".join(f"{number}={text}\n" for number, text in rows)
 
 

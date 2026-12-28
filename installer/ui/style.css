@@ -24,14 +24,14 @@ nav button.done i { background: var(--ink); color: #fff; }
 nav button.current { border-color: var(--red); color: var(--ink); opacity: 1; }
 nav button.current i { background: var(--red); color: #fff; }
 
-main { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 22px 28px; }
+main { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 16px 28px; }
 section { padding: 28px 32px; border-radius: 18px; background: var(--card); box-shadow: 0 8px 30px #11151d14; }
 section.split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
 section.split img { width: 100%; border-radius: 14px; background: #090d14; padding: 8px; }
 ul { margin: 0 0 12px; padding-left: 20px; }
 .soft { color: var(--soft); font-size: 13.5px; }
 .check { display: flex; align-items: center; gap: 8px; margin: 14px 0; }
-fieldset { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 4px; padding: 8px 14px 12px;
+fieldset { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 2px; padding: 4px 14px 8px;
   border: 1px solid var(--line); border-radius: 10px; }
 legend { padding: 0 6px; color: var(--soft); font-size: 13.5px; }
 fieldset label { display: flex; align-items: center; gap: 8px; }

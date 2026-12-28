@@ -90,8 +90,6 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 - On **DPF**, press its button once more for **Statistics**.
 - Press **Option** on the iDrive controller, then **Settings**:
   - **Animations**: pick **Off** to have the engine, the turbocharger and the filter drawn still.
-  - **Language**: **Română**, **English**, **Français** or **Deutsch**. The page starts in English; the language picked
-    shows after a reboot, also in the names of about 90 common fault codes.
   - **Reboot**, then **Yes, reboot**: restarts the head unit (not tried on a car yet; if nothing happens, hold the
     volume button for 20 seconds).
 
@@ -132,7 +130,9 @@ the ignition on, and a Windows PC.
 
 Run **NBTmonitor-Installer.exe**. It walks you through four steps: accept the risk and press **Start**, then
 **Connect**, **Install** and **Restart NBT**. Before **Install**, pick the engine, **4 cylinders** or
-**6 cylinders**: only the pictures for that one go on the head unit. To change it, install again. Keep the ignition on for 2 minutes at the first start of the page.
+**6 cylinders**, and the language of the car's screen, **English**, **Română**, **Français** or **Deutsch**: only the
+pictures for that engine and language go on the head unit. To change either, install again. The names of about 90
+common fault codes are in that language too. Keep the ignition on for 2 minutes at the first start of the page.
 **Uninstall** removes it; after that, restart the unit and connect again so that the files are deleted.
 
 ![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer.png)

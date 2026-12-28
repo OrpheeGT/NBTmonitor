@@ -30,24 +30,19 @@ IMAGES = sorted(IMAGES + EXTRAS)
 
 
 def check_settings(tree):
-    # OPTION > Settings: the menus of the animations and of the languages, each a radio button for every choice
+    # OPTION > Settings: the menu of the animations, a radio button for every choice, and the restart
     assert [b.get("action") for b in tree.findall(".//toolbarHmiState/optionComponents/button")] == ["901"]
     assert tree.find(".//hmiAction[@id='901']").get("target") == "920"
     opens = [b.get("action") for b in tree.findall(".//hmiState[@id='920']/components/button")]
-    assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens] == ["903", "930", "960"]
-    # the line under the languages says that a reboot is needed and leads to it
-    assert [b.get("action") for b in tree.findall(".//hmiState[@id='930']/components/button")] == ["955"]
-    assert tree.find(".//hmiAction[@id='955']").get("target") == "960"
+    assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens] == ["903", "960"]
     # the restart is asked for once more before the page is told
     confirm = tree.find(".//hmiState[@id='960']")
     assert confirm.get("parentId") == "920" and [b.get("action") for b in confirm.findall("components/button")] == ["952"]
     assert tree.find(".//raAction[@id='952']") is not None
-    for number, actions, ticks in (("903", (908, 909), 911), ("930", (931, 932, 933, 934), 935)):
-        state = tree.find(f".//hmiState[@id='{number}']")
-        radios = state.findall("components/radiobutton")
-        assert [(int(r.get("action")), int(r.get("model"))) for r in radios] == \
-            [(action, ticks + i) for i, action in enumerate(actions)]
-        assert state.get("parentId") == "920" and tree.find(f".//focusEvent[@target='{number}']") is not None
+    animations = tree.find(".//hmiState[@id='903']")
+    radios = animations.findall("components/radiobutton")
+    assert [(int(r.get("action")), int(r.get("model"))) for r in radios] == [(908, 911), (909, 912)]
+    assert animations.get("parentId") == "920" and tree.find(".//focusEvent[@target='903']") is not None
 
 
 # the images for six cylinders have the same names, and differ in the injection picture alone

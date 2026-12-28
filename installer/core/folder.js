@@ -11,7 +11,7 @@ async function present(unit) {
   return true;
 }
 
-// the language picked in the car, nothing when none was
+// the language the head unit was set up in, nothing when it does not say
 async function language(unit) {
   const kept = await unit.text(at(LANGUAGE));
   return kept === null ? null : kept.toString('latin1').trim();

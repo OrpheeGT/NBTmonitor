@@ -9,16 +9,16 @@ button with the iDrive controller and press it. The DPF page has two tabs, **Mon
 Monitor tab shows Statistics, and pressing it again goes back. The app opens on Welcome, and coming back to it from
 Vehicle information shows the page picked last. Back returns to Vehicle information.
 
-**Option > Settings** holds **Animations** and **Language**. Animations is on at first and moves the engine, the
-turbocharger and what is in the filter; off, they are drawn still. Language is English at first, or Română, Français or
-Deutsch. Both choices are kept in the app's folder (`animations`, `language`) and survive a reinstall.
+**Option > Settings** holds **Animations** and **Reboot**. Animations is on at first and moves the engine, the
+turbocharger and what is in the filter; off, they are drawn still. The choice is kept in the app's folder
+(`animations`) and survives a reinstall.
 
-Most words are drawn into the images, so the build makes an image archive and a text archive for each language
-(`images-ro.zip`, `texts-ro.zip`, and so on), each image archive within iDrive's limit. The installer puts all four
-languages on the head unit, and `Dpf_ALL_Images.zip` and `Dpf_ALL_Texts.zip` are copies of one of them. Picking a
-language copies its archives over these two. iDrive and the page read them at the next start, so the change shows after
-a reboot; the line under the languages says so and leads to **Reboot**. The names of the fault codes and the first-start notice stay in English. The words are in
-`panel/words_*.py` (images) and `page/words.hpp` (written by the page code).
+The language, English, Română, Français or Deutsch, is picked in the installer on the PC, not in the car. Most words are
+drawn into the images, so the build makes an image archive and a text archive for each language (`images-ro.zip`,
+`texts-ro.zip`, and so on), each image archive within iDrive's limit. The installer puts one language on the head unit,
+as `Dpf_ALL_Images.zip` and `Dpf_ALL_Texts.zip`, and writes its code into the file `language`. The names of the fault
+codes follow it; the first-start notice stays in English. The words are in `panel/words_*.py` (images) and
+`page/words.hpp` (written by the page code).
 
 **Option > Settings > Reboot > Yes, reboot** restarts the head unit. It asks for the same diagnostic hard reset
 as the installer's Restart NBT (`11 01` to the unit's address `63`). The page has no cable to the car's gateway, so

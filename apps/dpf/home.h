@@ -12,9 +12,6 @@
 #define DPF_ANIMATIONS DPF_HOME "/animations"  // OPTION > Settings > Animations
 #endif
 #ifndef DPF_LANGUAGE
-#define DPF_LANGUAGE DPF_HOME "/language"  // OPTION > Settings > Language
-#endif
-#ifndef DPF_PACKS
-#define DPF_PACKS DPF_HOME  // the images and texts of each language, and the ones in use
+#define DPF_LANGUAGE DPF_HOME "/language"  // picked in the setup on the PC
 #endif
 #endif

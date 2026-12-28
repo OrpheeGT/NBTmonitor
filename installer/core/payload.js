@@ -4,7 +4,7 @@
 const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
-const { BUILT, CYLINDERS, IMAGES, TEXTS, LANGUAGES, LIBRARY } = require('./app');
+const { BUILT, CYLINDERS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE, LIBRARY } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
 
@@ -50,17 +50,15 @@ async function loadPayload(folder) {
   return { files, needs, version: list.version, built: list.built };
 }
 
-// what goes on the head unit for an engine of four or six cylinders, with one of the languages in use
+// what goes on the head unit for an engine of four or six cylinders, in one language
 function filesFor(payload, cylinders, language) {
   const six = cylinders === 6;
   const used = LANGUAGES.includes(language) ? language : 'en';
   const files = { ...payload.files, [CYLINDERS]: Buffer.from(six ? '6\n' : '4\n') };
-  for (const code of LANGUAGES) {
-    if (six) files[`images-${code}.zip`] = files[`images-${code}-6.zip`];
-    delete files[`images-${code}-6.zip`];
-  }
-  files[IMAGES] = files[`images-${used}.zip`];
+  files[LANGUAGE] = Buffer.from(used + '\n');
+  files[IMAGES] = files[`images-${used}${six ? '-6' : ''}.zip`];
   files[TEXTS] = files[`texts-${used}.zip`];
+  for (const name of [...PACKS, ...LANGUAGES.map(code => `images-${code}-6.zip`)]) delete files[name];
   return files;
 }
 
