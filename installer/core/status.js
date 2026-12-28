@@ -3,11 +3,12 @@
 // what is on the head unit now, and its logs
 const fs = require('node:fs/promises');
 const { join, posix } = require('node:path');
-const { at, CYLINDERS, FILES, FLAGS, LANGUAGES, LANGUAGE, CAR, CARS, LIBRARY, MANIFEST, LOGS,
+const { at, CYLINDERS, FILES, FLAGS, LANGUAGES, LANGUAGE, CAR, CARS, PLATE, LIBRARY, MANIFEST, LOGS,
   REMOVAL_ASKED } = require('./app');
 const { UserError } = require('./errors');
 const folder = require('./folder');
 const { filesFor } = require('./payload');
+const { read } = require('./stamp');
 
 function describe({ there, manifest, library, flags, removing }) {
   if (removing && !manifest) return 'removing';
@@ -19,7 +20,7 @@ function describe({ there, manifest, library, flags, removing }) {
 }
 
 // current: whether the head unit has exactly the files of this build, or null when that cannot be said
-// cylinders, language, car: what the head unit was set up for, null when it does not say
+// cylinders, language, car, plate: what the head unit is set up for, null when it does not say; plate '' is none
 async function status(unit, payload) {
   const removing = await unit.exists(REMOVAL_ASKED);
   const there = await folder.present(unit);
@@ -33,13 +34,15 @@ async function status(unit, payload) {
   const language = LANGUAGES.includes(word) ? word : null;
   const code = there ? await folder.chosen(unit, CAR) : null;
   const car = CARS.includes(code) ? code : null;
+  const plate = there ? read(await unit.text(at(PLATE))) : null;
   let current = null;
   if (manifest && payload) {
-    const files = filesFor(payload, cylinders, language, car);
+    const files = filesFor(payload, cylinders, language, car, plate);
     current = true;
     for (const name of FILES) current = current && await unit.holds(at(name), files[name]);
   }
-  return { state: describe({ there, manifest, library, flags, removing }), current, cylinders, language, car, flags };
+  const state = describe({ there, manifest, library, flags, removing });
+  return { state, current, cylinders, language, car, plate: there ? plate?.text ?? '' : null, flags };
 }
 
 async function saveLogs(unit, target) {

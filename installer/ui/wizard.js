@@ -35,7 +35,8 @@ function refresh() {
   for (const button of all('[data-needs]')) button.disabled = view.working || !view.connected;
   $('remove').disabled = view.working || !view.connected || !view.installed;
   $('connect').disabled = $('search').disabled = view.working;
-  $('engine').disabled = $('language').disabled = $('car').inert = view.working;
+  for (const id of ['engine', 'language', 'numbered', 'own']) $(id).disabled = view.working;
+  $('car').inert = view.working;
   $('start').disabled = !$('accept').checked;
   $('link').textContent = view.connected ? 'Connected' : 'Not connected';
   $('link').className = 'pill' + (view.connected ? ' good' : '');
@@ -55,6 +56,7 @@ function show(status) {
   if (status.cylinders) document.querySelector(`[name="cylinders"][value="${status.cylinders}"]`).checked = true;
   if (status.language) document.querySelector(`[name="language"][value="${status.language}"]`).checked = true;
   if (status.car) pickCar(status.car);
+  if (typeof status.plate === 'string') pickNumber(status.plate);
   const older = view.installed && status.current === false;
   $('badge').textContent = older ? 'Update available' : title;
   $('badge').className = 'pill ' + (older ? 'wait' : kind);

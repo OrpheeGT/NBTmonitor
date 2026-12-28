@@ -15,6 +15,8 @@ const LANGUAGE = 'language';
 const CAR = 'car';
 // by chassis code. the images of each language show the first one; another one's own pictures are put over them
 const CARS = ['f10', 'f11', 'f15', 'f20', 'f21', 'f22', 'f23', 'f25', 'f30', 'f31', 'f32', 'f34', 'f36', 'm3', 'm4'];
+// the number or name on that car, typed in the setup: kept so that it is drawn again. empty without one
+const PLATE = 'plate';
 const IMAGES = 'Dpf_ALL_Images.zip';
 const TEXTS = 'Dpf_ALL_Texts.zip';
 const LANGUAGES = ['ro', 'en', 'fr', 'de'];
@@ -22,7 +24,7 @@ const PACKS = LANGUAGES.flatMap(code => [`images-${code}.zip`, `texts-${code}.zi
 const CAR_PACKS = CARS.slice(1).flatMap(car => LANGUAGES.map(code => `car-${car}-${code}.zip`));
 // the manifest comes last: without it iDrive does not load the folder
 const FILES = [LIBRARY, 'Dpf.xml', TEXTS, IMAGES, 'nbt_sport', 'nbt_dpf', 'dids.cfg', CYLINDERS, LANGUAGE, CAR,
-  MANIFEST];
+  PLATE, MANIFEST];
 // the build has each language's images and texts, those for six cylinders and each car's under names of their own
 const BUILT = [LIBRARY, 'Dpf.xml', 'nbt_sport', 'nbt_dpf', 'dids.cfg', ...PACKS,
   ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, MANIFEST];
@@ -44,5 +46,5 @@ const REMOVAL_ASKED = '/var/opt/hmi/data/rw/.nbtmonitor-remove';
 const REMOVAL_WAITS = '/fs/ram3/.nbtmonitor-remove';
 
 module.exports = { FOLDER, at, LIBRARY, MANIFEST, FILES, BUILT, CYLINDERS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE,
-  CAR, CARS, CAR_PACKS, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG, LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED,
+  CAR, CARS, CAR_PACKS, PLATE, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG, LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED,
   REMOVAL_WAITS };

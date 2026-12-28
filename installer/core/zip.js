@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 HUCraft
-// one image archive laid over another: the chosen car's pictures over those of its language
+// one image archive laid over another, the chosen car's pictures over those of its language, and pictures
+// changed inside an archive
+const { crc32, deflateRawSync, inflateRawSync } = require('node:zlib');
 const { UserError } = require('./errors');
 
 const CENTRAL_BYTES = 46;
@@ -57,4 +59,22 @@ function laidOver(base, over) {
   return archive(new Map([...entries(base), ...entries(over)]));
 }
 
-module.exports = { laidOver, entries };
+// the archive with the named entries changed: each is unpacked, given to edit and packed again
+function rewritten(zip, names, edit) {
+  const found = entries(zip);
+  for (const name of names) {
+    const entry = found.get(name);
+    if (!entry) throw new UserError('An image of the build is missing: ' + name);
+    const packed = entry.record.readUInt16LE(10) === 8;
+    const made = edit(packed ? inflateRawSync(entry.data) : entry.data);
+    const data = packed ? deflateRawSync(made, { level: 9 }) : made;
+    const record = Buffer.from(entry.record);
+    record.writeUInt32LE(crc32(made), 16);
+    record.writeUInt32LE(data.length, 20);
+    record.writeUInt32LE(made.length, 24);
+    found.set(name, { record, data });
+  }
+  return archive(found);
+}
+
+module.exports = { laidOver, entries, rewritten };

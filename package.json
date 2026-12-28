@@ -1,7 +1,7 @@
 {
   "name": "nbtmonitor",
   "productName": "NBTmonitor",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "license": "GPL-3.0-only",
   "author": "HUCraft",
@@ -40,6 +40,7 @@
       "!installer/tests/**",
       "docs/images/dpf-monitor.png",
       "apps/dpf/panel/renders/cars/*/car-body.png",
+      "apps/dpf/panel/renders/cars/*/car-*-0.png",
       "platform/sport-page/panel/fonts/*.ttf"
     ],
     "extraResources": [

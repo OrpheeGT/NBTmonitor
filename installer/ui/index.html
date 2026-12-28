@@ -64,9 +64,14 @@
       <div id="car" role="radiogroup" aria-label="Car on the Welcome page">
         <div class="stage">
           <button type="button" class="arrow" id="car-back" aria-label="Previous car">‹</button>
-          <div class="frame"><div class="crop"><img id="car-picture" alt=""></div></div>
+          <div class="frame"><div class="crop"><div class="page">
+            <img id="car-picture" alt="">
+            <img class="shut" data-part="rear-left" alt=""><img class="shut" data-part="bonnet" alt="">
+            <img class="shut" data-part="front-left" alt=""><canvas id="car-plate" hidden></canvas>
+          </div></div></div>
           <button type="button" class="arrow" id="car-next" aria-label="Next car">›</button>
           <p class="plate"><span id="car-series"></span><strong id="car-name"></strong><b id="car-code"></b>
+            <canvas id="car-plate-large" width="440" height="120" aria-hidden="true" hidden></canvas>
             <small>On the Welcome page in your car</small></p>
         </div>
         <div class="chips">
@@ -122,6 +127,19 @@
           </div>
         </fieldset>
       </div>
+      <div class="options">
+        <fieldset id="numbered">
+          <legend>Number on the car</legend>
+          <div class="seg">
+            <label><input type="radio" name="numbered" value="no" checked><span>No number</span></label>
+            <label><input type="radio" name="numbered" value="yes"><span>With number / name</span></label>
+          </div>
+        </fieldset>
+        <fieldset id="own">
+          <legend>Your number or name</legend>
+          <input type="text" id="number" maxlength="10" placeholder="B123ABC" autocomplete="off" spellcheck="false">
+        </fieldset>
+      </div>
       <button type="button" class="main big" id="install" data-needs="link">Install</button>
       <progress id="bar" max="100" value="0" hidden></progress>
       <div class="row">
@@ -151,8 +169,10 @@
     </form>
   </dialog>
 
+  <script src="../core/plate.js"></script>
   <script src="wizard.js"></script>
   <script src="cars.js"></script>
+  <script src="number.js"></script>
   <script src="actions.js"></script>
 </body>
 </html>

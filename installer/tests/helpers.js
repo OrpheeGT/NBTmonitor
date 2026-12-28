@@ -8,6 +8,7 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { crc32, deflateRawSync } = require('node:zlib');
 const { BUILT, FRAMEWORK, FRAMEWORK_FOLDER, LIBRARY } = require('../core/app');
+const { encode } = require('../core/png');
 
 // a 32-bit x86 library that offers and needs the given names
 function elf(offers = [], needs = []) {
@@ -73,11 +74,18 @@ function zip(files) {
   return Buffer.concat([...parts, directory, end]);
 }
 
-// the images of a language hold a car and something else, a car's pack holds its own car and one part more
+// a palette picture of the welcome page's size, all of it in one colour that tells whose it is
+function picture(made) {
+  const colour = [...createHash('sha256').update(made).digest().subarray(0, 3), 255];
+  return encode({ width: 1024, height: 374, palette: [colour], pixels: Buffer.alloc(1024 * 374) });
+}
+
+// the images of a language hold a car and something else, a car's pack holds its own car and one part more. the
+// car is two pictures, with its lights off and on
 function images(name, stamp) {
   const made = `${name} of build ${stamp}\n`.repeat(40);
-  return zip(name.startsWith('car-') ? { '55004.png': made, '55920.png': made } :
-    { '55004.png': made, '55100.png': 'digits ' + made });
+  const car = { '55004.png': picture(made), '55005.png': picture('lit ' + made) };
+  return zip(name.startsWith('car-') ? { ...car, '55920.png': made } : { ...car, '55100.png': 'digits ' + made });
 }
 
 async function fakeBuild(folder, { stamp = 'one' } = {}) {

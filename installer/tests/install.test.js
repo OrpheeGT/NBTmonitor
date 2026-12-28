@@ -88,7 +88,7 @@ test('only the pictures of the car picked in the setup go on the head unit, and 
   await install(unit, payload, undefined, 6, 'de', 'f30');
   assert.equal(String(await kept(CAR)), 'f30\n');
   const images = await unpacked();
-  assert.deepEqual([...images.keys()], ['55004.png', '55100.png', '55920.png']);
+  assert.deepEqual([...images.keys()], ['55004.png', '55005.png', '55100.png', '55920.png']);
   assert.deepEqual(images.get('55004.png'), own('car-f30-de.zip').get('55004.png').data);
   assert.deepEqual(images.get('55100.png'), own('images-de-6.zip').get('55100.png').data);
   for (const name of CAR_PACKS) assert.equal(await there(fake.path(at(name))), false, name);
@@ -107,10 +107,18 @@ test('the setup offers exactly the cars the build draws', async () => {
   assert.deepEqual(CARS, drawn);
   const offered = (await read('installer/ui/index.html')).matchAll(/name="car" value="(\w+)"/g);
   assert.deepEqual([...offered].map(match => match[1]).sort(), [...CARS].sort());
-  // the window shows each car's own drawing, so it has to be in the packed installer
+  // the window shows each car's own drawings, so they have to be in the packed installer
   const packed = JSON.parse(await read('package.json')).build.files;
-  assert.ok(packed.includes('apps/dpf/panel/renders/cars/*/car-body.png'));
-  for (const car of CARS) assert.ok((await read(`apps/dpf/panel/renders/cars/${car}/car-body.png`)).length, car);
+  for (const name of ['car-body', 'car-*-0']) assert.ok(packed.includes(`apps/dpf/panel/renders/cars/*/${name}.png`));
+  // the body, and the doors and bonnet that lie over it while they are shut
+  const window = await read('installer/ui/index.html');
+  const parts = [...window.matchAll(/data-part="([\w-]+)"/g)].map(match => match[1] + '-0');
+  assert.deepEqual(parts, ['rear-left-0', 'bonnet-0', 'front-left-0']);
+  for (const car of CARS) {
+    for (const part of ['body', ...parts]) {
+      assert.ok((await read(`apps/dpf/panel/renders/cars/${car}/car-${part}.png`)).length, car + ' ' + part);
+    }
+  }
 });
 
 test('the marks of the startup guard become states, and a new install clears them', async () => {

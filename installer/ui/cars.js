@@ -4,15 +4,18 @@
 const cars = all('[name="car"]');
 const chosenCar = () => cars.find(car => car.checked).value;
 
-// the drawing is the one the build puts in the car, so there is no second copy of it to keep
+// the drawings are those the build puts in the car: the body, and over it the doors and the bonnet, shut
 function showCar() {
   const car = cars.find(one => one.checked);
   const { series, name } = car.dataset;
-  $('car-picture').src = `../../apps/dpf/panel/renders/cars/${car.value}/car-body.png`;
+  const drawn = `../../apps/dpf/panel/renders/cars/${car.value}/car-`;
+  $('car-picture').src = drawn + 'body.png';
+  for (const part of all('[data-part]')) part.src = `${drawn}${part.dataset.part}-0.png`;
   $('car-picture').alt = `${series} ${name}`;
   $('car-series').textContent = series;
   $('car-name').textContent = name;
   $('car-code').textContent = car.nextElementSibling.textContent;
+  document.dispatchEvent(new Event('car'));
 }
 
 function pickCar(code) {

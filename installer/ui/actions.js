@@ -33,11 +33,13 @@ $('search').addEventListener('click', async () => {
 });
 
 $('install').addEventListener('click', async () => {
+  const plate = chosenNumber();
+  if (plate === undefined) return say('Type your number or name first.', true);
   $('bar').hidden = false;
   $('bar').value = 0;
   const cylinders = Number(document.querySelector('[name="cylinders"]:checked').value);
   const language = document.querySelector('[name="language"]:checked').value;
-  const status = await ask('install', { cylinders, language, car: chosenCar() }, 'Installing…');
+  const status = await ask('install', { cylinders, language, car: chosenCar(), plate }, 'Installing…');
   $('bar').hidden = true;
   if (!status) return;
   show(status);

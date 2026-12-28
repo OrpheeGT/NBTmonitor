@@ -2,11 +2,12 @@
 // Copyright (C) 2026 HUCraft
 // installing and removing NBTmonitor, in an order that leaves a cut connection harmless
 const { FOLDER, at, FILES, PACKS, PROGRAMS, MANIFEST, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED,
-  REMOVAL_WAITS, LANGUAGE, CAR } = require('./app');
+  REMOVAL_WAITS, LANGUAGE, CAR, PLATE } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
 const folder = require('./folder');
 const { filesFor } = require('./payload');
+const { checked, read } = require('./stamp');
 
 // every name the page library takes from iDrive has to be in this head unit's libraries
 async function checkFramework(unit, needs) {
@@ -21,8 +22,9 @@ async function checkFramework(unit, needs) {
   }
 }
 
-// without a language or a car asked for, the head unit keeps the one it has
-async function install(unit, payload, report = () => {}, cylinders = 4, language = undefined, car = undefined) {
+// without a language, a car or a number asked for, the head unit keeps the one it has; a number of null is none
+async function install(unit, payload, report = () => {}, cylinders = 4, language = undefined, car = undefined,
+  plate = undefined) {
   const steps = FILES.length + 3;
   report('Checking the iDrive version', 0, steps);
   await checkFramework(unit, payload.needs);
@@ -33,7 +35,7 @@ async function install(unit, payload, report = () => {}, cylinders = 4, language
   await unit.remove(at(MANIFEST));
   await unit.run(`chmod 0755 '${FOLDER}'`);
   const files = filesFor(payload, cylinders, language ?? await folder.chosen(unit, LANGUAGE),
-    car ?? await folder.chosen(unit, CAR));
+    car ?? await folder.chosen(unit, CAR), plate === undefined ? read(await unit.text(at(PLATE))) : checked(plate));
   for (const name of PACKS) await unit.remove(at(name));
   for (const [index, name] of FILES.entries()) {
     report('Copying ' + name, index + 1, steps);

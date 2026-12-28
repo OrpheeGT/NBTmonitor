@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Copyright (C) 2026 HUCraft */
-/* the install step: the car on its stage, the codes under it, then the engine and the language */
+/* the install step: the car on its stage, the codes under it, then the engine, the language and the number */
 section.install { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .title h2 { margin: 0; }
@@ -15,7 +15,10 @@ section.install { flex: 1; display: flex; flex-direction: column; min-height: 0;
 .frame { align-self: stretch; display: flex; align-items: center; justify-content: center; container-type: size; }
 /* the part of the welcome page's 1024 x 374 drawing where every car stands: x 424 to 930, y 14 to 304 */
 .crop { position: relative; width: min(100cqw, 100cqh * 1.745); aspect-ratio: 506 / 290; overflow: hidden; }
-.crop img { position: absolute; left: -83.79%; top: -4.83%; width: 202.37%; }
+.page { position: absolute; left: -83.79%; top: -4.83%; width: 202.37%; }
+.page img { display: block; width: 100%; }
+.page .shut { position: absolute; left: 0; top: 0; }
+#car-plate { position: absolute; }
 .arrow { width: 38px; height: 38px; padding: 0 0 4px; border-color: #2a374b; border-radius: 50%; background: #0d1522;
   font-size: 22px; line-height: 1; }
 .plate { margin: 0; }
@@ -24,6 +27,7 @@ section.install { flex: 1; display: flex; flex-direction: column; min-height: 0;
 .plate b { display: inline-block; padding: 2px 14px; border-radius: 8px; background: var(--red);
   font: 700 18px/1.5 Saira, sans-serif; }
 .plate small { display: block; margin-top: 12px; color: var(--soft); font-size: 11.5px; }
+#car-plate-large { display: block; width: 132px; height: 36px; margin-top: 12px; }
 
 .chips { display: flex; gap: 4px; margin-top: 8px; }
 .chips label, .seg label { position: relative; flex: 1; cursor: pointer; }
@@ -39,7 +43,11 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { margin-bottom: 4px; padding: 0 2px; color: var(--dim); font-size: 10.5px; letter-spacing: 1.2px;
   text-transform: uppercase; }
 #engine { flex: 0 0 214px; }
-#language { flex: 1; }
+#numbered { flex: 0 0 300px; }
+#language, #own { flex: 1; }
+#number { height: 46px; margin: 0; border-radius: 12px; background: var(--card);
+  font: 700 20px Saira, "Segoe UI", sans-serif; letter-spacing: 1.5px; }
+#number:disabled { opacity: 0.35; }
 .seg { display: flex; gap: 4px; height: 46px; padding: 3px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--card); }
 .seg span { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;
