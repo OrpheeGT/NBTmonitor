@@ -175,7 +175,7 @@ A newer version is installed the same way, over the old one: there is no need to
 
 **Uninstall** removes it; after that, restart the unit and connect again so that the files are deleted.
 
-![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer.png)
+![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer-steps.png)
 
 At **Install** you choose the car, the engine, the language of the car's screen, the number or name on the car and
 whether to hide the DPF page:
