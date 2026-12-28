@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // keep accepted model selections across focus changes
+#include "platform/idrive/text.hpp"
 #include "platform/sport-page/page.hpp"
 
 namespace sport_page {
@@ -88,7 +89,7 @@ void Page::retitle() {
     if (!title || title == titled_) return;
     titled_ = title;
     pthread_mutex_unlock(&lock_);
-    updateModel(title_model, title);
+    page_runtime::write_text(*this, title_model, title);
     pthread_mutex_lock(&lock_);
 }
 
@@ -103,7 +104,7 @@ void Page::relabel() {
         written_ |= 1u << i;
         const unsigned model = screen_.textModel(i);
         pthread_mutex_unlock(&lock_);
-        updateModel(model, next);
+        page_runtime::write_text(*this, model, next);
         pthread_mutex_lock(&lock_);
         if (!started_ || !shown_) return;
     }

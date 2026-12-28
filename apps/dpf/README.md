@@ -20,6 +20,10 @@ as `Dpf_ALL_Images.zip` and `Dpf_ALL_Texts.zip`, and writes its code into the fi
 codes follow it; the first-start notice stays in English. The words are in `panel/words_*.py` (images) and
 `page/words.hpp` (written by the page code).
 
+The framework takes each byte of a plain string for a whole letter, so the page's own texts go through
+`platform/idrive/text.hpp`, which hands them over as wide strings. When the framework libraries the page is built
+against do not export what that needs, the build says so, and letters such as `ă`, `ş` and `ţ` lose their marks.
+
 **Option > Settings > Reboot > Yes, reboot** restarts the head unit. It asks for the same diagnostic hard reset
 as the installer's Restart NBT (`11 01` to the unit's address `63`). The page has no cable to the car's gateway, so
 `nbt_dpf` asks the unit's own diagnostic server (`127.0.0.1`, port `6801`). If that does not restart it, the request
@@ -359,6 +363,7 @@ covered by the defaults.
 - **The gearbox values** were not compared with those of ISTA.
 - **The moving pictures** were not tried on a head unit. It is not known how smoothly it redraws them.
 - **The regeneration status** `0x5372` and the meaning of its bit 0 are not confirmed on a car.
+- **The page's texts as wide strings** were not tried on a head unit or an emulator.
 - **The regeneration popup** was tried only with the test harness on a PC: not on a head unit or an emulator. Neither is
   it known that the engine speed reaches the app while its page was never opened; without it nothing is looked at.
 - **The reader's requests for its lists** are 10 ms apart (30 ms before), so that values come sooner. The control unit

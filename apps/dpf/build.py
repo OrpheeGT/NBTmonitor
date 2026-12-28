@@ -19,9 +19,26 @@ sys.path.insert(0, str(HERE))
 import fault_texts
 from packs import packs, NAME
 import qnx_toolchain as qnx
+from elf_symbols import HMI_LIBS, dynamic_symbols
 from idrive_page import build_library, write_symbols
 
 PROGRAMS = ("nbt_sport", "nbt_dpf")
+# what a text with any letter needs from the framework libraries; without it the page writes plain strings
+WIDE_TEXT = {"_ZN3bmw9PluginApp11updateModelEjRKNS_11BasicStringItEE", "_ZN3bmw11BasicStringItEC1EPKt",
+             "_ZN3bmw11BasicStringItED1Ev"}
+
+
+def text_flags(libraries):
+    offered = set()
+    for name in HMI_LIBS:
+        offered |= dynamic_symbols((libraries / name).read_bytes())[1]
+    if WIDE_TEXT <= offered:
+        print("Page texts: written with all their letters")
+        return ["-DIDRIVE_WIDE_TEXT"]
+    print("Page texts: no wide text in the framework libraries, so letters such as a-breve lose their marks")
+    return []
+
+
 # your own lists of fault code names, if you have them: fault-texts.tsv in English, the others named after it
 def fault_lists():
     found = {}
@@ -46,7 +63,7 @@ def page(args, stage):
         flags = ["-I", include, "-DDPF_FAULT_TEXTS"]
     else:
         print("Fault texts: no local/fault-texts*.tsv, only the short built-in names")
-    nm, providers = build_library(args, library, sources, flags)
+    nm, providers = build_library(args, library, sources, flags + text_flags(args.fw))
     shutil.rmtree(include, ignore_errors=True)  # in the library now: not a file of the head unit
     write_symbols(library, nm, providers, stage / "symbols.txt")
     packs(args, stage)

@@ -4,6 +4,7 @@
 #define PLATFORM_IDRIVE_POPUP_HPP
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/page_runtime.hpp"
+#include "platform/idrive/text.hpp"
 
 #ifndef POPUP_SHOWN_MS
 #define POPUP_SHOWN_MS 20000
@@ -24,9 +25,9 @@ public:
     }
 
     void open(const char* title, const char* const* text, const char* button) {
-        page_.updateModel(title_model, title);
-        page_.updateModel(button_model, button);
-        for (unsigned i = 0; i < lines; ++i) page_.updateModel(line_model + i, text[i]);
+        write_text(page_, title_model, title);
+        write_text(page_, button_model, button);
+        for (unsigned i = 0; i < lines; ++i) write_text(page_, line_model + i, text[i]);
         page_.triggerEvent(event);
     }
 

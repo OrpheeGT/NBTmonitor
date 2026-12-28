@@ -14,6 +14,10 @@ run() { echo "== $1"; "./$1"; }
 
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_notice_host.cpp" -o test_notice_host
 run test_notice_host
+for wide in "" -DIDRIVE_WIDE_TEXT; do
+    g++ -std=c++03 $F $wide "$ROOT/platform/idrive/test_text_host.cpp" -o test_text_host
+    run test_text_host
+done
 for t in test_reader_host test_masks_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
     run "$t"
