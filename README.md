@@ -21,13 +21,13 @@ The `.exe` is not code-signed, so Windows may warn about it: **More info → Run
 
 NBTmonitor adds diagnostic pages to the head unit. The values are read from the car's control units while a page is on
 the screen and, on a car with its particulate filter, for a moment about every half minute while the engine runs, so
-that a popup can tell you when a regeneration starts. It writes no control unit settings and never starts a regeneration. The only thing it deletes is the engine's
-fault codes, and only after you confirm. To read, it prepares a temporary list of values in the engine control unit and,
+that a popup can tell you when a regeneration starts. It writes no control unit settings and never starts a
+regeneration. The only thing it deletes is the engine's fault codes, and only after you confirm. To read, it prepares a temporary list of values in the engine control unit and,
 if every value is refused, briefly asks for the extended diagnostic session.
 
 | Page | What it shows |
 |---|---|
-| **Welcome** | the car from above: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
+| **Welcome** | your car, see-through: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
 | **DPF** | soot, ash, distance since regeneration, temperature and pressure at the filter, soot load, regeneration |
 | **Statistics** | regenerations, interrupted ones, time and fuel since the last one, measured and modelled soot |
 | **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed |
@@ -55,6 +55,11 @@ The page speaks Romanian, English, French and German:
 
 ![The Welcome page in the four languages](docs/images/welcome-languages.png)
 
+The car is the one picked in the installer, with your number plate or name on it if you type one. These are the cars to
+pick from, here with HUCRAFT on the plate:
+
+![The fifteen cars to pick from](docs/images/screens/cars.jpg)
+
 ### Particulate filter (DPF)
 
 The honeycomb in the filter fills up with the soot load and changes colour. It pulses during a regeneration.
@@ -64,6 +69,11 @@ closes by its button or after 20 seconds, and comes once for each regeneration. 
 was left out in the installer. **It was not tried on a car**; the picture, in Romanian, is from an emulator.
 
 ![The regeneration popup](docs/images/screens/regeneration-popup.png)
+
+For a car without its particulate filter, tick **Hide DPF** in the installer: the app then has no DPF page and no
+Statistics.
+
+![The Welcome page with and without the filter](docs/images/screens/hide-dpf.png)
 
 ![DPF](docs/images/screens/dpf.png)
 
@@ -100,7 +110,7 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
   - **Reboot**, then **Yes, reboot**: restarts the head unit (not tried on a car yet; if nothing happens, hold the
     volume button for 20 seconds).
 
-![The Settings menu under Option: an illustration](docs/images/settings-menu.png)
+The language is not chosen in the car: it is picked in the installer.
 
 - Values appear within a few seconds. A `--` means there is no value or the control unit does not give it.
 - Clearing fault codes: on **Fault codes**, press the button again until the bin shows (with many codes the next ones
@@ -160,9 +170,17 @@ The cars to pick from, drawn on the Welcome page:
 | 4 | F32 Coupé, F36 Gran Coupé, M4 (F82) |
 | 5 | F10 Sedan, F11 Touring |
 | X | F25 X3, F15 X5 |
+
+A newer version is installed the same way, over the old one: there is no need to uninstall first.
+
 **Uninstall** removes it; after that, restart the unit and connect again so that the files are deleted.
 
 ![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer.png)
+
+At **Install** you choose the car, the engine, the language of the car's screen, the number or name on the car and
+whether to hide the DPF page:
+
+![The Install step of the installer](docs/images/installer-car.png)
 
 If something does not work, press **Save logs** **before** restarting the unit: a restart deletes the logs.
 

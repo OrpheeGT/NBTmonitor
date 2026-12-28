@@ -309,7 +309,7 @@ A line about one of the identifiers of the table ends with `name=soot`, `name=as
 followed through both identifiers with a search for their names. `nbt_dpf first value after N ms` says how long the first
 value took.
 
-Values asked one by one follow each other 0.1 s apart, the requests of the lists 0.03 s apart. A value refused under
+Values asked one by one follow each other 0.1 s apart, the requests of the lists 0.01 s apart. A value refused under
 every identifier is asked again 10 s later, so a unit that was not ready yet still fills the page. After the fault codes
 or the gearbox's figures are read, those are left alone for 3 s; the values of another page are asked at once.
 
