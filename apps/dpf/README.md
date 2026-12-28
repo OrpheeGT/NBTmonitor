@@ -177,6 +177,9 @@ value starts empty.
 | Injection | four or six cylinder corrections, mg | injected quantity, l/h, rail pressure | fuel temperature, l/100km, rail target |
 | Battery | state of charge, % | voltage, battery temperature, current | alternator current, DDE voltage, outside temperature |
 
+The oil temperature is the figure the engine control unit sends to the instrument cluster (`22 428E`). Its own filtered
+figure (`4517`) reads lower than the cluster's.
+
 Boost and its target are shown above the ambient pressure (above 1013 mbar while the ambient pressure is unknown), and
 never below 0. A cylinder correction is green up to 2.5 mg either way and amber beyond. The colours are a reading aid
 chosen for the picture, not a limit of BMW or of the control unit.
@@ -336,6 +339,7 @@ covered by the defaults.
 - **The regeneration status** `0x5372` and the meaning of its bit 0 are not confirmed on a car.
 - **The values of the Engine, Turbo, Injection and Battery pages** come from the B47 data descriptions and were not
   compared with another tool.
+- **The oil temperature from `428E`** was not tried on a car: that the unit answers it and that it matches the cluster.
 - **Six cylinders** were not tried on a car: neither on a head unit nor the answers of an N57 to
   `22 5595` and `22 5596`.
 - **The identifiers are from the BMW data descriptions, not from a car.** Whether your control unit answers them is only

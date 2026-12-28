@@ -10,8 +10,8 @@ static const unsigned kSurvey[] = {
     0x44BE, 0x44BD, 0x44BF, 0x44EF, 0x44F8, 0x44C7,
     // regenerations: count, interrupted, hours and fuel since, soot measured and modelled, request, lock, state
     0x44B8, 0x44C0, 0x44B7, 0x44BC, 0x44B9, 0x44C1, 0x44BB, 0x44C2, 0x44F2, 0x5372,
-    // engine: speed, coolant, oil temperature twice, oil pressure and its set point, oil level, fuel temperature
-    0x427F, 0x461B, 0x4517, 0x4566, 0x42BC, 0x42BA, 0x4564, 0x4459,
+    // engine: speed, coolant, oil temperature three times, oil pressure and its set point, oil level, fuel temperature
+    0x427F, 0x461B, 0x428E, 0x4517, 0x4566, 0x42BC, 0x42BA, 0x4564, 0x4459,
     // air: boost and its set point, air mass, intake and charge air temperature twice, turbo speed, ambient
     0x4841, 0x42C8, 0x47DC, 0x4846, 0x47F1, 0x47EE, 0x4D67, 0x4CF0, 0x50A6,
     // injection: rail pressure and set point, quantity, correction of cylinders 1 to 4, fuel flow twice

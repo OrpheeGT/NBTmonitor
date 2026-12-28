@@ -61,7 +61,8 @@ struct Table {
             {"oil_pressure", 0x42BC, 2, false, 0.01, 0, 0, 120, {0, 0}},
             {"oil_target", 0x42BA, 2, false, 0.01, 0, 0, 120, {0, 0}},
             {"oil_level", 0x452B, 2, false, 0.29296875, 0, 0, 200, {0, 0}},
-            {"oil_temp", 0x4517, 2, false, 0.01, -100, -40, 200, {0, 0}},
+            // the figure the unit sends to the instrument cluster; 4517 is its own filtered one and reads lower
+            {"oil_temp", 0x428E, 2, false, 0.005417, -100, -40, 200, {0, 0}},
             // turbo: absolute pressures in hPa, the turbine in thousands of rpm
             {"boost", 0x4841, 2, false, 0.15259022, 0, 0, 6000, {0, 0}},
             {"boost_target", 0x42C8, 2, false, 0.09155413, 0, 0, 6000, {0, 0}},

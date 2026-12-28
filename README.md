@@ -125,6 +125,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 - The new car of version 1.4 has not been tried in a car.
 - What version 1.5 adds, the choice of car and language in the installer, the number or name on the car and **Hide
   DPF**, has not been tried on a head unit in a car.
+- Version 1.5 takes the oil temperature from the figure the engine sends to the instrument cluster; this has not been
+  tried in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
