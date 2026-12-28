@@ -37,7 +37,7 @@ $('install').addEventListener('click', async () => {
   $('bar').value = 0;
   const cylinders = Number(document.querySelector('[name="cylinders"]:checked').value);
   const language = document.querySelector('[name="language"]:checked').value;
-  const status = await ask('install', { cylinders, language, car: $('car').value }, 'Installing…');
+  const status = await ask('install', { cylinders, language, car: chosenCar() }, 'Installing…');
   $('bar').hidden = true;
   if (!status) return;
   show(status);

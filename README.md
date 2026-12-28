@@ -132,10 +132,11 @@ You need a car with the first-generation NBT unit and root SSH access to it, an 
 the ignition on, and a Windows PC.
 
 Run **NBTmonitor-Installer.exe**. It walks you through four steps: accept the risk and press **Start**, then
-**Connect**, **Install** and **Restart NBT**. Before **Install**, pick the car, the engine, **4 cylinders** or
-**6 cylinders**, and the language of the car's screen, **English**, **Română**, **Français** or **Deutsch**: only the
-pictures for that car, engine and language go on the head unit. To change any of them, install again. The names of about
-90 common fault codes are in that language too. Keep the ignition on for 2 minutes at the first start of the page.
+**Connect**, **Install** and **Restart NBT**. Before **Install**, pick the car, which the window shows, the engine, **4
+cylinders** or **6 cylinders**, and the language of the car's screen, **English**, **Română**, **Français** or
+**Deutsch**: only the pictures for that car, engine and language go on the head unit. To change any of them, install
+again. The names of about 90 common fault codes are in that language too. Keep the ignition on for 2 minutes at the
+first start of the page.
 
 The cars to pick from, drawn on the Welcome page:
 
@@ -149,10 +150,6 @@ The cars to pick from, drawn on the Welcome page:
 **Uninstall** removes it; after that, restart the unit and connect again so that the files are deleted.
 
 ![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer.png)
-
-And because it is Christmas, the **Let it snow** button does what it says:
-
-![The installer with snow](docs/images/installer-snow.png)
 
 If something does not work, press **Save logs** **before** restarting the unit: a restart deletes the logs.
 

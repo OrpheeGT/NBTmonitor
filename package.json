@@ -38,7 +38,9 @@
       "package.json",
       "installer/**/*",
       "!installer/tests/**",
-      "docs/images/dpf-monitor.png"
+      "docs/images/dpf-monitor.png",
+      "apps/dpf/panel/renders/cars/*/car-body.png",
+      "platform/sport-page/panel/fonts/*.ttf"
     ],
     "extraResources": [
       {

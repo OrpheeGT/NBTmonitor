@@ -105,8 +105,12 @@ test('the setup offers exactly the cars the build draws', async () => {
   const read = path => fs.readFile(join(__dirname, '..', '..', path), 'utf8');
   const drawn = /^CARS = \((.*?)\)$/ms.exec(await read('apps/dpf/panel/car_art.py'))[1].match(/\w+/g);
   assert.deepEqual(CARS, drawn);
-  const select = /<select id="car"[^>]*>(.*?)<\/select>/s.exec(await read('installer/ui/index.html'))[1];
-  assert.deepEqual([...select.matchAll(/value="(\w+)"/g)].map(match => match[1]).sort(), [...CARS].sort());
+  const offered = (await read('installer/ui/index.html')).matchAll(/name="car" value="(\w+)"/g);
+  assert.deepEqual([...offered].map(match => match[1]).sort(), [...CARS].sort());
+  // the window shows each car's own drawing, so it has to be in the packed installer
+  const packed = JSON.parse(await read('package.json')).build.files;
+  assert.ok(packed.includes('apps/dpf/panel/renders/cars/*/car-body.png'));
+  for (const car of CARS) assert.ok((await read(`apps/dpf/panel/renders/cars/${car}/car-body.png`)).length, car);
 });
 
 test('the marks of the startup guard become states, and a new install clears them', async () => {

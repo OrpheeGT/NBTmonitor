@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Copyright (C) 2026 HUCraft */
+/* the install step: the car on its stage, the codes under it, then the engine and the language */
+section.install { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.title h2 { margin: 0; }
+#detail { flex: none; min-height: 19px; margin: 0 0 6px; }
+#car { flex: 1; display: flex; flex-direction: column; min-height: 230px; }
+#car[inert] { opacity: 0.5; }
+
+.stage { flex: 1; display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px 150px;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center; gap: 8px; min-height: 0; padding: 10px 14px; border: 1px solid #1b2635; border-radius: 18px;
+  background: radial-gradient(ellipse 58% 54% at 40% 68%, #16404a 0%, #0c141f 62%, #0a101a 100%); }
+.frame { align-self: stretch; display: flex; align-items: center; justify-content: center; container-type: size; }
+/* the part of the welcome page's 1024 x 374 drawing where every car stands: x 424 to 930, y 14 to 304 */
+.crop { position: relative; width: min(100cqw, 100cqh * 1.745); aspect-ratio: 506 / 290; overflow: hidden; }
+.crop img { position: absolute; left: -83.79%; top: -4.83%; width: 202.37%; }
+.arrow { width: 38px; height: 38px; padding: 0 0 4px; border-color: #2a374b; border-radius: 50%; background: #0d1522;
+  font-size: 22px; line-height: 1; }
+.plate { margin: 0; }
+.plate span { display: block; color: var(--cyan); font: 500 19px/1.1 Saira, sans-serif; }
+.plate strong { display: block; margin: 2px 0 12px; font: 700 31px/1.1 Saira, sans-serif; }
+.plate b { display: inline-block; padding: 2px 14px; border-radius: 8px; background: var(--red);
+  font: 700 18px/1.5 Saira, sans-serif; }
+.plate small { display: block; margin-top: 12px; color: var(--soft); font-size: 11.5px; }
+
+.chips { display: flex; gap: 4px; margin-top: 8px; }
+.chips label, .seg label { position: relative; flex: 1; cursor: pointer; }
+.chips input, .seg input { position: absolute; opacity: 0; pointer-events: none; }
+.chips span { display: block; padding: 4px 0; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: #9aa6b9;
+  text-align: center; font: 500 15px/1.4 Saira, sans-serif; }
+.chips input:checked + span { border-color: var(--red); background: var(--red); color: #fff; font-weight: 700; }
+.chips label:hover span { border-color: var(--soft); }
+
+.options { display: flex; gap: 14px; margin-top: 10px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { margin-bottom: 4px; padding: 0 2px; color: var(--dim); font-size: 10.5px; letter-spacing: 1.2px;
+  text-transform: uppercase; }
+#engine { flex: 0 0 214px; }
+#language { flex: 1; }
+.seg { display: flex; gap: 4px; height: 46px; padding: 3px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); }
+.seg span { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;
+  border-radius: 9px; color: #97a3b6; white-space: nowrap; line-height: 1.2; }
+.seg small { font-size: 9.5px; opacity: 0.75; }
+.seg input:checked + span { background: var(--text); color: #0a0f17; font-weight: 700; }
+.chips input:focus-visible + span, .seg input:focus-visible + span { outline: 2px solid var(--cyan);
+  outline-offset: 1px; }
+.seg input:disabled + span, fieldset:disabled .seg span { opacity: 0.45; }
+.install .big { flex: none; margin-top: 12px; }

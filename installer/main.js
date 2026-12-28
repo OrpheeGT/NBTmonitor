@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 HUCraft
 // the window of the NBTmonitor installer and the work it asks for
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, nativeTheme, shell } = require('electron');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const jobs = require('./jobs');
@@ -34,7 +34,7 @@ async function chooseFolder() {
 }
 
 function open() {
-  window = new BrowserWindow({ width: 920, height: 740, minWidth: 780, minHeight: 700, backgroundColor: '#eef0f4',
+  window = new BrowserWindow({ width: 920, height: 740, minWidth: 780, minHeight: 700, backgroundColor: '#070b12',
     title: 'NBTmonitor Setup', icon: join(__dirname, 'assets', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
   window.removeMenu();
@@ -49,6 +49,7 @@ else {
   app.on('second-instance', () => window?.focus());
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
+    nativeTheme.themeSource = 'dark'; // the title bar and the system's dialogs match the window
     const send = (channel, data) => window?.webContents.send(channel, data);
     const actions = jobs({ payloadFolder: PAYLOAD, chooseFolder, send });
     for (const [name, job] of Object.entries(actions)) handle(name, job);
