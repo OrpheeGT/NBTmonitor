@@ -7,23 +7,19 @@ import words_ro
 
 LANGUAGES = ("en", "ro", "fr", "de")
 TABLES = {"ro": words_ro.WORDS, "fr": words_fr.WORDS, "de": words_de.WORDS}
-# the head unit's own menus, in its font: Welcome, Animations, On, Off, Settings, Reboot, its Yes and the popup's test
-MENUS = {"en": ("Welcome", "Animations", "On", "Off", "Settings", "Reboot", "Yes, reboot",
-               "Test notification"),
-         "ro": ("Bun venit", "Animaţii", "Pornite", "Oprite", "Setări", "Reboot", "Da, reboot",
-               "Test notificare"),
-         "fr": ("Accueil", "Animations", "Activées", "Désactivées", "Paramètres", "Reboot", "Oui, reboot",
-               "Tester l'alerte"),
-         "de": ("Willkommen", "Animationen", "An", "Aus", "Einstellungen", "Reboot", "Ja, reboot",
-               "Meldung testen")}
+# the head unit's own menus, in its font: Welcome, Animations, On, Off, Settings, Reboot and its Yes
+MENUS = {"en": ("Welcome", "Animations", "On", "Off", "Settings", "Reboot", "Yes, reboot"),
+         "ro": ("Bun venit", "Animaţii", "Pornite", "Oprite", "Setări", "Reboot", "Da, reboot"),
+         "fr": ("Accueil", "Animations", "Activées", "Désactivées", "Paramètres", "Reboot", "Oui, reboot"),
+         "de": ("Willkommen", "Animationen", "An", "Aus", "Einstellungen", "Reboot", "Ja, reboot")}
 current = ["en"]
 
 
 # the lines of a texts archive for the description's text ids
 def menu_lines(language):
-    welcome, animations, on, off, settings, reboot, yes, test = MENUS[language]
+    welcome, animations, on, off, settings, reboot, yes = MENUS[language]
     rows = [(1, "NBTmonitor"), (2, welcome), (90, animations), (91, on), (92, off), (93, settings), (99, reboot),
-            (100, yes), (101, test)]
+            (100, yes)]
     return "".join(f"{number}={text}\n" for number, text in rows)
 
 

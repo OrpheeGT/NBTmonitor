@@ -30,12 +30,11 @@ IMAGES = sorted(IMAGES + EXTRAS)
 
 
 def check_settings(tree):
-    # OPTION > Settings: the menu of the animations, a radio button for every choice, the restart and the popup's test
+    # OPTION > Settings: the menu of the animations, a radio button for every choice, the restart, and the popup
     assert [b.get("action") for b in tree.findall(".//toolbarHmiState/optionComponents/button")] == ["901"]
     assert tree.find(".//hmiAction[@id='901']").get("target") == "920"
     opens = [b.get("action") for b in tree.findall(".//hmiState[@id='920']/components/button")]
-    assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens[:2]] == ["903", "960"]
-    assert opens[2:] == ["955"] and tree.find(".//raAction[@id='955']") is not None
+    assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens] == ["903", "960"]
     assert tree.find(".//popupHmiState[@id='970']") is not None and tree.find(".//popupEvent[@target='970']") is not None
     # the restart is asked for once more before the page is told
     confirm = tree.find(".//hmiState[@id='960']")

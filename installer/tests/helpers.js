@@ -89,12 +89,10 @@ function images(name, stamp) {
   return zip(name.startsWith('car-') ? { ...car, '55920.png': made } : { ...car, '55100.png': 'digits ' + made });
 }
 
-// the page's description with three buttons of its toolbar, the second one for the filter's page, and the
-// settings button that tries the regeneration popup
+// the page's description with three buttons of its toolbar, the second one for the filter's page
 function description(stamp) {
   const buttons = [21, 22, 23].map(action => `          <button action="${action}" imageModel="9"/>\n`);
-  const tried = '          <button id="954" action="955" model="956"/>\n';
-  return Buffer.from(`<toolbarComponents>\n${buttons.join('')}</toolbarComponents>\n${tried}<!-- ${stamp} -->\n`);
+  return Buffer.from(`<toolbarComponents>\n${buttons.join('')}</toolbarComponents>\n<!-- ${stamp} -->\n`);
 }
 
 async function fakeBuild(folder, { stamp = 'one' } = {}) {

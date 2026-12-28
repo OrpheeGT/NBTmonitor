@@ -54,7 +54,6 @@ private:
         return true;
     }
     static bool askRestart(void*, const bmw::Parcel&);
-    static bool showSample(void*, const bmw::Parcel&);
     void configureSettings();
     void tickSettings(unsigned);
     bool take(unsigned, unsigned);

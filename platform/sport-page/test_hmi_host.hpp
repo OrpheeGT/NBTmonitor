@@ -22,7 +22,7 @@ namespace bmw {
 class IDispatcher {};
 class Bundle {};
 static FocusHandler focus, refresh, choices[7], settings[2], options[2][4], restart;
-static FocusHandler popup, popupButton, popupSample;
+static FocusHandler popup, popupButton;
 static unsigned raised, lowered;  // the watch's popup opened and closed
 static char popupWords[8][sport_page::text_bytes];
 static int ticks[2][4];  // the radio buttons of each settings menu as sent last
@@ -125,7 +125,6 @@ void PluginApp::addHandler(unsigned action, const FocusHandler& button) {
     if (action == 21 || action == sport_page::restart_action) (action == 21 ? refresh : restart) = button;
     if (action >= 22 && action <= 28) choices[action - 22] = button;
     if (action == page_runtime::Popup::dismiss) popupButton = button;
-    if (action == sport_page::sample_action) popupSample = button;
     for (unsigned m = 0, i; m < sport_page::settings_menus; ++m)  // i is past the end for another's action
         if ((i = action - sport_page::settings_menu(m).action) < sport_page::max_choices) options[m][i] = button;
 }

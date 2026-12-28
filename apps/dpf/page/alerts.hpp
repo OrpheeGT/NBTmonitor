@@ -36,7 +36,6 @@ class DpfAlerts : public DpfOptions {
 public:
     // a car without its filter has nothing to tell
     bool watches() const { return fitted_; }
-    const Message* sample() const { return fitted_ ? &dpf_page::regeneration_message(language_) : 0; }
     const Message* watch(uint64_t ms, bool shown, bool running, bool& start) {
         // a shown page reads anyway, so what it reads counts whether or not the car has said its engine runs
         const bool looking = watch_.step(ms, running || shown);

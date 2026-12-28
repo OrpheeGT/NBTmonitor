@@ -52,12 +52,6 @@ void Watching::show(const Message* message) {
     popup_.open(message->title, message->lines, message->button);
 }
 
-bool Page::showSample(void* object, const bmw::Parcel&) {
-    Page& p = *static_cast<Page*>(object);
-    p.watching_.show(p.screen_.sample());
-    return true;
-}
-
 // without the engine's speed nothing is looked at: a car that stands switched off is left alone
 void Watching::listen() {
     if (listening_) return;

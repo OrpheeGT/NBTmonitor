@@ -95,7 +95,6 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 - On **DPF**, press its button once more for **Statistics**.
 - Press **Option** on the iDrive controller, then **Settings**:
   - **Animations**: pick **Off** to have the engine, the turbocharger and the filter drawn still.
-  - **Test notification**: shows the regeneration popup at once, to see what it looks like.
   - **Reboot**, then **Yes, reboot**: restarts the head unit (not tried on a car yet; if nothing happens, hold the
     volume button for 20 seconds).
 

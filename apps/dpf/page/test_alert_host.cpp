@@ -64,7 +64,7 @@ static dpf::mask_t asked() {
     return mask;
 }
 
-// the popup closes itself a while after it came up, and by its button; the settings button brings it up at once
+// the popup closes itself a while after it came up, and by its button
 static void closing() {
     assert(bmw::popup.function(bmw::popup.object, bmw::Parcel(true)));
     const uint64_t shown = page_runtime::now_ms();
@@ -75,8 +75,6 @@ static void closing() {
     assert(bmw::lowered == 2);
     press(bmw::popupButton);  // a popup that is gone is not closed again
     assert(bmw::lowered == 2);
-    press(bmw::popupSample);
-    assert(bmw::raised == 2);
 }
 
 int main() {
@@ -104,7 +102,7 @@ int main() {
     bmw::sample(0);
     unlink(RAM3_DPF_DEMAND);
     for (unsigned i = 0; i < 4; ++i) bmw::dispatch();
-    assert(!asked() && bmw::raised == 2);
+    assert(!asked() && bmw::raised == 1);
     page.close();
     puts("DPF regeneration popup checks passed");
 }

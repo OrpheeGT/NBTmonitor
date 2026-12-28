@@ -9,7 +9,7 @@ button with the iDrive controller and press it. The DPF page has two tabs, **Mon
 Monitor tab shows Statistics, and pressing it again goes back. The app opens on Welcome, and coming back to it from
 Vehicle information shows the page picked last. Back returns to Vehicle information.
 
-**Option > Settings** holds **Animations**, **Reboot** and **Test notification** (see below). Animations is on at first and moves the engine, the
+**Option > Settings** holds **Animations** and **Reboot**. Animations is on at first and moves the engine, the
 turbocharger and what is in the filter; off, they are drawn still. The choice is kept in the app's folder
 (`animations`) and survives a reinstall.
 
@@ -217,8 +217,7 @@ temperature before the filter is at least 500 °C. Both rules are assumptions th
 ## The regeneration popup
 
 When a regeneration starts, a popup of the app comes up over whatever the head unit shows. It closes by its button or
-20 seconds after it came up. **Option > Settings > Test notification** shows it at once. A car whose DPF page was left
-out in the installer has neither.
+20 seconds after it came up. A car whose DPF page was left out in the installer does not have it.
 
 The rule for a running regeneration is the one above, and it has to hold in readings 1.5 s apart. It is told once: again
 only after a minute of readings without a regeneration (and without a request for one), or after the engine stood for
@@ -363,9 +362,10 @@ covered by the defaults.
 - **The gearbox values** were not compared with those of ISTA.
 - **The moving pictures** were not tried on a head unit. It is not known how smoothly it redraws them.
 - **The regeneration status** `0x5372` and the meaning of its bit 0 are not confirmed on a car.
-- **The page's texts as wide strings** were not tried on a head unit or an emulator.
-- **The regeneration popup** was tried only with the test harness on a PC: not on a head unit or an emulator. Neither is
-  it known that the engine speed reaches the app while its page was never opened; without it nothing is looked at.
+- **The page's texts as wide strings** were not tried on a head unit.
+- **The regeneration popup** was seen in an emulator, not on a head unit: its coming up by itself was tried only with
+  the test harness on a PC. Neither is it known that the engine speed reaches the app while its page was never opened;
+  without it nothing is looked at.
 - **The reader's requests for its lists** are 10 ms apart (30 ms before), so that values come sooner. The control unit
   was not asked this fast on a car.
 - **The values of the Engine, Turbo, Injection and Battery pages** come from the B47 data descriptions and were not
