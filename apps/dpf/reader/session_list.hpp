@@ -33,7 +33,7 @@ inline void Session::listed(Samples& out, long long now_ms) {
             }
         derive(*table_, out, cylinders_);
     }
-    if (whole) metric_ = (metric_ + 1) % dpf::metric_count;
+    if (whole) metric_ = (metric_ + 1) % dpf::fuel_flow;
 }
 }
 #endif

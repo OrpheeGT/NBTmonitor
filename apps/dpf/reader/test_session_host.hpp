@@ -61,7 +61,7 @@ const uint8_t refused[] = {0xF0, 0x63, 0x7F, 0x31, 0x22}, pending[] = {0xF0, 0x6
 // a raw value inside the plausible range of every default metric
 inline unsigned long plausible(unsigned metric) {
     if (metric == dpf::cabin_light) return 1;
-    if (metric >= dpf::metric_other) return metric == dpf::fault_count ? 2 : 2300;
+    if (metric >= dpf::metric_other && metric != dpf::gear_temp) return metric == dpf::fault_count ? 2 : 2300;
     if (metric >= dpf::metric_engine) {
         const Spec spec = Table().at[metric];
         return (unsigned long)(((spec.low + spec.high) / 2.0 - spec.add) / spec.mul);
@@ -71,7 +71,7 @@ inline unsigned long plausible(unsigned metric) {
 }
 
 // whether a metric is asked for by itself
-inline bool asked(unsigned metric) { return !((kFollowers | kDerived) & dpf::bit(metric)); }
+inline bool asked(unsigned metric) { return metric != dpf::fuel_flow && !(kFollowers & dpf::bit(metric)); }
 
 // a table that asks every value by itself, without the engine unit's list
 inline Table direct() {

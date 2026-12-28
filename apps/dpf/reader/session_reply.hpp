@@ -34,12 +34,12 @@ inline void Session::skip(long long now_ms, const char* error, const uint8_t* fr
     if (frame) memcpy(event_.data, frame, size < kDataBytes ? size : size_t(kDataBytes));
     finish(now_ms, error);
     if (waking_ || surveying_ || clearing_) return;
-    if (Rest* unit = resting(metric_)) {
-        unit->unanswered(now_ms);
+    if (metric_ < dpf::metric_other) {
+        if (++errors_ >= kMaxErrors) fail(kExchange, error);
     } else if (metric_ == dpf::cabin_light) {
         lamp_.unanswered(now_ms);
-    } else if (metric_ < dpf::metric_other) {
-        if (++errors_ >= kMaxErrors) fail(kExchange, error);
+    } else if (Rest* unit = resting(metric_)) {
+        unit->unanswered(now_ms);
     }
 }
 
@@ -63,11 +63,10 @@ inline void Session::receive(const uint8_t* p, size_t size, long long now_ms) {
         memcpy(event_.data, p, size < kDataBytes ? size : size_t(kDataBytes));
     }
     if (own) {
-        Rest* const unit = resting(metric_);
-        const bool value = metric_ < dpf::metric_other && !unit;
+        const bool value = metric_ < dpf::metric_other;
         if (value) errors_ = 0;
         else if (metric_ == dpf::cabin_light) lamp_.answered();
-        else if (unit) unit->answered();
+        else if (Rest* unit = resting(metric_)) unit->answered();
         if (result == kValue && value) {
             answered_ = true;
             if (dpf::locked_metrics & dpf::bit(metric_)) {
@@ -138,7 +137,7 @@ inline bool Session::take(Samples& out, long long now_ms) {
         const bool clutches = metric_ == dpf::rapid_a && out.at[dpf::fill_a].stamp_ms;
         if (metric_ == dpf::fault_count || clutches) slow_ms_ = now_ms + kFaultsMs;
     }
-    if (!step && !extra && !lamp_.done(metric_, now_ms) && !retry_) metric_ = (metric_ + 1) % dpf::metric_count;
+    if (!step && !extra && !lamp_.done(metric_, now_ms) && !retry_) metric_ = (metric_ + 1) % dpf::fuel_flow;
     if (!extra) retry_ = false;
     return !drop_;
 }

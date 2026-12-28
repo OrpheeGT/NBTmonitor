@@ -10,17 +10,16 @@ namespace dpf_reader {
 inline dpf::mask_t Session::narrow(dpf::mask_t wanted) {
     const dpf::mask_t six = table_->readable() & dpf::monitor_metrics, listed = list_.covers(*table_);
     // with the list, only a filter value that is read by itself can need the unit unlocked
-    const dpf::mask_t alone = (table_->list ? dpf::dpf_metrics & ~listed : dpf::value_metrics) & ~table_->beside;
+    const dpf::mask_t alone = table_->list ? dpf::dpf_metrics & ~listed : dpf::value_metrics;
     unlocking_ = !open_ && !spent_ && six && (wanted & alone);
-    const dpf::mask_t others = table_->beside | dpf::tyre_metrics | dpf::bit(dpf::cabin_light);
-    return unlocking_ ? six | (wanted & (listed | others)) : wanted;
+    return unlocking_ ? six | (wanted & (listed | dpf::tyre_metrics | dpf::bit(dpf::cabin_light))) : wanted;
 }
 
 inline bool Session::queue(dpf::mask_t mask, long long now_ms) {
     cylinders_ = cylinders(mask, cylinders_);
     mask = tyres_.rested(mask, dpf::tyre_metrics, now_ms);
-    mask = lamp_.rested(gears_.rested(mask, table_->gearbox(), now_ms), now_ms);
-    if (now_ms < slow_ms_) mask &= ~(dpf::bit(dpf::fault_count) | dpf::clutch_metrics);
+    mask = lamp_.rested(gears_.rested(mask, dpf::gearbox_metrics, now_ms), now_ms);
+    if (now_ms < slow_ms_) mask &= ~(dpf::bit(dpf::fault_count) | dpf::gearbox_metrics);
     const dpf::mask_t wanted = mask & table_->readable();
     if (!check(now_ms) || phase_ != kReady || (!clear_ && (!wanted || now_ms < due_ms_))) return false;
     if (clear_) {
@@ -37,7 +36,7 @@ inline bool Session::queue(dpf::mask_t mask, long long now_ms) {
     // a unit that was not ready may answer now. while unlocking, a slow round is not cut short
     if (again_ms_ && now_ms >= again_ms_ && !unlocking_) again();
     // the extended session is for an engine unit that refuses the filter's locked values, or has answered nothing
-    const dpf::mask_t values = asked & dpf::value_metrics & ~table_->beside, locked = values & dpf::locked_metrics;
+    const dpf::mask_t values = asked & dpf::value_metrics, locked = values & dpf::locked_metrics;
     if (!watching && step_ == kWakes && values && !((locked ? locked : values) & ~refused_)) {
         if (answered_ && !(asked & dpf::dpf_metrics)) return false;
         if (!wake(now_ms) && !(asked & ~refused_)) return false;  // between rounds the others are still read

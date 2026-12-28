@@ -15,22 +15,25 @@ enum Metric {
     since_hours, since_fuel, soot_measured, soot_model, regen_wanted, regen_locked, catalyst_temp, regen_status,
     rpm, coolant, fuel_temp, oil_pressure, oil_target, oil_level, oil_temp,
     boost, boost_target, turbo_speed, air_mass, intake_temp, charge_temp, ambient,
-    inj_quantity, fuel_flow, rail, rail_target, avg_consumption, corr_1, corr_2, corr_3, corr_4, corr_5, corr_6,
+    inj_quantity, rail, rail_target, avg_consumption, corr_1, corr_2, corr_3, corr_4, corr_5, corr_6,
     voltage, voltage_dde, current, battery_temp, alternator, outside_temp, battery_soc,
     tyre_fl, tyre_fr, tyre_rl, tyre_rr,  // tyres in tenths of a bar
     // the gearbox's adaptation of clutches A to E: fill pressures in mbar, then rapid fill times in ms
     fill_a, fill_b, fill_c, fill_d, fill_e, rapid_a, rapid_b, rapid_c, rapid_d, rapid_e,
-    cabin_light, fault_count, metric_count,
+    gear_temp, cabin_light, fault_count,  // gear_temp: the gearbox's oil temperature
+    fuel_flow,  // computed from two readings, never asked: the one value without a bit in a mask
+    metric_count,
     metric_engine = rpm, metric_other = tyre_fl
 };
 typedef unsigned long long mask_t;  // one bit for each metric
-inline mask_t bit(unsigned metric) { return mask_t(1) << metric; }
-const mask_t all_metrics = ~mask_t(0) >> (64 - metric_count);  // at most 64 metrics
+inline mask_t bit(unsigned metric) { return metric < 64 ? mask_t(1) << metric : 0; }
+const mask_t all_metrics = ~mask_t(0);  // the 64 metrics before fuel_flow
 const mask_t dpf_metrics = (mask_t(1) << metric_engine) - 1;
 // the single values of the engine control unit, without the tyre pressures and the fault codes
 const mask_t value_metrics = (mask_t(1) << metric_other) - 1;
 const mask_t tyre_metrics = mask_t(15) << tyre_fl;
 const mask_t clutch_metrics = mask_t(1023) << fill_a;
+const mask_t gearbox_metrics = clutch_metrics | (mask_t(1) << gear_temp);  // all the gearbox is asked
 // the values an F10 B47 refused until its extended session had been asked for: they alone decide whether to ask
 // for it, since another value of the filter may answer without it
 const mask_t locked_metrics = (mask_t(1) << soot) | (mask_t(1) << ash) | (mask_t(1) << since_km) |

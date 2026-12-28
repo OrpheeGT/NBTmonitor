@@ -11,6 +11,7 @@
 namespace dpf_page {
 using dpf::kept;
 using dpf::load_cylinders;
+using dpf::load_sensor;
 
 inline bool load_animations(const char* path) {
     char word[4];

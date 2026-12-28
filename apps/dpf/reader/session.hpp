@@ -102,7 +102,7 @@ private:
     // the unit of a metric that may rest, none for the engine's and the light's
     Rest* resting(unsigned metric) {
         if (dpf::tyre_metrics & dpf::bit(metric)) return &tyres_;
-        return (table_->gearbox() & dpf::bit(metric)) ? &gears_ : NULL;
+        return (dpf::gearbox_metrics & dpf::bit(metric)) ? &gears_ : NULL;
     }
     // every other read, once the locked values answer or are given up; a page without them needs any answer.
     // a page read through the list is not slowed by it

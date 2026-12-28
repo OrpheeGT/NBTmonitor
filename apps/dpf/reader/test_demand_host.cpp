@@ -33,8 +33,8 @@ void restarts() {
 int main() {
     using namespace dpf_reader;
     dpf::mask_t mask;
-    for (unsigned i = 0; i <= dpf::metric_count; ++i) {
-        const dpf::mask_t wanted = i < dpf::metric_count ? dpf::bit(i) : dpf::all_metrics;
+    for (unsigned i = 0; i <= dpf::fuel_flow; ++i) {  // the computed fuel flow is never asked
+        const dpf::mask_t wanted = i < dpf::fuel_flow ? dpf::bit(i) : dpf::all_metrics;
         ask(wanted, 1000);
         assert(demand(1001, mask) && mask == wanted);
     }

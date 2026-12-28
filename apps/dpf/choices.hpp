@@ -23,5 +23,12 @@ inline unsigned load_cylinders(const char* path) {
     kept(path, word);
     return !strcmp(word, "6") ? 6 : 4;
 }
+
+// whether the engine has an oil pressure sensor: it has, unless the setup was told it is an N57
+inline bool load_sensor(const char* path) {
+    char word[4];
+    kept(path, word);
+    return strcmp(word, "0") != 0;
+}
 }
 #endif

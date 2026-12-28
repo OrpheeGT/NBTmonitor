@@ -67,7 +67,7 @@ static void recalls() {
     assert(up.value(dpf::soot) == 5 && !up.has(dpf::ash) && !up.has(dpf::regen_wanted) && !up.link());
     later.recall(last, 500000 + hold_ms - 1, 500000);
     over.recall(last, 500000 + hold_ms, 500000);
-    assert(later.has(dpf::soot) && !over.has(dpf::soot) && over.has(dpf::tyre_fl));
+    assert(later.has(dpf::soot) && !over.has(dpf::soot) && over.has(dpf::tyre_fr));
     // the cabin light is only ever the present one
     last[dpf::cabin_light].stamp_ms = 10200;
     Values dark;
@@ -128,7 +128,7 @@ static void files() {
     assert(load_cylinders(path) == 4 && load_animations(path));
     assert(save_animations(path, false) && !load_animations(path));
     assert(save_animations(path, true) && load_animations(path) && load_filter(path));
-    assert(save(path, "0\n") && !load_filter(path) && save(path, "1\n") && load_filter(path));
+    assert(save(path, "0\n") && !load_filter(path) && !load_sensor(path) && save(path, "1\n") && load_sensor(path));
     FILE* file = fopen(path, "w");
     assert(file && fputs("6\n", file) >= 0 && !fclose(file));
     assert(load_cylinders(path) == 6);

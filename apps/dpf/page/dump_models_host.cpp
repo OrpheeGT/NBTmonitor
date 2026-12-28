@@ -15,18 +15,15 @@ static void record(Values& values, const char* scene, const char* soot, const ch
         284, 7, 143, 245, 6, 521, 8, 0, 90, 154, 141, 284, 0, 0, 231, 0,
         1850, 88, 41, 32, 31, 42, 92,                       // engine
         2453, 2503, 112, 318, 24, 38, 1003,                 // turbo
-        184, 42, 942, 950, 65, 35, -80, 12, 33, -15, 22,    // injection
+        184, 942, 950, 65, 35, -80, 12, 33, -15, 22,        // injection
         144, 143, 6, 18, 32, -3, 82,                        // battery
         24, 24, 26, 24,                                     // tyres
         30, 168, 40, -17, 114, 75, 83, 44, 36, 21,          // gearbox: fill pressures, rapid fill times
-        0, 4};                                              // cabin light, fault codes
+        83, 0, 4, 42};                                      // gearbox oil, cabin light, fault codes, fuel flow
     if (soot) figures[dpf::soot] = atoi(soot);
     if (regen) figures[dpf::regen_status] = atoi(regen);
     if (!strcmp(scene, "low")) figures[dpf::tyre_rl] = 19;
-    if (!strcmp(scene, "engine-six")) {  // the gearbox's oil temperature and the engine load
-        figures[dpf::oil_pressure] = 83;
-        figures[dpf::oil_target] = 24;
-    }
+    if (!strcmp(scene, "engine-n57")) figures[dpf::oil_target] = 24;  // the engine load
     if (!strcmp(scene, "locked")) figures[dpf::regen_locked] = 1;
     dpf::Sample samples[dpf::metric_count];
     for (unsigned i = 0; i < dpf::metric_count; ++i) {
@@ -46,10 +43,10 @@ static void record(Values& values, const char* scene, const char* soot, const ch
 static unsigned page_of(const char* scene) {
     static const char* const names[] = {"monitor", "statistics", "running", "locked", "engine", "turbo",
                                         "injection", "injection-six", "battery", "faults", "clear", "clearing",
-                                        "gearbox", "engine-six"};
+                                        "gearbox", "engine-n57", "gearbox-n57"};
     static const unsigned pages[] = {filter_page, filter_page, filter_page, filter_page, engine_page,
                                      turbo_page, injection_page, injection_page, battery_page, faults_page,
-                                     faults_page, faults_page, gearbox_page, engine_page};
+                                     faults_page, faults_page, gearbox_page, engine_page, gearbox_page};
     for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i)
         if (!strcmp(scene, names[i])) return pages[i];
     return welcome_page;
@@ -79,7 +76,8 @@ int main(int argc, char** argv) {
     shown.lights = !strcmp(scene, "lights") || !strcmp(scene, "open");
     shown.turns = !strcmp(scene, "hazard") ? 3 : 0;
     shown.cabin = !strcmp(scene, "dome");
-    shown.cylinders = strstr(scene, "-six") ? 6 : 4;
+    shown.sensor = !strstr(scene, "-n57");
+    shown.cylinders = strstr(scene, "-six") || !shown.sensor ? 6 : 4;
     shown.dialog = !strcmp(scene, "clear") ? confirm_clear : !strcmp(scene, "clearing") ? clearing_codes :
                    no_dialog;
     const unsigned page = page_of(scene), beat = argc > 3 ? atoi(argv[3]) : 0;

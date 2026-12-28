@@ -33,7 +33,7 @@ void testDefaults() {
     assert(value(table, dpf::regen_count, 8) == 8 && value(table, dpf::regen_wanted, 1) == 1);
     assert(value(table, dpf::filter_temp, 0xFFFF, kRange) > table.at[dpf::filter_temp].high);
     assert(value(table, dpf::soot, 0xFFFF, kRange) > 2000);
-    assert(table.readable() == (dpf::all_metrics & ~(kFollowers | kDerived)));
+    assert(table.readable() == (dpf::all_metrics & ~kFollowers));
 }
 
 void testFrames() {
@@ -88,7 +88,7 @@ void testTable() {
         if (i) assert(loaded.at[dpf::ash].did == 0x44BD);
     }
     remove(path);
-    assert(load_table("missing-dids.cfg", table) && table.readable() == (dpf::all_metrics & ~(kFollowers | kDerived)));
+    assert(load_table("missing-dids.cfg", table) && table.readable() == (dpf::all_metrics & ~kFollowers));
 }
 
 void testRecords() {

@@ -38,10 +38,11 @@ parts that move, and checks that the images with them laid over stay within iDri
 chosen car's pack over the language's images, so only that car goes on the head unit, and writes its code into the
 file `car`. The pictures of the pages in these documents show the F10.
 
-How many cylinders the engine has, four (the default) or six, is picked in the installer on the PC. The build makes
-each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer puts
-the set for that engine on the head unit, under the names without `-6`, and writes `4` or `6` into the file
-`cylinders`.
+The engine is picked in the installer on the PC: four cylinders (the default), or six as an N57 or a B57. The build
+makes each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer
+puts the set for that engine on the head unit, under the names without `-6`, and writes `4` or `6` into the file
+`cylinders`. For an N57, which has no oil pressure sensor, it also lays that engine's Engine and Gearbox pages over
+the images (`n57-ro.zip`, and so on) and writes `0` into the file `oil-sensor` (`1` otherwise).
 
 A car without its particulate filter is told to the installer too, with **Hide DPF**. It writes `0` into the file
 `filter` (`1` otherwise), takes the DPF button out of `Dpf.xml`, lays welcome pictures whose words leave the filter
@@ -131,6 +132,8 @@ only reads; nothing adapts or resets the gearbox. On an F10 the unit answered wi
 ISTA.** A manual gearbox has no such unit, and
 the page then shows dashes. `dpf-reader.log` keeps the first reply of each whole, or the refusal of the unit.
 
+Under the picture stands the gearbox's oil temperature; on an N57 it is on the Engine page instead.
+
 ## Monitor
 
 Six cards and the filter. As the soot load rises, the walls of the honeycomb behind the window of the filter turn a
@@ -176,7 +179,7 @@ value starts empty.
 
 | Page | Under the picture | Left cards | Right cards |
 |---|---|---|---|
-| Engine | oil temperature, °C | coolant and fuel temperature, engine speed | oil pressure and its target (four cylinders) or gearbox oil temperature and engine load (six), oil level |
+| Engine | oil temperature, °C | coolant and fuel temperature, engine speed | oil pressure and its target (on an N57 gearbox oil temperature and engine load), oil level |
 | Turbo | boost, bar | boost target, turbo speed, air mass | intake and charge air temperature, ambient pressure |
 | Injection | four or six cylinder corrections, mg | injected quantity, l/h, rail pressure | fuel temperature, l/100km, rail target |
 | Battery | state of charge, % | voltage, battery temperature, current | alternator current, DDE voltage, outside temperature |
@@ -184,12 +187,13 @@ value starts empty.
 The oil temperature is the figure the engine control unit sends to the instrument cluster (`22 428E`). Its own filtered
 figure (`4517`) reads lower than the cluster's.
 
-The N57 has no oil pressure sensor, so its two pressure cards always showed 0.0 bar. With **6 cylinders** chosen (N57,
-B57) the page shows two other values where four cylinders show the oil pressure and its target: the gearbox
-oil temperature (`22 DA12` of the gearbox 0x18, raw − 48 °C, `--` with a manual gearbox) and the engine load
-(`22 F404`, the standard OBD figure, raw × 100 / 255 %). The installer's choice sets this: the reader reads the
-`cylinders` file when it starts. Not verified: the engine load has not been read from a car at all, and neither value
-has been seen on the page of a car. An F10 B47 answered `DA12` with 007F and 0083, which is 79 and 83 °C.
+The gearbox's oil temperature (`22 DA12` of the gearbox 0x18, raw − 48 °C, `--` with a manual gearbox) stands under
+the picture of the Gearbox page. The N57 has no oil pressure sensor, so its two pressure cards always showed 0.0 bar:
+with **6 cylinders N57** chosen, the Engine page shows the gearbox's oil temperature and the engine load (`22 F404`,
+the standard OBD figure, raw × 100 / 255 %) in their place, and the Gearbox page is left without the temperature. The
+installer's choice sets this: the reader reads the `oil-sensor` file when it starts. Not verified: the engine load has
+not been read from a car at all, and neither value has been seen on the page of a car. An F10 B47 answered `DA12`
+with 007F and 0083, which is 79 and 83 °C.
 
 Boost and its target are shown above the ambient pressure (above 1013 mbar while the ambient pressure is unknown), and
 never below 0. A cylinder correction is green up to 2.5 mg either way and amber beyond. The colours are a reading aid
@@ -258,7 +262,7 @@ once when the page comes back. Without a page shown only the regeneration popup'
 | `22 DCD5` to `22 DCD8` | tyre pressure unit 0x20 (assumed) | on Welcome, one block for each wheel |
 | `22 D57C` interior light status | light and footwell unit 0x72 | on Welcome, about once a second |
 | `22 413A`, `22 4140` clutch adaptation | gearbox 0x18 | on Gearbox, every 3 s |
-| `22 DA12` oil temperature | gearbox 0x18 | on Engine, six cylinders only |
+| `22 DA12` oil temperature | gearbox 0x18 | on Gearbox; on an N57 on Engine |
 | `19 02 0C` read fault codes | DDE 0x12 | on Fault codes, every 3 s |
 | `14 FF FF FF` clear fault codes | DDE 0x12 | only after the confirming press on the bin |
 | `10 03`, `10 01` session control | DDE 0x12 | only while the filter's six values are refused (see below) |

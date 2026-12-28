@@ -9,6 +9,8 @@ const LIBRARY = 'libDpf.so';
 const MANIFEST = 'Dpf.manifest';
 // the engine's cylinders, picked in the setup: a line for the page, and the images drawn for that many
 const CYLINDERS = 'cylinders';
+// whether the engine has an oil pressure sensor: 0 for an N57, whose engine page has pictures of its own
+const SENSOR = 'oil-sensor';
 // the language, picked in the setup: a line for the page, and the images and texts drawn in it
 const LANGUAGE = 'language';
 // the car on the welcome page, picked in the setup: a line that keeps the choice, and its pictures among the images
@@ -27,11 +29,12 @@ const CAR_PACKS = CARS.slice(1).flatMap(car => LANGUAGES.map(code => `car-${car}
 const NOFILTER_PACKS = ['', ...CARS.slice(1).map(car => car + '-')]
   .flatMap(car => LANGUAGES.map(code => `nofilter-${car}${code}.zip`));
 // the manifest comes last: without it iDrive does not load the folder
-const FILES = [LIBRARY, 'Dpf.xml', TEXTS, IMAGES, 'nbt_sport', 'nbt_dpf', 'dids.cfg', CYLINDERS, LANGUAGE, CAR,
-  PLATE, FILTER, MANIFEST];
+const FILES = [LIBRARY, 'Dpf.xml', TEXTS, IMAGES, 'nbt_sport', 'nbt_dpf', 'dids.cfg', CYLINDERS, SENSOR, LANGUAGE,
+  CAR, PLATE, FILTER, MANIFEST];
+const N57_PACKS = LANGUAGES.map(code => `n57-${code}.zip`);
 // the build has each language's images and texts, those for six cylinders and each car's under names of their own
 const BUILT = [LIBRARY, 'Dpf.xml', 'nbt_sport', 'nbt_dpf', 'dids.cfg', ...PACKS,
-  ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, ...NOFILTER_PACKS, MANIFEST];
+  ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, ...NOFILTER_PACKS, ...N57_PACKS, MANIFEST];
 const PROGRAMS = [LIBRARY, 'nbt_sport', 'nbt_dpf'];
 // marks written by the startup guard of the page
 const FLAGS = ['armed', 'attempt', 'disabled', 'proven', 'displayed', 'active'];
@@ -49,6 +52,6 @@ const FRAMEWORK_FOLDER = '/opt/hmi/lib/';
 const REMOVAL_ASKED = '/var/opt/hmi/data/rw/.nbtmonitor-remove';
 const REMOVAL_WAITS = '/fs/ram3/.nbtmonitor-remove';
 
-module.exports = { FOLDER, at, LIBRARY, MANIFEST, FILES, BUILT, CYLINDERS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE,
-  CAR, CARS, CAR_PACKS, NOFILTER_PACKS, PLATE, FILTER, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG, LOGS, FRAMEWORK,
-  FRAMEWORK_FOLDER, REMOVAL_ASKED, REMOVAL_WAITS };
+module.exports = { FOLDER, at, LIBRARY, MANIFEST, FILES, BUILT, CYLINDERS, SENSOR, IMAGES, TEXTS, PACKS, LANGUAGES,
+  LANGUAGE, CAR, CARS, CAR_PACKS, NOFILTER_PACKS, N57_PACKS, PLATE, FILTER, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG,
+  LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED, REMOVAL_WAITS };

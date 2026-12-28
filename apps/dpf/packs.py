@@ -51,8 +51,15 @@ def filterless_packs(args, stage):
             lay(stage, language, name, own)
 
 
-# images and texts for each language, the images once more for six cylinders, the other cars and the pictures
-# without the filter. the installer puts on the head unit what was picked in the setup
+# an N57 has no oil pressure sensor: its own engine and gearbox pages, laid over the six-cylinder images
+def n57_packs(args, stage):
+    for language in words.LANGUAGES:
+        panel = Panel(args.factory_flag, 6, language, sensor=False)
+        lay(stage, language, f"n57-{language}.zip", dict(panel.sensor_images()))
+
+
+# images and texts for each language, the images once more for six cylinders, the other cars, the N57's engine
+# page and the pictures without the filter. the installer puts on the head unit what was picked in the setup
 def packs(args, stage):
     drawn = stage / "drawn"
     for language in words.LANGUAGES:
@@ -68,5 +75,6 @@ def packs(args, stage):
                 texts.writestr(unit + ".txt", f"100000={unit}\n" + words.menu_lines(language))
     car_packs(args, stage)
     filterless_packs(args, stage)
+    n57_packs(args, stage)
     shutil.copyfile(stage / "images-en.zip", stage / f"{NAME}_ALL_Images.zip")
     shutil.copyfile(stage / "texts-en.zip", stage / f"{NAME}_ALL_Texts.zip")

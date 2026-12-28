@@ -40,13 +40,13 @@ int main(int argc, char** argv) {
     Table shipped;
     // the file names the engine unit's values; the tyre blocks and the fault codes are built in only
     for (unsigned i = 0; i < dpf::metric_other; ++i) shipped.at[i].did = 0;
-    assert(load_table(argv[1], shipped) && shipped.readable() == (dpf::all_metrics & ~(kFollowers | kDerived)));
+    assert(load_table(argv[1], shipped) && shipped.readable() == (dpf::all_metrics & ~kFollowers));
     for (unsigned i = 0; i < dpf::metric_other; ++i) {
         const Spec &a = defaults.at[i], &b = shipped.at[i];
         assert(a.did == b.did && a.width == b.width && a.is_signed == b.is_signed);
         assert(a.spare[0] == b.spare[0] && a.spare[1] == b.spare[1]);
         const bool two = (i < dpf::metric_engine && i != dpf::regen_status) || i == dpf::battery_soc;
-        const unsigned names = two ? 2 : (kDerived & dpf::bit(i)) ? 0 : 1;
+        const unsigned names = two ? 2 : 1;
         assert(b.choices() == names);
         assert(a.mul == b.mul && a.add == b.add && a.low == b.low && a.high == b.high);
     }

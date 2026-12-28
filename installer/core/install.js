@@ -24,7 +24,7 @@ async function checkFramework(unit, needs) {
 
 // what is not asked for, the head unit keeps: language, car, number (null is none) and whether there is a filter
 async function install(unit, payload, report = () => {}, cylinders = 4, language = undefined, car = undefined,
-  plate = undefined, fitted = undefined) {
+  plate = undefined, fitted = undefined, sensor = true) {
   const steps = FILES.length + 3;
   report('Checking the iDrive version', 0, steps);
   await checkFramework(unit, payload.needs);
@@ -36,7 +36,7 @@ async function install(unit, payload, report = () => {}, cylinders = 4, language
   await unit.run(`chmod 0755 '${FOLDER}'`);
   const files = filesFor(payload, cylinders, language ?? await folder.chosen(unit, LANGUAGE),
     car ?? await folder.chosen(unit, CAR), plate === undefined ? read(await unit.text(at(PLATE))) : checked(plate),
-    fitted ?? (await folder.chosen(unit, FILTER) !== '0'));
+    fitted ?? (await folder.chosen(unit, FILTER) !== '0'), sensor);
   for (const name of PACKS) await unit.remove(at(name));
   for (const [index, name] of FILES.entries()) {
     report('Copying ' + name, index + 1, steps);

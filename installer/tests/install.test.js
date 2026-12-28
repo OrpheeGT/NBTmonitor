@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const test = require('node:test');
-const { at, CYLINDERS, FILES, FOLDER, IMAGES, TEXTS, PACKS, LANGUAGE, CAR, CARS, CAR_PACKS } =
+const { at, CYLINDERS, SENSOR, FILES, FOLDER, IMAGES, TEXTS, PACKS, LANGUAGE, CAR, CARS, CAR_PACKS } =
   require('../core/app');
 const { install, askRemoval, finishRemoval } = require('../core/install');
 const { loadPayload, filesFor } = require('../core/payload');
@@ -54,6 +54,21 @@ test('an engine of six cylinders gets its own images, and four get theirs back',
   assert.deepEqual(await kept(IMAGES), payload.files['images-en.zip']);
   assert.equal(String(await kept(CYLINDERS)), '4\n');
   assert.deepEqual(await status(unit, payload).then(now => [now.cylinders, now.current]), [4, true]);
+});
+
+test('an N57 gets the six-cylinder images with its own pages over them, a B57 does not', async () => {
+  const { fake, unit, payload } = await setup();
+  const kept = name => fs.readFile(fake.path(at(name)));
+  await install(unit, payload, undefined, 6, 'de', 'f10', null, true, false);
+  const images = entries(await kept(IMAGES));
+  const own = entries(payload.files['n57-de.zip']);
+  for (const [name, { data }] of own) assert.deepEqual(images.get(name).data, data, name);
+  assert.deepEqual([String(await kept(CYLINDERS)), String(await kept(SENSOR))], ['6\n', '0\n']);
+  const told = async () => status(unit, payload).then(now => [now.cylinders, now.sensor, now.current]);
+  assert.deepEqual(await told(), [6, false, true]);
+  await install(unit, payload, undefined, 6, 'de');
+  assert.deepEqual(await kept(IMAGES), payload.files['images-de-6.zip']);
+  assert.deepEqual(await told(), [6, true, true]);
 });
 
 test('one language goes on the head unit, the one picked in the setup, and it is kept', async () => {

@@ -37,9 +37,11 @@ $('install').addEventListener('click', async () => {
   if (plate === undefined) return say('Type your number or name first.', true);
   $('bar').hidden = false;
   $('bar').value = 0;
-  const cylinders = Number(document.querySelector('[name="cylinders"]:checked').value);
+  const engine = document.querySelector('[name="engine"]:checked').value;
+  const cylinders = engine === '4' ? 4 : 6;
   const language = document.querySelector('[name="language"]:checked').value;
-  const chosen = { cylinders, language, car: chosenCar(), plate, fitted: !$('no-filter').checked };
+  const sensor = engine !== 'n57', fitted = !$('no-filter').checked;
+  const chosen = { cylinders, sensor, language, car: chosenCar(), plate, fitted };
   const status = await ask('install', chosen, 'Installing…');
   $('bar').hidden = true;
   if (!status) return;

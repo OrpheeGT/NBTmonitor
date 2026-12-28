@@ -86,6 +86,7 @@ function images(name, stamp) {
   const made = `${name} of build ${stamp}\n`.repeat(40);
   const car = { '55004.png': picture(made), '55005.png': picture('lit ' + made) };
   if (name.startsWith('nofilter-')) return zip(car);
+  if (name.startsWith('n57-')) return zip({ '55400.png': made, '55401.png': 'split ' + made, '55415.png': made });
   return zip(name.startsWith('car-') ? { ...car, '55920.png': made } : { ...car, '55100.png': 'digits ' + made });
 }
 
@@ -100,7 +101,7 @@ async function fakeBuild(folder, { stamp = 'one' } = {}) {
   const sums = {};
   for (const name of [...BUILT, 'symbols.txt']) {
     let data = Buffer.from(`${name} of build ${stamp}\n`.repeat(40));
-    if (/^(images|car|nofilter)-.*\.zip$/.test(name)) data = images(name, stamp);
+    if (/^(images|car|nofilter|n57)-.*\.zip$/.test(name)) data = images(name, stamp);
     if (name === 'Dpf.xml') data = description(stamp);
     if (name === LIBRARY) data = elf(['pluginAppInfo'], ['app_call', 'core_call', 'memcpy']);
     if (name === 'symbols.txt') data = Buffer.from('libAppFramework.A.so app_call\n' +

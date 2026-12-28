@@ -33,8 +33,8 @@ CARDS = {
                 ("Current", power.ampere, "A"), ("Alternator current", power.alternator, "A"),
                 ("Voltage at engine", power.chip, "V"), ("Outside temperature", icons.weather, DEGREES))}
 PAGES = (*CARDS, "gearbox")
-# the N57 has no oil pressure sensor: at six cylinders these take the engine's fourth and fifth cards
-SIX = {3: ("Gearbox oil temperature", icons.gear_oil, DEGREES), 4: ("Engine load", gauge, "%")}
+# the N57 has no oil pressure sensor: these take its engine page's fourth and fifth cards
+NO_SENSOR = {3: ("Gearbox oil temperature", icons.gear_oil, DEGREES), 4: ("Engine load", gauge, "%")}
 # wide cards whose value has no tenths: the further cell holds a plain digit and the unit moves up to it
 CLOSE = {"engine": (0, 1), "turbo": (0, 1), "battery": (1,)}
 SLOT, SIZE = (272, 0), (480, 298)  # the place of a picture on the page and its size
@@ -42,6 +42,8 @@ CENTRES = {"engine": (512, 103), "turbo": (505, 102), "injectors": injectors.CEN
            "gearbox": (512, 170)}
 SCALES = {"engine": 0.78, "turbo": 0.76}  # these two are drawn smaller, to end above the value under them
 UNIT_AT = (497, 250)  # right of the three cells of the value under the picture
+# with the gearbox's oil temperature under it, the gearbox is drawn smaller and higher
+GEAR_AT, GEAR_SCALE = (512, 104), 0.72
 VALUES = {"engine": (DEGREES, 30, "Oil"), "turbo": ("bar", 30, "Boost"), "battery": ("%", 36, "Charge")}
 # the corners of the battery's window, clockwise from the top left, and the slot of its filling
 WINDOW = ((468.2, 112.8), (627.1, 99.2), (626.3, 146.2), (468.8, 161.8))
@@ -50,12 +52,12 @@ CHARGE_AT, CHARGE_SIZE = (468, 99), (160, 64)
 MOVING_AT, MOVING = (344, 18), (404, 250)
 
 
-def backdrop(page, split, cylinders=4):
+def backdrop(page, split, sensor=True):
     if page == "gearbox":
         return gearbox.backdrop(split)
     cards = []
     for i, card in enumerate(CARDS[page]):
-        name, icon, unit = SIX.get(i, card) if page == "engine" and cylinders == 6 else card
+        name, icon, unit = NO_SENSOR.get(i, card) if page == "engine" and not sensor else card
         model, count, wide = MODELS[i]
         if i in CLOSE.get(page, ()):
             count, wide = count + 1, False
@@ -73,19 +75,20 @@ def blank_picture():
     return Image.new("RGBA", SIZE)
 
 
-def picture(page, render=None, cylinders=4):
+def picture(page, render=None, cylinders=4, sensor=True):
     image = blank_picture()
     render = render or Image.open(HERE / f"{page}.png").convert("RGBA")
     if page == "injectors":
         render = injectors.row(render, cylinders)
-    if page in SCALES:
-        smaller = tuple(round(side*SCALES[page]) for side in render.size)
+    under = page == "gearbox" and sensor  # an N57 has the gearbox's oil temperature on its engine page
+    if page in SCALES or under:
+        smaller = tuple(round(side*SCALES.get(page, GEAR_SCALE)) for side in render.size)
         render = render.resize(smaller, Image.Resampling.LANCZOS)
-    (cx, cy), box = CENTRES[page], render.getbbox()
+    (cx, cy), box = GEAR_AT if under else CENTRES[page], render.getbbox()
     left, top = round(cx - render.width/2), round(cy - render.height/2)
     image.alpha_composite(render.crop(box), (left + box[0] - SLOT[0], top + box[1] - SLOT[1]))
-    if page in VALUES:
-        after_value(image, (UNIT_AT[0] - SLOT[0], UNIT_AT[1] - SLOT[1]), *VALUES[page])
+    if page in VALUES or under:
+        after_value(image, (UNIT_AT[0] - SLOT[0], UNIT_AT[1] - SLOT[1]), *VALUES.get(page, (DEGREES, 30, "Oil")))
     if page == "injectors":
         for number, x in enumerate(injectors.boxes(cylinders), 1):
             image.alpha_composite(outlined(72, 62, 8, LINE), (x - 36 - SLOT[0], 227 - SLOT[1]))

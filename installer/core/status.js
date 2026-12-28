@@ -3,7 +3,7 @@
 // what is on the head unit now, and its logs
 const fs = require('node:fs/promises');
 const { join, posix } = require('node:path');
-const { at, CYLINDERS, FILES, FLAGS, LANGUAGES, LANGUAGE, CAR, CARS, PLATE, FILTER, LIBRARY, MANIFEST, LOGS,
+const { at, CYLINDERS, SENSOR, FILES, FLAGS, LANGUAGES, LANGUAGE, CAR, CARS, PLATE, FILTER, LIBRARY, MANIFEST, LOGS,
   REMOVAL_ASKED } = require('./app');
 const { UserError } = require('./errors');
 const folder = require('./folder');
@@ -20,7 +20,7 @@ function describe({ there, manifest, library, flags, removing }) {
 }
 
 // current: whether the head unit has exactly the files of this build, or null when that cannot be said
-// cylinders, language, car, plate, fitted: what the head unit is set up for, null if it does not say; plate '' is none
+// cylinders, sensor, language, car, plate, fitted: what the head unit is set up for, null if it does not say
 async function status(unit, payload) {
   const removing = await unit.exists(REMOVAL_ASKED);
   const there = await folder.present(unit);
@@ -30,6 +30,7 @@ async function status(unit, payload) {
   const library = there && await unit.is('-f', at(LIBRARY));
   const kept = there ? await unit.text(at(CYLINDERS)) : null;
   const cylinders = kept === null ? null : kept.toString('latin1').startsWith('6') ? 6 : 4;
+  const sensor = there ? await folder.chosen(unit, SENSOR) !== '0' : null;
   const word = there ? await folder.chosen(unit, LANGUAGE) : null;
   const language = LANGUAGES.includes(word) ? word : null;
   const code = there ? await folder.chosen(unit, CAR) : null;
@@ -38,12 +39,12 @@ async function status(unit, payload) {
   const fitted = there ? await folder.chosen(unit, FILTER) !== '0' : null;
   let current = null;
   if (manifest && payload) {
-    const files = filesFor(payload, cylinders, language, car, plate, fitted);
+    const files = filesFor(payload, cylinders, language, car, plate, fitted, sensor);
     current = true;
     for (const name of FILES) current = current && await unit.holds(at(name), files[name]);
   }
   const state = describe({ there, manifest, library, flags, removing });
-  return { state, current, cylinders, language, car, plate: there ? plate?.text ?? '' : null, fitted, flags };
+  return { state, current, cylinders, sensor, language, car, plate: there ? plate?.text ?? '' : null, fitted, flags };
 }
 
 async function saveLogs(unit, target) {

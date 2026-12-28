@@ -57,14 +57,14 @@ void testSilentTyres() {
     assert(!s.queue(dpf::tyre_metrics, time) && s.queue(dpf::tyre_metrics, time + kTyrePauseMs));
 }
 
-// six cylinders: the engine load and, from outside the engine unit's list, the gearbox's oil temperature
+// the gearbox's oil temperature, from outside the engine unit's list, and on an N57 the engine load
 void testGearOil() {
     Table table = direct();
-    table.sixCylinders();
-    const Spec &gear = table.at[dpf::oil_pressure], &load = table.at[dpf::oil_target];
-    const dpf::mask_t slot = dpf::bit(dpf::oil_pressure), engine = dpf::bit(dpf::coolant) | dpf::bit(dpf::oil_target);
+    table.noOilSensor();
+    const Spec &gear = table.at[dpf::gear_temp], &load = table.at[dpf::oil_target];
+    const dpf::mask_t slot = dpf::bit(dpf::gear_temp), engine = dpf::bit(dpf::coolant) | dpf::bit(dpf::oil_target);
     Table listed;
-    listed.sixCylinders();
+    listed.noOilSensor();
     assert(address(gear.did) == kGearEcu && List().takes(listed, engine | slot) == engine);
     Reading out;
     const std::vector<uint8_t> half = reply(load, 0x80);

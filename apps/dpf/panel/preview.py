@@ -105,9 +105,14 @@ def main(folder, images, language="en"):
     six = Panel(cylinders=6, language=language)
     for _ in six.generate(folder / "Dpf.xml"):
         pass
-    for name in ("injection-six", "engine-six"):
-        compose(six, models(binary, folder, name)).save(images / f"{name}.png")
-    compose(six, models(binary, folder, "engine-six"), True).save(images / "engine-six-split.png")
+    compose(six, models(binary, folder, "injection-six")).save(images / "injection-six.png")
+    n57 = Panel(cylinders=6, language=language, sensor=False)
+    for _ in n57.generate(folder / "Dpf.xml"):
+        pass
+    for split, tail in ((False, ""), (True, "-split")):
+        compose(n57, models(binary, folder, "engine-n57"), split).save(images / f"engine-n57{tail}.png")
+    chosen, words = models(binary, folder, "gearbox-n57"), texts(binary, folder, "gearbox")
+    compose(n57, chosen, words=words).save(images / "gearbox-n57.png")
     for split in (False, True):
         name = "gearbox-split" if split else "gearbox"
         chosen, words = models(binary, folder, "gearbox"), texts(binary, folder, "gearbox")

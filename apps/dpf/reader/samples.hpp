@@ -41,7 +41,9 @@ struct Samples {
     bool retain(dpf::mask_t mask) {
         bool changed = false;
         for (unsigned i = 0; i < dpf::metric_count; ++i) {
-            if ((mask & dpf::bit(i)) || !at[i].stamp_ms) continue;
+            // the computed fuel flow has no bit: it stays while the quantity it comes from is asked
+            const unsigned own = i == dpf::fuel_flow ? unsigned(dpf::inj_quantity) : i;
+            if ((mask & dpf::bit(own)) || !at[i].stamp_ms) continue;
             at[i] = dpf::Sample();
             changed = true;
         }

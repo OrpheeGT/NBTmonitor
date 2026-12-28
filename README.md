@@ -30,11 +30,11 @@ if every value is refused, briefly asks for the extended diagnostic session.
 | **Welcome** | your car, see-through: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
 | **DPF** | soot, ash, distance since regeneration, temperature and pressure at the filter, soot load, regeneration |
 | **Statistics** | regenerations, interrupted ones, time and fuel since the last one, measured and modelled soot |
-| **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed. With 6 cylinders: gearbox oil temperature and engine load in place of the oil pressure |
+| **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed. On an N57: gearbox oil temperature and engine load in place of the oil pressure |
 | **Turbo** | boost pressure and its target, turbine speed, air mass, intake temperatures |
 | **Injection** | the corrections of 4 or 6 cylinders, injected quantity, fuel consumption, rail pressure |
 | **Battery** | state of charge, voltage, current, temperature, alternator |
-| **Gearbox** | fill pressures and rapid fill times of clutches A to E (8-speed automatic) |
+| **Gearbox** | fill pressures and rapid fill times of clutches A to E (8-speed automatic), and its oil temperature (on an N57 that is on the Engine page) |
 | **Fault codes** | the engine's stored fault codes with description and status, and clearing them |
 
 ## The pages
@@ -95,10 +95,11 @@ Installed for **6 cylinders**, the Injection page shows six injectors:
 
 ![Injection with six cylinders](docs/images/screens/injection-six.png)
 
-Also only with **6 cylinders**, the Engine page shows the **gearbox oil temperature** and the **engine load** in place
-of the oil pressure and its target: the N57 has no oil pressure sensor, so those two always showed 0.0 bar.
+Installed for an **N57**, the Engine page shows the **gearbox oil temperature** and the **engine load** in place of
+the oil pressure and its target: the N57 has no oil pressure sensor, so those two always showed 0.0 bar. The other
+engines, the B57 too, keep the oil pressure.
 
-![Engine with six cylinders](docs/images/screens/engine-six.png)
+![Engine of an N57](docs/images/screens/engine-n57.png)
 
 ### Gearbox and fault codes
 
@@ -149,8 +150,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
   and the popup at the start of a regeneration, has not been tried on a head unit in a car.
 - Version 1.5 takes the oil temperature from the figure the engine sends to the instrument cluster; this has not been
   tried in a car.
-- What version 1.5.1 adds for 6 cylinders, the gearbox oil temperature and the engine load on the Engine page, has not
-  been tried in a car.
+- What version 1.5.1 adds, the gearbox oil temperature (on the Gearbox page, on an N57 on the Engine page) and the
+  engine load on an N57's Engine page, has not been tried in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
@@ -161,8 +162,8 @@ the ignition on, and a Windows PC.
 
 Run **NBTmonitor-Installer.exe**. It walks you through four steps: accept the risk and press **Start**, then
 **Connect**, **Install** and **Restart NBT**. Before **Install**, pick the car, which the window shows, the engine, **4
-cylinders** or **6 cylinders**, and the language of the car's screen, **English**, **Română**, **Français** or
-**Deutsch**: only the pictures for that car, engine and language go on the head unit. With **With number** you also
+cylinders** (N47, B47), **6 cylinders N57** or **6 cylinders B57**, and the language of the car's screen, **English**,
+**Română**, **Français** or **Deutsch**: only the pictures for that car, engine and language go on the head unit. With **With number** you also
 type up to 10 letters, your number plate or your name, which go on the plate of the car on the Welcome page; with **No
 number** the car has none. If the car has no particulate filter any more, tick **Hide DPF**: the app then has no DPF
 page and no Statistics, and does not ask for the filter's values. To change any of this, install again. The names of

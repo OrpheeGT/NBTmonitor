@@ -13,7 +13,7 @@ public:
 
     // each value once, when it first arrives by whichever way, so the log shows what this car gives
     void arrived(FILE* stream, const Table& table, const Samples& samples) {
-        for (unsigned i = 0; i < dpf::metric_count; ++i) {
+        for (unsigned i = 0; i < dpf::fuel_flow; ++i) {  // the flow is computed: what it comes from is logged
             if (!samples.at[i].stamp_ms || (got_ & dpf::bit(i))) continue;
             got_ |= dpf::bit(i);
             fprintf(stream, "nbt_dpf got %s=%d\n", table.at[i].name, samples.at[i].value);

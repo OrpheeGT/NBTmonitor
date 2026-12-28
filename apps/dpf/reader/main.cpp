@@ -85,7 +85,7 @@ int main(int argc, char**) {
     if (argc != 1) return kUsage;
     static Table table;
     if (!setup() || !load_table(DPF_TABLE, table)) return kUsage;
-    if (dpf::load_cylinders(DPF_CYLINDERS) == 6) table.sixCylinders();
+    if (!dpf::load_sensor(DPF_OIL_SENSOR)) table.noOilSensor();
     if (!lockReader(kLockWaitMs)) { fprintf(stderr, "nbt_dpf reader lock unavailable\n"); return kLocked; }
     fputs("nbt_dpf start build=31\n", stderr);
     // the survey of further values was read on the car: it stays off, so it costs no requests

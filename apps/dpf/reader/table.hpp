@@ -10,8 +10,6 @@ namespace dpf_reader {
 enum { kTyreBytes = 10, kLampBytes = 9, kClutchBytes = 11, kListBytes = 12 };
 // clutches B to E come in the reply for clutch A, so they are not asked for
 const dpf::mask_t kFollowers = (dpf::mask_t(15) << dpf::fill_b) | (dpf::mask_t(15) << dpf::rapid_b);
-// computed from other readings, so not asked for either
-const dpf::mask_t kDerived = dpf::mask_t(1) << dpf::fuel_flow;
 // the battery sensor's memory: the charge is computed from two of its figures, see reading.hpp
 const unsigned kChargeDid = 0x403B;
 struct Spec {
@@ -29,13 +27,12 @@ struct Spec {
 struct Table {
     Spec at[dpf::metric_count];
     bool list;  // the engine pages' values are read through the unit's list under F302
-    dpf::mask_t beside;  // the gearbox's readings in places of the engine's
 
     static unsigned tyres(unsigned did) { return (unsigned(kTyreEcu) << 24) | did; }
     static unsigned body(unsigned did) { return (unsigned(kBodyEcu) << 24) | did; }
     static unsigned gears(unsigned did) { return (unsigned(kGearEcu) << 24) | did; }
 
-    Table() : list(true), beside(0) {
+    Table() : list(true) {
         // 0x44xx: N57 DDE7.3, B47 DDE8.3 and some N47; the other N47 answer to the 0x03xx and 0x04xx ones
         static const Spec defaults[dpf::metric_count] = {
             {"soot", 0x44BE, 2, false, 0.15259, 0, 0, 2000, {0x03EA, 0}},
@@ -75,7 +72,6 @@ struct Table {
             // injection: quantity and flows in tenths, cylinder corrections in hundredths of a milligram;
             // the fuel flow has no value of its own, it follows from the speed and the quantity
             {"inj_quantity", 0x45D4, 2, false, 0.030517578, -1000, -100, 1500, {0, 0}},
-            {"fuel_flow", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"rail", 0x4748, 2, false, 0.04577707, 0, 0, 3000, {0, 0}},
             {"rail_target", 0x4715, 2, false, 0.04577707, 0, 0, 3000, {0, 0}},
             {"avg_consumption", 0x44D6, 2, false, 0.5, 0, 0, 500, {0, 0}},
@@ -110,24 +106,21 @@ struct Table {
             {"rapid_c", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"rapid_d", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"rapid_e", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"gear_oil_temp", gears(0xDA12), 2, true, 1, -48, -48, 205, {0, 0}},
             // the light and footwell unit: whether the front interior light is on
             {"cabin_light", body(0xD57C), kLampBytes, false, 1, 0, 0, 1, {0, 0}},
             // service 19: the value is the number of codes
-            {"faults", kReadFaults, 0, false, 1, 0, 0, 10000, {0, 0}}
+            {"faults", kReadFaults, 0, false, 1, 0, 0, 10000, {0, 0}},
+            {"fuel_flow", 0, 0, false, 1, 0, 0, 0, {0, 0}}
         };
         for (unsigned i = 0; i < dpf::metric_count; ++i) at[i] = defaults[i];
     }
 
-    // the N57 has no oil pressure sensor: at six cylinders the two places of the pressures carry the gearbox's
-    // oil temperature and the engine load in percent
-    void sixCylinders() {
-        const Spec gear = {"gear_oil_temp", gears(0xDA12), 2, true, 1, -48, -48, 205, {0, 0}};
+    // the N57 has no oil pressure sensor: the place of the pressure's target carries the engine load in percent
+    void noOilSensor() {
         const Spec load = {"engine_load", 0xF404, 1, false, 0.39215686, 0, 0, 100, {0, 0}};
-        at[dpf::oil_pressure] = gear;
         at[dpf::oil_target] = load;
-        beside = dpf::bit(dpf::oil_pressure);
     }
-    dpf::mask_t gearbox() const { return dpf::clutch_metrics | beside; }
 
     // the value an identifier belongs to, for the log
     const char* label(unsigned did) const {

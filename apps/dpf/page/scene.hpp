@@ -16,9 +16,10 @@ struct Scene {
     unsigned turns;           // indicators lit in this beat: bit 0 left, bit 1 right
     unsigned dialog;
     unsigned cylinders;  // of the engine, as the driver set it
+    bool sensor;         // the engine has an oil pressure sensor: an N57 has none
     int swing[car_openings];  // the step each part is seen at while it swings, below 0 as the car says it
     Scene() : doors(0), lights(false), hood(false), boot(false), cabin(false), turns(0), dialog(no_dialog),
-              cylinders(4) {
+              cylinders(4), sensor(true) {
         for (unsigned i = 0; i < car_openings; ++i) swing[i] = -1;
     }
     // the step a part is seen at: 0 shut, swing_steps wide open

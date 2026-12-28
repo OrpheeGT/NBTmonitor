@@ -84,7 +84,7 @@ def package(stage, folder):
     payload.mkdir(exist_ok=True)
     with ZipFile(folder / f"{NAME}.zip", "w") as archive:
         for path in sorted(stage.iterdir()):
-            picked = path.name.endswith("-6.zip") or path.name.startswith(("car-", "nofilter-"))
+            picked = path.name.endswith("-6.zip") or path.name.startswith(("car-", "nofilter-", "n57-"))
             if path.name != "symbols.txt" and not picked:  # what the setup picks from is not in the plain archive
                 info = ZipInfo(f"{NAME}/" + path.name)
                 info.create_system = 3

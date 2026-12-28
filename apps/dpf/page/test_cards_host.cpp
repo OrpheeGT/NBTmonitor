@@ -86,15 +86,23 @@ static void six() {
     assert(id(Models(Values(), engine_page, monitor, 0, scene), picture) == pictures + 1);
 }
 
-// six cylinders: the gearbox's oil temperature and the engine load are whole numbers in the pressures' cards
-static void sixEngine() {
-    const int figures[][2] = {{dpf::oil_pressure, 79}, {dpf::oil_target, 24}};
+// an N57: the gearbox's oil temperature and the engine load are whole numbers in the pressures' cards. any other
+// six cylinders keeps its pressures, with their decimal point, and has the temperature on the gearbox page
+static void n57Engine() {
+    const int figures[][2] = {{dpf::oil_pressure, 79}, {dpf::oil_target, 24}, {dpf::gear_temp, 83}};
+    const unsigned d = monitor_digits, big = big_digits;
     Scene scene;
     scene.cylinders = 6;
-    const Models m(record(figures, 2), engine_page, monitor, 0, scene);
-    const unsigned d = monitor_digits;
-    assert(id(m, filter_cells) == d + 9 && id(m, filter_cells + 1) == d + 7 && id(m, filter_cells + 2) == d + 11);
+    Models m(record(figures, 3), engine_page, monitor, 0, scene);
+    assert(id(m, filter_cells) == d + 9 && id(m, filter_cells + 1) == points + 7);
+    m = Models(record(figures, 3), gearbox_page, monitor, 0, scene);
+    assert(id(m, percent) == big + 3 && id(m, percent + 1) == big + 8 && id(m, percent + 2) == big + 11);
+    scene.sensor = false;
+    m = Models(record(figures, 3), engine_page, monitor, 0, scene);
+    assert(id(m, filter_cells) == d + 3 && id(m, filter_cells + 1) == d + 8 && id(m, filter_cells + 2) == d + 11);
     assert(id(m, pressure_cells) == d + 4 && id(m, pressure_cells + 1) == d + 2);
+    m = Models(record(figures, 3), gearbox_page, monitor, 0, scene);
+    assert(id(m, percent) == big + 11 && id(m, percent + 1) == big + 11);
 }
 
 static void battery() {
@@ -117,7 +125,7 @@ int main() {
     turbo();
     injection();
     six();
-    sixEngine();
+    n57Engine();
     battery();
     unlink("dpf-cards-record");
     puts("DPF page cards passed");
