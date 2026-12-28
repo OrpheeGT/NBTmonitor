@@ -36,6 +36,16 @@ fieldset { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 2px; paddi
 legend { padding: 0 6px; color: var(--soft); font-size: 13.5px; }
 fieldset label { display: flex; align-items: center; gap: 8px; }
 fieldset input { accent-color: var(--red); }
+/* the install step has the most to choose from and still has to fit the window */
+section[data-page="install"] { padding-top: 14px; padding-bottom: 14px; }
+section[data-page="install"] h2 { margin-bottom: 8px; }
+section[data-page="install"] .state { margin: 0 0 8px; }
+section[data-page="install"] button.big { padding-top: 12px; padding-bottom: 12px; }
+section[data-page="install"] .row { margin-top: 12px; }
+.pick { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0 15px; color: var(--soft);
+  font-size: 13.5px; }
+.pick select { flex: 1; max-width: 360px; padding: 5px 8px; font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 
 button { padding: 10px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--card);
   color: var(--ink); font: inherit; cursor: pointer; }

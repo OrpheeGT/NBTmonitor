@@ -5,11 +5,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const test = require('node:test');
-const { at, CYLINDERS, FILES, FOLDER, IMAGES, TEXTS, PACKS, LANGUAGE } = require('../core/app');
+const { at, CYLINDERS, FILES, FOLDER, IMAGES, TEXTS, PACKS, LANGUAGE, CAR, CARS, CAR_PACKS } =
+  require('../core/app');
 const { install, askRemoval, finishRemoval } = require('../core/install');
 const { loadPayload, filesFor } = require('../core/payload');
 const { status, saveLogs } = require('../core/status');
 const { Unit } = require('../core/unit');
+const { entries } = require('../core/zip');
 const { fakeBuild, FakeUnit } = require('./helpers');
 
 async function setup(exports) {
@@ -72,6 +74,39 @@ test('one language goes on the head unit, the one picked in the setup, and it is
   assert.deepEqual(await kept(IMAGES), payload.files['images-ro-6.zip']);
   await install(unit, payload, undefined, 4, 'de');
   assert.deepEqual(await kept(TEXTS), payload.files['texts-de.zip']);
+});
+
+test('only the pictures of the car picked in the setup go on the head unit, and the choice is kept', async () => {
+  const { fake, unit, payload } = await setup();
+  const kept = name => fs.readFile(fake.path(at(name)));
+  const unpacked = async () => new Map([...entries(await kept(IMAGES))].map(([name, entry]) => [name, entry.data]));
+  const own = name => entries(payload.files[name]);
+  assert.equal((await status(unit, payload)).car, null);
+  await install(unit, payload);
+  assert.equal(String(await kept(CAR)), 'f10\n');
+  assert.deepEqual(await kept(IMAGES), payload.files['images-en.zip']);
+  await install(unit, payload, undefined, 6, 'de', 'f30');
+  assert.equal(String(await kept(CAR)), 'f30\n');
+  const images = await unpacked();
+  assert.deepEqual([...images.keys()], ['55004.png', '55100.png', '55920.png']);
+  assert.deepEqual(images.get('55004.png'), own('car-f30-de.zip').get('55004.png').data);
+  assert.deepEqual(images.get('55100.png'), own('images-de-6.zip').get('55100.png').data);
+  for (const name of CAR_PACKS) assert.equal(await there(fake.path(at(name))), false, name);
+  assert.deepEqual(await status(unit, payload).then(now => [now.car, now.current]), ['f30', true]);
+  await install(unit, payload, undefined, 4);
+  assert.equal(String(await kept(CAR)), 'f30\n');
+  assert.deepEqual((await unpacked()).get('55004.png'), own('car-f30-de.zip').get('55004.png').data);
+  await install(unit, payload, undefined, 4, 'de', 'f10');
+  assert.deepEqual(await kept(IMAGES), payload.files['images-de.zip']);
+});
+
+// the list of cars stands in the setup's page, in the installer and in the drawing code
+test('the setup offers exactly the cars the build draws', async () => {
+  const read = path => fs.readFile(join(__dirname, '..', '..', path), 'utf8');
+  const drawn = /^CARS = \((.*?)\)$/ms.exec(await read('apps/dpf/panel/car_art.py'))[1].match(/\w+/g);
+  assert.deepEqual(CARS, drawn);
+  const select = /<select id="car"[^>]*>(.*?)<\/select>/s.exec(await read('installer/ui/index.html'))[1];
+  assert.deepEqual([...select.matchAll(/value="(\w+)"/g)].map(match => match[1]).sort(), [...CARS].sort());
 });
 
 test('the marks of the startup guard become states, and a new install clears them', async () => {

@@ -27,6 +27,13 @@ goes on the MOST diagnostic tunnel the values are read through, which an F15 ref
 not tried on a head unit**: if nothing happens, hold the volume button for 20 seconds. The reader's log says what
 the unit answered. A restart asked for this way is not counted as a failed start of the page.
 
+The car of the Welcome page is picked in the installer too, F10 unless another one is chosen. Its drawings are in
+`panel/renders/cars/<code>/`, and the codes in `panel/car_art.py`. The images of a language show the F10; for every
+other car the build packs what differs, the two backdrops in each language (`car-f30-ro.zip`, and so on) with the
+parts that move, and checks that the images with them laid over stay within iDrive's limit. The installer lays the
+chosen car's pack over the language's images, so only that car goes on the head unit, and writes its code into the
+file `car`. The pictures of the pages in these documents show the F10.
+
 How many cylinders the engine has, four (the default) or six, is picked in the installer on the PC. The build makes
 each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer puts
 the set for that engine on the head unit, under the names without `-6`, and writes `4` or `6` into the file
@@ -41,8 +48,9 @@ design; the head unit writes the texts in its own font. Nothing here shows a rea
 
 ## Welcome
 
-A short guide, the HUCraft mark and link, and a see-through F10 saloon seen from its front left, with the pressure of
-each tyre in a corner: the front wheels left of the car, the rear ones right of it, the far side above the near one.
+A short guide, the HUCraft mark and link, and the chosen car, see-through and seen from its front left, with the
+pressure of each tyre in a corner: the front wheels left of the car, the rear ones right of it, the far side above the
+near one.
 
 | What the car does | What the picture does | Source |
 |---|---|---|

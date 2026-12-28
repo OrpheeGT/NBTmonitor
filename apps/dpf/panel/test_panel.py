@@ -15,7 +15,7 @@ sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build
 from idrive_page import build_images, check_description
 from layout import Panel
 from layout_check import check_places
-from test_extras import EXTRAS, check_buttons, check_extras
+from test_extras import EXTRAS, check_buttons, check_cars, check_extras
 import honeycomb
 import pages_art
 import preview
@@ -135,6 +135,7 @@ def check_blank(panel, models, folder):
 
 
 def main():
+    check_cars()
     for flag in (False, True):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

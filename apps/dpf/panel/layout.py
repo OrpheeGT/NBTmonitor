@@ -80,12 +80,13 @@ def png(image):
 
 class Panel(SportPanel):
     # factory_flag keeps the head unit's own checkered flag on the toolbar button; the images are drawn in one
-    # language and for an engine of four or six cylinders, which only the injection picture shows
-    def __init__(self, factory_flag=False, cylinders=4, language="en"):
+    # language, for an engine of four or six cylinders, which only the injection picture shows, and for one car
+    def __init__(self, factory_flag=False, cylinders=4, language="en", car=car_art.CARS[0]):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
         self.factory_flag = factory_flag
         self.cylinders = cylinders
         self.language = language
+        self.car = car
         model = self.tree.find(".//imageIdModel[@id='30']")
         if factory_flag:
             model.set("imageId", str(FACTORY_FLAG))
@@ -108,6 +109,7 @@ class Panel(SportPanel):
 
     def install(self):
         words.use(self.language)
+        car_art.use(self.car)
         tabs = [tab(split)[0] for split in (False, True) for tab in (monitor, statistics)]
         self.add(55000, [fewer_shades(image, 24, 12) for image in tabs])
         self.pad(55010, [honeycomb.photo(), honeycomb.blank()], HONEYCOMB_SLOT)
@@ -146,19 +148,33 @@ class Panel(SportPanel):
         self.add(55305, [icons.toolbar_welcome(), icons.toolbar_faults(), icons.toolbar_gearbox(),
                          icons.toolbar_clear()])
         self.install_car()
+        self.install_pills()
         self.pad(55820, [notices.regeneration_pill(state) for state in ("off", "on", "blocked")], PICTURE_SLOT)
         self.pad(55830, notices.notices(), PICTURE_SLOT)
 
-    # the parts of the car, each on its model, and the pressure at each corner
+    # the parts of the car, each on its model
     def install_car(self):
         for part, (first, names) in car_art.PARTS.items():
             pictures = []
             for name in names:
                 image, (x, y, w, h) = car_art.layer(name), CAR_SLOTS[part]
-                left, top, right, bottom = image.getbbox()
-                assert x <= left and y <= top and right <= x + w and bottom <= y + h, (name, image.getbbox())
+                box = image.getbbox()  # none for the rear doors of a car with two doors
+                assert not box or x <= box[0] and y <= box[1] and box[2] <= x + w and box[3] <= y + h, (name, box)
                 pictures.append(indexed.quantized(cropped(image, CAR_SLOTS[part]), indexed.LAYER_COLORS))
             self.add(first, pictures)
+
+    # the images that differ from car to car: the two backdrops, which have words, and unless left out the parts
+    def car_images(self, parts=True):
+        words.use(self.language)
+        car_art.use(self.car)
+        self.add(55004, [welcome_art.backdrop(False), welcome_art.backdrop(True)])
+        if parts:
+            self.install_car()
+        for index, image in self.images.items():
+            yield index, self.packed(index, png(image))
+
+    # the pressure at each corner
+    def install_pills(self):
         pills = tyre_art.pills()
         for wheel, (slot, at) in enumerate(zip(PILL_SLOTS, tyre_art.PILLS)):
             self.add(56000 + 100*wheel, [indexed.pressure(fitted(pill, slot, at)) for pill in pills])
@@ -189,11 +205,14 @@ class Panel(SportPanel):
         colors = indexed.CAR_COLORS if index == 55004 else indexed.LARGE_COLORS if large else indexed.SMALL_COLORS
         return indexed.quantized(self.images[index], colors)
 
+    def packed(self, index, data):
+        if len(data) > 500 and self.images[index].mode != "P":  # a tiny one gains nothing
+            data = min(data, png(self.indexed(index, len(data) > 6000)), key=len)
+        return smaller(data)
+
     def save(self, target):
         for index, data in super().save(target):
-            if len(data) > 500 and self.images[index].mode != "P":  # a tiny one gains nothing
-                data = min(data, png(self.indexed(index, len(data) > 6000)), key=len)
-            yield index, smaller(data)
+            yield index, self.packed(index, data)
 
     # the photo and the percentage have no room there, the two columns of cards get narrower
     def beside_split_screen(self):

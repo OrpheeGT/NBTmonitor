@@ -34,6 +34,21 @@ def check_car(images):
         assert len({image.tobytes() for image in states}) == PRESSURES, wheel
 
 
+# every car of the setup has all of its drawings, each inside the slot of its part; a car with two doors has
+# nothing to draw at the rear ones
+def check_cars():
+    for car in car_art.CARS:
+        car_art.use(car)
+        for part, (_, names) in car_art.PARTS.items():
+            x, y, width, height = layout.CAR_SLOTS[part]
+            for name in names:
+                box = car_art.layer(name).getbbox()
+                assert box or car in ("f21", "f22", "f23", "f32", "m4"), (car, name)
+                right, bottom = x + width, y + height
+                assert not box or x <= box[0] and y <= box[1] and box[2] <= right and box[3] <= bottom, (car, name)
+    car_art.use(car_art.CARS[0])
+
+
 # the buttons take their icons from their own models, and each text has a model and a place on the full screen
 def check_buttons(tree, models, flag):
     for model, image in BUTTONS:

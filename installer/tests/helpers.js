@@ -6,6 +6,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
+const { crc32, deflateRawSync } = require('node:zlib');
 const { BUILT, FRAMEWORK, FRAMEWORK_FOLDER, LIBRARY } = require('../core/app');
 
 // a 32-bit x86 library that offers and needs the given names
@@ -38,11 +39,53 @@ function elf(offers = [], needs = []) {
   return Buffer.concat([header, table, strings, sections]);
 }
 
+// an archive of the given entries, written the way the build writes one
+function zip(files) {
+  const parts = [];
+  const list = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const data = deflateRawSync(text);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(crc32(text), 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(Buffer.byteLength(text), 22);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    local.copy(central, 6, 4, 28);
+    central.writeUInt32LE(offset, 42);
+    parts.push(local, Buffer.from(name), data);
+    list.push(central, Buffer.from(name));
+    offset += local.length + name.length + data.length;
+  }
+  const directory = Buffer.concat(list);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(list.length / 2, 8);
+  end.writeUInt16LE(list.length / 2, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...parts, directory, end]);
+}
+
+// the images of a language hold a car and something else, a car's pack holds its own car and one part more
+function images(name, stamp) {
+  const made = `${name} of build ${stamp}\n`.repeat(40);
+  return zip(name.startsWith('car-') ? { '55004.png': made, '55920.png': made } :
+    { '55004.png': made, '55100.png': 'digits ' + made });
+}
+
 async function fakeBuild(folder, { stamp = 'one' } = {}) {
   await fs.mkdir(folder, { recursive: true });
   const sums = {};
   for (const name of [...BUILT, 'symbols.txt']) {
     let data = Buffer.from(`${name} of build ${stamp}\n`.repeat(40));
+    if (/^(images|car)-.*\.zip$/.test(name)) data = images(name, stamp);
     if (name === LIBRARY) data = elf(['pluginAppInfo'], ['app_call', 'core_call', 'memcpy']);
     if (name === 'symbols.txt') data = Buffer.from('libAppFramework.A.so app_call\n' +
       'libCoreFramework.A.so core_call\nlibc.so.3 memcpy\n');
@@ -107,4 +150,4 @@ class FakeUnit {
   close() {}
 }
 
-module.exports = { elf, fakeBuild, FakeUnit };
+module.exports = { elf, zip, fakeBuild, FakeUnit };

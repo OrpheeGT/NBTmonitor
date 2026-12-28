@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the car of the welcome page, an x-ray drawing of an F10: layers of light that lie over one another on the page
+# the car of the welcome page, an x-ray drawing: layers of light that lie over one another on the page
 from pathlib import Path
 
 from PIL import Image
 
-HERE = Path(__file__).resolve().parent / "renders"
+HERE = Path(__file__).resolve().parent / "renders/cars"
+# the cars the setup offers, by chassis code. the first is the one in each language's images; the others' own
+# images are packed apart, and the setup puts the chosen ones over them
+CARS = ("f10", "f11", "f15", "f20", "f21", "f22", "f23", "f25", "f30", "f31", "f32", "f34", "f36", "m3", "m4")
 PAGE = (1024, 374)
 STEPS = 3  # of a swing, from shut to wide open
 # a door that faces the driver: closed, closed under the cabin's light, then the steps of its swing
@@ -23,5 +26,14 @@ PARTS = {
 }
 
 
+chosen = CARS[0]
+
+
+def use(car):
+    global chosen
+    assert car in CARS, car
+    chosen = car
+
+
 def layer(name):
-    return Image.open(HERE / f"car-{name}.png").convert("RGBA")
+    return Image.open(HERE / chosen / f"car-{name}.png").convert("RGBA")

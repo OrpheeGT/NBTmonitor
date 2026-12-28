@@ -4,9 +4,11 @@
 const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
-const { BUILT, CYLINDERS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE, LIBRARY } = require('./app');
+const { BUILT, CYLINDERS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE, CAR, CARS, CAR_PACKS,
+  LIBRARY } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
+const { laidOver } = require('./zip');
 
 const SYMBOLS = 'symbols.txt';
 const BUILD_IT = 'Run this first: python tools/build/build.py';
@@ -50,15 +52,18 @@ async function loadPayload(folder) {
   return { files, needs, version: list.version, built: list.built };
 }
 
-// what goes on the head unit for an engine of four or six cylinders, in one language
-function filesFor(payload, cylinders, language) {
+// what goes on the head unit for an engine of four or six cylinders, in one language, with one car
+function filesFor(payload, cylinders, language, car) {
   const six = cylinders === 6;
   const used = LANGUAGES.includes(language) ? language : 'en';
+  const chosen = CARS.includes(car) ? car : CARS[0];
   const files = { ...payload.files, [CYLINDERS]: Buffer.from(six ? '6\n' : '4\n') };
   files[LANGUAGE] = Buffer.from(used + '\n');
-  files[IMAGES] = files[`images-${used}${six ? '-6' : ''}.zip`];
+  files[CAR] = Buffer.from(chosen + '\n');
+  const images = files[`images-${used}${six ? '-6' : ''}.zip`];
+  files[IMAGES] = chosen === CARS[0] ? images : laidOver(images, files[`car-${chosen}-${used}.zip`]);
   files[TEXTS] = files[`texts-${used}.zip`];
-  for (const name of [...PACKS, ...LANGUAGES.map(code => `images-${code}-6.zip`)]) delete files[name];
+  for (const name of [...PACKS, ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS]) delete files[name];
   return files;
 }
 

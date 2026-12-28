@@ -115,6 +115,9 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 - **First-generation NBT (Next Big Thing) only.** Not for NBT Evo, whatever its version (ID4, ID5 or ID6),
   and not for CIC or EntryNav.
 - Used on a **BMW F10 with the B47 engine**. The N47 is provided for in the code but has not been tried.
+- The other cars the installer offers only change the drawing on the Welcome page. None of them has been tried: not
+  whether their values are read, not their pictures on a head unit. The M3 (F80) and M4 (F82) have petrol engines, so
+  the diesel pages have nothing to show on them.
 - Six cylinders (N57, B57) have not been tried on a car.
 - Not all values have been compared with a tester (ISTA).
 - Clearing fault codes has not been tried on a car yet.
@@ -129,10 +132,20 @@ You need a car with the first-generation NBT unit and root SSH access to it, an 
 the ignition on, and a Windows PC.
 
 Run **NBTmonitor-Installer.exe**. It walks you through four steps: accept the risk and press **Start**, then
-**Connect**, **Install** and **Restart NBT**. Before **Install**, pick the engine, **4 cylinders** or
+**Connect**, **Install** and **Restart NBT**. Before **Install**, pick the car, the engine, **4 cylinders** or
 **6 cylinders**, and the language of the car's screen, **English**, **Română**, **Français** or **Deutsch**: only the
-pictures for that engine and language go on the head unit. To change either, install again. The names of about 90
-common fault codes are in that language too. Keep the ignition on for 2 minutes at the first start of the page.
+pictures for that car, engine and language go on the head unit. To change any of them, install again. The names of about
+90 common fault codes are in that language too. Keep the ignition on for 2 minutes at the first start of the page.
+
+The cars to pick from, drawn on the Welcome page:
+
+| Series | Cars |
+|---|---|
+| 1 and 2 | F20 (5 doors), F21 (3 doors), F22 Coupé, F23 Convertible |
+| 3 | F30 Sedan, F31 Touring, F34 Gran Turismo, M3 (F80) |
+| 4 | F32 Coupé, F36 Gran Coupé, M4 (F82) |
+| 5 | F10 Sedan, F11 Touring |
+| X | F25 X3, F15 X5 |
 **Uninstall** removes it; after that, restart the unit and connect again so that the files are deleted.
 
 ![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer.png)

@@ -12,13 +12,20 @@ import subprocess
 import sys
 
 REPOSITORY = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPOSITORY / "apps" / "dpf" / "panel"))
+from car_art import CARS
+
 PAYLOAD = REPOSITORY / "build" / "payload"
+LANGUAGES = ("ro", "en", "fr", "de")
 # the images of each language for four and for six cylinders, and its texts
-PACKS = tuple(name % language for language in ("ro", "en", "fr", "de")
+PACKS = tuple(name % language for language in LANGUAGES
               for name in ("images-%s.zip", "images-%s-6.zip", "texts-%s.zip"))
+# the other cars' own images in each language; the first car is in the images themselves
+CAR_PACKS = tuple("car-%s-%s.zip" % (car, language) for car in CARS[1:] for language in LANGUAGES)
 # the English images and texts again, under the names the page loads them by
 ENGLISH = ("Dpf_ALL_Texts.zip", "Dpf_ALL_Images.zip")
-FILES = ("libDpf.so", "Dpf.xml", "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt", *ENGLISH, *PACKS)
+FILES = ("libDpf.so", "Dpf.xml", "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt",
+         *ENGLISH, *PACKS, *CAR_PACKS)
 # the sizes above which iDrive leaves a page out
 LIMITS = {"Dpf.xml": 100000, **{name: 900000 for name in ("Dpf_ALL_Images.zip", *PACKS) if "mages" in name}}
 
