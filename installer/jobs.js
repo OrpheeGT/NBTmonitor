@@ -9,6 +9,7 @@ const { status, saveLogs } = require('./core/status');
 const { restart } = require('./core/restart');
 const { findHeadUnit } = require('./core/search');
 const { UserError } = require('./core/errors');
+const { OIL } = require('./core/app');
 
 module.exports = function jobs({ payloadFolder, chooseFolder, send, open = connect, restartUnit = restart }) {
   let session = null;
@@ -48,7 +49,7 @@ module.exports = function jobs({ payloadFolder, chooseFolder, send, open = conne
       const asked = typeof fitted === 'boolean' ? fitted : undefined;
       const xdrive = typeof input?.xdrive === 'boolean' ? input.xdrive : undefined;
       await install(unit(), payload, report, input?.cylinders === 6 ? 6 : 4, language, car, plate, asked,
-        input?.sensor !== false, xdrive);
+        Object.hasOwn(OIL, input?.oil) ? input.oil : 'sensor', xdrive);
       return state();
     },
     async remove() {

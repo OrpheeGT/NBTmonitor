@@ -12,7 +12,7 @@ from layout import Panel
 import words
 
 # the welcome and fault code backdrops, the DPF cards and tabs, the soot load, the pages, the pill and notices
-WORDED = (*range(55000, 55010), *range(55020, 55031), *range(55400, 55416), *range(55820, 55832))
+WORDED = (*range(55000, 55010), *range(55020, 55031), *range(55400, 55416), *range(55542, 55545), *range(55820, 55832))
 
 
 def drawn(folder, language):

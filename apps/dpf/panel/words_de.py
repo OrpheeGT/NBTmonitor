@@ -24,6 +24,7 @@ WORDS = {
     "Oil level": "Ölstand",
     "Gearbox oil temperature": "Getriebeöltemperatur",
     "Engine load": "Motorlast",
+    "LOW": "MIN",
     "Boost target": "Ladedruck Soll",
     "Turbo speed": "Turbodrehzahl",
     "Air mass": "Luftmasse",

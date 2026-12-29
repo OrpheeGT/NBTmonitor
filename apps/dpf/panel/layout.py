@@ -99,14 +99,14 @@ def drivetrain(drawn=True):
 
 class Panel(SportPanel):
     # factory_flag keeps the head unit's own checkered flag on the toolbar button; the images are drawn in one
-    # language, for an engine of four or six cylinders, with or without the oil pressure's sensor, and for one car
-    def __init__(self, factory_flag=False, cylinders=4, language="en", car=car_art.CARS[0], sensor=True):
+    # language, for an engine of four or six cylinders, with its oil pressure's sensor, switch or none, and for one car
+    def __init__(self, factory_flag=False, cylinders=4, language="en", car=car_art.CARS[0], oil=art.OIL_SENSOR):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
         self.factory_flag = factory_flag
         self.cylinders = cylinders
         self.language = language
         self.car = car
-        self.sensor = sensor
+        self.oil = oil
         model = self.tree.find(".//imageIdModel[@id='30']")
         if factory_flag:
             model.set("imageId", str(FACTORY_FLAG))
@@ -156,8 +156,8 @@ class Panel(SportPanel):
     def install_pages(self):
         self.add(55301, [icons.toolbar_engine(), icons.toolbar_turbo(), icons.toolbar_injector(),
                          icons.toolbar_battery()])
-        self.add(55400, [art.backdrop(page, split, self.sensor) for page in art.PAGES for split in (False, True)])
-        pictures = [art.picture(page, cylinders=self.cylinders, sensor=self.sensor) for page in art.PAGES]
+        self.add(55400, [art.backdrop(page, split, self.oil) for page in art.PAGES for split in (False, True)])
+        pictures = [art.picture(page, cylinders=self.cylinders, oil=self.oil) for page in art.PAGES]
         self.pad(55410, [art.blank_picture(), *pictures], PICTURE_SLOT)
         self.pad(55420, art.charges(), MOVING_SLOT, art.MOVING_AT)
         self.pad(55440, motion.soot(), MOVING_SLOT, art.MOVING_AT)
@@ -167,6 +167,7 @@ class Panel(SportPanel):
         self.add(55500, parts.points(*GLYPHS["monitor"]))
         self.add(55510, [parts.plus(*GLYPHS["monitor"])])
         self.add(55511, parts.wide_digits(*GLYPHS["monitor"]))
+        self.add(55540, parts.switch_words(*GLYPHS["monitor"]))
         self.pad(55530, parts.points(*GLYPHS["big"], stroke=2), (0, 0, *BIG_SIZE), FIGURE_AT)
         self.pad(55600, parts.correction_marks(), (0, 0, *CORRECTION_SIZE), CORRECTION_AT)
         self.pad(55610, parts.corrections(), (0, 0, *CORRECTION_SIZE), CORRECTION_AT)
@@ -205,12 +206,13 @@ class Panel(SportPanel):
         for index, image in self.images.items():
             yield index, self.packed(index, png(image))
 
-    # what differs for an engine without the oil pressure's sensor: the engine page's two backdrops, and the
-    # gearbox's picture, without its oil temperature
+    # what differs for an engine without the oil pressure's sensor: the engine page's two backdrops, and with no
+    # switch either the gearbox's picture, without its oil temperature
     def sensor_images(self):
         words.use(self.language)
-        self.add(55400, [art.backdrop("engine", split, self.sensor) for split in (False, True)])
-        self.pad(55415, [art.picture("gearbox", sensor=self.sensor)], PICTURE_SLOT)
+        self.add(55400, [art.backdrop("engine", split, self.oil) for split in (False, True)])
+        if self.oil == art.OIL_NONE:
+            self.pad(55415, [art.picture("gearbox", oil=self.oil)], PICTURE_SLOT)
         for index, image in self.images.items():
             yield index, self.packed(index, png(image))
 

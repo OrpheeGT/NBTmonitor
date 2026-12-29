@@ -87,6 +87,7 @@ function images(name, stamp) {
   const car = { '55004.png': picture(made), '55005.png': picture('lit ' + made) };
   if (name.startsWith('nofilter-')) return zip(car);
   if (name.startsWith('n57-')) return zip({ '55400.png': made, '55401.png': 'split ' + made, '55415.png': made });
+  if (name.startsWith('n47-')) return zip({ '55400.png': made, '55401.png': 'split ' + made });
   if (name.startsWith('car-')) return zip({ ...car, '55920.png': made });
   return zip({ ...car, '55006.png': picture('split ' + made), '55100.png': 'digits ' + made });
 }
@@ -113,7 +114,7 @@ async function fakeBuild(folder, { stamp = 'one', verdict = 'Verified' } = {}) {
   const sums = {};
   for (const name of [...BUILT, 'symbols.txt']) {
     let data = Buffer.from(`${name} of build ${stamp}\n`.repeat(40));
-    if (/^(images|car|nofilter|n57)-.*\.zip$/.test(name)) data = images(name, stamp);
+    if (/^(images|car|nofilter|n57|n47)-.*\.zip$/.test(name)) data = images(name, stamp);
     if (name === 'Dpf.xml') data = description(stamp);
     if (name === 'nbt_xdrive_check') data = carCheck(verdict, stamp);
     if (/^xdrive-[a-z]{2}\.zip$/.test(name)) {

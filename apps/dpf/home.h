@@ -9,7 +9,7 @@
 #define DPF_CYLINDERS DPF_HOME "/cylinders"  // written by the installer
 #endif
 #ifndef DPF_OIL_SENSOR
-#define DPF_OIL_SENSOR DPF_HOME "/oil-sensor"  // 0 for an N57, which has none
+#define DPF_OIL_SENSOR DPF_HOME "/oil-sensor"  // 0 for an N57, 2 for an N47's switch
 #endif
 #ifndef DPF_ANIMATIONS
 #define DPF_ANIMATIONS DPF_HOME "/animations"  // OPTION > Settings > Animations

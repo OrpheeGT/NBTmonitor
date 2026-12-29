@@ -23,8 +23,8 @@ PACKS = tuple(name % language for language in LANGUAGES
 # the other drawings' own images in each language; the first car's is in the images themselves
 DRAWINGS = (*CARS[1:], *SWITCHED)
 CAR_PACKS = tuple("car-%s-%s.zip" % (car, language) for car in DRAWINGS for language in LANGUAGES)
-# the engine page of an N57, which has no oil pressure sensor, laid over the six-cylinder images
-N57_PACKS = tuple("n57-%s.zip" % language for language in LANGUAGES)
+# the engine page of an engine without an oil pressure sensor (N57, N47), laid over its cylinders' images
+ENGINE_PACKS = tuple("%s-%s.zip" % (engine, language) for engine in ("n57", "n47") for language in LANGUAGES)
 # the welcome pictures for a car without its particulate filter, the first car's under no name of a car
 NOFILTER_PACKS = tuple("nofilter-%s%s.zip" % (car and car + "-", language)
                        for car in ("", *DRAWINGS) for language in LANGUAGES)
@@ -35,7 +35,7 @@ XDRIVE = ("nbt_xdrive_check", "nbt_xdrive_switch", "drive-f10.zip",
           *("xdrive-%s.zip" % language for language in LANGUAGES),
           *("xdrive-panel-%s.png" % language for language in LANGUAGES))
 FILES = ("libDpf.so", "Dpf.xml", "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt",
-         *ENGLISH, *PACKS, *CAR_PACKS, *NOFILTER_PACKS, *N57_PACKS, *XDRIVE)
+         *ENGLISH, *PACKS, *CAR_PACKS, *NOFILTER_PACKS, *ENGINE_PACKS, *XDRIVE)
 # the sizes above which iDrive leaves a page out
 LIMITS = {"Dpf.xml": 100000, **{name: 900000 for name in ("Dpf_ALL_Images.zip", *PACKS) if "mages" in name}}
 

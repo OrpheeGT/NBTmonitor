@@ -16,7 +16,7 @@ class Dpf : public DpfSwitch {
 public:
     Dpf() : page_(dpf_page::welcome_page), tab_(dpf_page::monitor), beat_(0), rows_(0), since_ms_(0), now_ms_(0),
             shown_ms_(0), cylinders_(dpf_page::load_cylinders(DPF_CYLINDERS)),
-            sensor_(dpf_page::load_sensor(DPF_OIL_SENSOR)), last_(), faults_(),
+            oil_(dpf_page::load_oil(DPF_OIL_SENSOR)), last_(), faults_(),
             last_faults_(), car_(), opening_(), actions_(), texts_() {
         texts_.speak(language_);
     }
@@ -71,7 +71,7 @@ public:
         now_ms_ = ms;
         values_.read(ms);
         const dpf::mask_t beside = fitted_ ? dpf_page::watch_beside(page_, values_) : 0;
-        values_.demand(ms, page_, tab_, RAM3_DPF_DEMAND, cylinders_, fitted_, beside, sensor_);
+        values_.demand(ms, page_, tab_, RAM3_DPF_DEMAND, cylinders_, fitted_, beside, oil_);
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
         if (faults_.stamp_ms) last_faults_ = faults_;
         if (page_ == dpf_page::faults_page) actions_.step(ms, faults_);
@@ -128,7 +128,7 @@ private:
         scene.cabin = values_.has(dpf::cabin_light) && values_.value(dpf::cabin_light) != 0;
         scene.dialog = actions_.dialog();
         scene.cylinders = cylinders_;
-        scene.sensor = sensor_;
+        scene.oil = oil_;
         scene.xdrive = xdrive_.pill();
         scene.xline = xdrive_.line();
         return scene;
@@ -136,7 +136,7 @@ private:
     unsigned page_, tab_, beat_, rows_;
     uint64_t since_ms_, now_ms_, shown_ms_;  // shown_ms_: when this page came up, 0 until the first look after it
     unsigned cylinders_;  // of the engine, four or six: the installer also put the matching picture here
-    bool sensor_;         // of the oil pressure: false for an N57, whose cards show other readings
+    unsigned oil_;        // what tells the oil's pressure: a sensor, a switch or nothing, see choices.hpp
     dpf::Sample last_[dpf::metric_count];  // the last reading of each value, kept from one visit to the next
     dpf::Faults faults_, last_faults_;
     dpf_page::Car car_;

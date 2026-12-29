@@ -24,6 +24,7 @@ WORDS = {
     "Oil level": "Nivel ulei",
     "Gearbox oil temperature": "Temperatură ulei cutie",
     "Engine load": "Sarcină motor",
+    "LOW": "JOS",
     "Boost target": "Presiune turbo cerută",
     "Turbo speed": "Turație turbină",
     "Air mass": "Debit de aer",

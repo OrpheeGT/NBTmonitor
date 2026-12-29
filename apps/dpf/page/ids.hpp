@@ -43,6 +43,7 @@ enum Image {
     charges = 55420,         // on the moving layer: nothing, then the battery's window filled in ten levels
     dpf_soot = 55440, dpf_burn = 55444, engine_spin = 55448, turbo_spin = 55451,
     points = 55500, plus_sign = 55510, wide_digits = 55511, big_points = 55530,
+    oil_words = 55540,  // an N47's oil pressure switch in the digit cells: the letters of OK, then of the word for low
     corr_dash = 55600, corr_blank = 55601, corr_below = 55602, corr_above = 55603,
     corr_values = 55610,     // -4.00 to 4.00 milligrams in steps of 0.05
     regen_pills = 55820,     // not running, running, blocked

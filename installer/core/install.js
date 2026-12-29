@@ -26,7 +26,7 @@ async function checkFramework(unit, needs) {
 // what is not asked for, the head unit keeps: language, car, number (null is none), whether there is a filter and
 // whether it has the xDrive switch
 async function install(unit, payload, report = () => {}, cylinders = 4, language = undefined, car = undefined,
-  plate = undefined, fitted = undefined, sensor = true, xdrive = undefined) {
+  plate = undefined, fitted = undefined, oil = 'sensor', xdrive = undefined) {
   report('Checking the iDrive version', 0, FILES.length + 3);
   await checkFramework(unit, payload.needs);
   const switching = xdrive ?? (await folder.present(unit) && await folder.chosen(unit, XDRIVE) === '1');
@@ -44,7 +44,7 @@ async function install(unit, payload, report = () => {}, cylinders = 4, language
   await unit.run(`chmod 0755 '${FOLDER}'`);
   const files = filesFor(payload, cylinders, language ?? await folder.chosen(unit, LANGUAGE),
     car ?? await folder.chosen(unit, CAR), plate === undefined ? read(await unit.text(at(PLATE))) : checked(plate),
-    fitted ?? (await folder.chosen(unit, FILTER) !== '0'), sensor, switching);
+    fitted ?? (await folder.chosen(unit, FILTER) !== '0'), oil, switching);
   for (const name of PACKS) await unit.remove(at(name));
   if (!switching) for (const name of XDRIVE_PROGRAMS) await unit.remove(at(name));
   for (const [index, name] of names.entries()) {

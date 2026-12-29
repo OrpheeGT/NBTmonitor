@@ -30,7 +30,7 @@ if every value is refused, briefly asks for the extended diagnostic session.
 | **Welcome** | your car, see-through: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
 | **DPF** | soot, ash, distance since regeneration, temperature and pressure at the filter, soot load, regeneration |
 | **Statistics** | regenerations, interrupted ones, time and fuel since the last one, measured and modelled soot |
-| **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed. On an N57: gearbox oil temperature and engine load in place of the oil pressure |
+| **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed. On an N57: gearbox oil temperature and engine load in place of the oil pressure. On an N47: a low pressure warning and engine load |
 | **Turbo** | boost pressure and its target, turbine speed, air mass, intake temperatures |
 | **Injection** | the corrections of 4 or 6 cylinders, injected quantity, fuel consumption, rail pressure |
 | **Battery** | state of charge, voltage, current, temperature, alternator |
@@ -107,6 +107,10 @@ engines, the B57 too, keep the oil pressure.
 
 ![Engine of an N57](docs/images/screens/engine-n57.png)
 
+The **N47** has a pressure **switch** in place of the sensor. Installed for it, the Engine page shows **OK**, or
+**LOW** in red (in the language of the screen), as the switch says while the engine runs, a dash while it stands, and
+the **engine load** in place of the pressure's target.
+
 ### Gearbox and fault codes
 
 | Gearbox | Fault codes |
@@ -143,7 +147,9 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 
 - **First-generation NBT (Next Big Thing) only.** Not for NBT Evo, whatever its version (ID4, ID5 or ID6),
   and not for CIC or EntryNav.
-- Used on a **BMW F10 with the B47 engine**. The N47 is provided for in the code but has not been tried.
+- Used on a **BMW F10 with the B47 engine**. The N47 is provided for in the code but has not been tried. Its switch is
+  read by the identifiers of BMW's data descriptions, which no N47 has answered yet; on the units described for
+  **D71N47A0** they differ, and there the warning shows a dash. Tyre pressures were reported missing on an N47.
 - The other cars the installer offers only change the drawing on the Welcome page. None of them has been tried: not
   whether their values are read, not their pictures on a head unit. The M3 (F80) and M4 (F82) have petrol engines, so
   the diesel pages have nothing to show on them.
@@ -169,8 +175,8 @@ You need a car with the first-generation NBT unit and root SSH access to it, an 
 the ignition on, and a Windows PC.
 
 Run **NBTmonitor-Installer.exe**. It walks you through four steps: accept the risk and press **Start**, then
-**Connect**, **Install** and **Restart NBT**. Before **Install**, pick the car, which the window shows, the engine, **4
-cylinders** (N47, B47), **6 cylinders N57** or **6 cylinders B57**, and the language of the car's screen, **English**,
+**Connect**, **Install** and **Restart NBT**. Before **Install**, pick the car, which the window shows, the engine,
+**B47**, **N47** (four cylinders), **N57** or **B57** (six), and the language of the car's screen, **English**,
 **Română**, **Français** or **Deutsch**: only the pictures for that car, engine and language go on the head unit. With **With number** you also
 type up to 10 letters, your number plate or your name, which go on the plate of the car on the Welcome page; with **No
 number** the car has none. If the car has no particulate filter any more, tick **Hide DPF**: the app then has no DPF

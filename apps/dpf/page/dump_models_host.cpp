@@ -24,7 +24,8 @@ static void record(Values& values, const char* scene, const char* soot, const ch
     if (soot) figures[dpf::soot] = atoi(soot);
     if (regen) figures[dpf::regen_status] = atoi(regen);
     if (!strcmp(scene, "low")) figures[dpf::tyre_rl] = 19;
-    if (!strcmp(scene, "engine-n57")) figures[dpf::oil_target] = 24;  // the engine load
+    if (strstr(scene, "engine-n")) figures[dpf::oil_target] = 24;  // the engine load
+    if (!strncmp(scene, "engine-n47", 10)) figures[dpf::oil_pressure] = strstr(scene, "-low") != 0;  // the switch
     if (!strcmp(scene, "locked")) figures[dpf::regen_locked] = 1;
     dpf::Sample samples[dpf::metric_count];
     for (unsigned i = 0; i < dpf::metric_count; ++i) {
@@ -62,10 +63,12 @@ static void switched(XDrive& xdrive, const char* scene) {
 static unsigned page_of(const char* scene) {
     static const char* const names[] = {"monitor", "statistics", "running", "locked", "engine", "turbo",
                                         "injection", "injection-six", "battery", "faults", "clear", "clearing",
-                                        "gearbox", "engine-n57", "gearbox-n57"};
+                                        "gearbox", "engine-n57", "gearbox-n57", "engine-n47",
+                                        "engine-n47-low"};
     static const unsigned pages[] = {filter_page, filter_page, filter_page, filter_page, engine_page,
                                      turbo_page, injection_page, injection_page, battery_page, faults_page,
-                                     faults_page, faults_page, gearbox_page, engine_page, gearbox_page};
+                                     faults_page, faults_page, gearbox_page, engine_page, gearbox_page,
+                                     engine_page, engine_page};
     for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i)
         if (!strcmp(scene, names[i])) return pages[i];
     return welcome_page;
@@ -95,8 +98,8 @@ int main(int argc, char** argv) {
     shown.lights = !strcmp(scene, "lights") || !strcmp(scene, "open");
     shown.turns = !strcmp(scene, "hazard") ? 3 : 0;
     shown.cabin = !strcmp(scene, "dome");
-    shown.sensor = !strstr(scene, "-n57");
-    shown.cylinders = strstr(scene, "-six") || !shown.sensor ? 6 : 4;
+    shown.oil = strstr(scene, "-n57") ? dpf::oil_none : strstr(scene, "-n47") ? dpf::oil_switch : dpf::oil_sensor;
+    shown.cylinders = strstr(scene, "-six") || shown.oil == dpf::oil_none ? 6 : 4;
     shown.dialog = !strcmp(scene, "clear") ? confirm_clear : !strcmp(scene, "clearing") ? clearing_codes :
                    no_dialog;
     XDrive xdrive(!strncmp(scene, "xdrive", 6), "dpf-dump-ask", "dpf-dump-xdrive");

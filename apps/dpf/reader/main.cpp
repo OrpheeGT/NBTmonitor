@@ -87,7 +87,9 @@ int main(int argc, char**) {
     if (argc != 1) return kUsage;
     static Table table;
     if (!setup() || !load_table(DPF_TABLE, table)) return kUsage;
-    if (!dpf::load_sensor(DPF_OIL_SENSOR)) table.noOilSensor();
+    const unsigned oil = dpf::load_oil(DPF_OIL_SENSOR);
+    if (oil == dpf::oil_none) table.noOilSensor();
+    if (oil == dpf::oil_switch) table.oilSwitch();
     if (!lockReader(kLockWaitMs)) { fprintf(stderr, "nbt_dpf reader lock unavailable\n"); return kLocked; }
     fputs("nbt_dpf start build=31\n", stderr);
     // the survey of further values was read on the car: it stays off, so it costs no requests

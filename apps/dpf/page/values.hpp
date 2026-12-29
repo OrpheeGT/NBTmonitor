@@ -2,6 +2,7 @@
 // the readings the pages show: the reader's record, their age, and the demand the page writes for the reader
 #ifndef APPS_DPF_PAGE_VALUES_HPP
 #define APPS_DPF_PAGE_VALUES_HPP
+#include "apps/dpf/choices.hpp"
 #include "apps/dpf/ram_files.h"
 #include "apps/dpf/record.hpp"
 #include <fcntl.h>
@@ -16,7 +17,7 @@ enum { max_age_ms = 8000, hold_ms = 60000 };
 
 // only the values of the page shown are asked for, so each comes back soon. fitted: the car has its filter
 inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab, unsigned cylinders = 4, bool fitted = true,
-                                  bool sensor = true) {
+                                  unsigned oil = dpf::oil_sensor) {
     using namespace dpf;
     const mask_t filter = bit(soot) | bit(ash) | bit(since_km) | bit(filter_temp) | bit(pressure_diff) |
                           bit(interval_km) | bit(regen_wanted) | bit(regen_locked) | bit(regen_status);
@@ -24,9 +25,10 @@ inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab, unsigned cylinder
     if (page == welcome_page) return tyre_metrics | bit(cabin_light) | (fitted ? filter : mask_t(0));
     if (page == faults_page) return bit(fault_count);
     // the gearbox's oil temperature is on its page, on an N57 in the oil pressure's place on the engine's
-    if (page == gearbox_page) return sensor ? gearbox_metrics : clutch_metrics;
-    if (page == engine_page)  // on an N57 the pressure's target carries the engine load: reader/table.hpp
-        return bit(rpm) | bit(coolant) | bit(fuel_temp) | bit(sensor ? oil_pressure : gear_temp) | bit(oil_target) |
+    if (page == gearbox_page) return oil != oil_none ? gearbox_metrics : clutch_metrics;
+    if (page == engine_page)  // without a sensor the pressure's target carries the engine load: reader/table.hpp
+        return bit(rpm) | bit(coolant) | bit(fuel_temp) | bit(oil == oil_none ? gear_temp : oil_pressure) |
+               bit(oil_target) |
                bit(oil_level) | bit(oil_temp);
     if (page == turbo_page)
         return bit(boost) | bit(boost_target) | bit(turbo_speed) | bit(air_mass) | bit(intake_temp) |
@@ -84,8 +86,9 @@ public:
 
     // the reader works while this line is fresh and reads the metrics in its mask
     void demand(uint64_t ms, unsigned page, unsigned tab, const char* path = RAM3_DPF_DEMAND,
-                unsigned cylinders = 4, bool fitted = true, dpf::mask_t more = 0, bool sensor = true) const {
-        ask(ms, wanted_metrics(page, tab, cylinders, fitted, sensor) | more, path);
+                unsigned cylinders = 4, bool fitted = true, dpf::mask_t more = 0,
+                unsigned oil = dpf::oil_sensor) const {
+        ask(ms, wanted_metrics(page, tab, cylinders, fitted, oil) | more, path);
     }
     static void ask(uint64_t ms, dpf::mask_t mask, const char* path = RAM3_DPF_DEMAND) {
         char line[48], temporary[96];

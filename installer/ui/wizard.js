@@ -53,7 +53,8 @@ function show(status) {
   const [title, kind, detail] = STATES[status.state];
   view.installed = status.state !== 'none' && status.state !== 'removing';
   // what the head unit was set up for is picked already
-  const engine = status.cylinders === 4 ? '4' : status.sensor === false ? 'n57' : 'b57';
+  const engine = status.cylinders === 4 ? status.oil === 'switch' ? 'n47' : 'b47'
+    : status.oil === 'none' ? 'n57' : 'b57';
   if (status.cylinders) document.querySelector(`[name="engine"][value="${engine}"]`).checked = true;
   if (status.language) document.querySelector(`[name="language"][value="${status.language}"]`).checked = true;
   if (typeof status.xdrive === 'boolean') $('xdrive').checked = status.xdrive;  // the car's drawing follows it

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build"), str(Path(__file__).parent)]
 from draw import font
 from layout import Panel
+from pages_art import OIL_NONE, OIL_SWITCH
 import labels
 
 BACKGROUND = (9, 13, 20, 255)
@@ -106,7 +107,12 @@ def main(folder, images, language="en"):
     for _ in six.generate(folder / "Dpf.xml"):
         pass
     compose(six, models(binary, folder, "injection-six")).save(images / "injection-six.png")
-    n57 = Panel(cylinders=6, language=language, sensor=False)
+    n47 = Panel(language=language, oil=OIL_SWITCH)
+    for _ in n47.generate(folder / "Dpf.xml"):
+        pass
+    for scene in ("engine-n47", "engine-n47-low"):
+        compose(n47, models(binary, folder, scene)).save(images / f"{scene}.png")
+    n57 = Panel(cylinders=6, language=language, oil=OIL_NONE)
     for _ in n57.generate(folder / "Dpf.xml"):
         pass
     for split, tail in ((False, ""), (True, "-split")):

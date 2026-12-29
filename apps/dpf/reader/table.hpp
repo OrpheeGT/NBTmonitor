@@ -27,12 +27,12 @@ struct Spec {
 struct Table {
     Spec at[dpf::metric_count];
     bool list;  // the engine pages' values are read through the unit's list under F302
-
+    dpf::mask_t alone;  // those that never go into a list
     static unsigned tyres(unsigned did) { return (unsigned(kTyreEcu) << 24) | did; }
     static unsigned body(unsigned did) { return (unsigned(kBodyEcu) << 24) | did; }
     static unsigned gears(unsigned did) { return (unsigned(kGearEcu) << 24) | did; }
 
-    Table() : list(true) {
+    Table() : list(true), alone(0) {
         // 0x44xx: N57 DDE7.3, B47 DDE8.3 and some N47; the other N47 answer to the 0x03xx and 0x04xx ones
         static const Spec defaults[dpf::metric_count] = {
             {"soot", 0x44BE, 2, false, 0.15259, 0, 0, 2000, {0x03EA, 0}},
@@ -117,10 +117,18 @@ struct Table {
         for (unsigned i = 0; i < dpf::metric_count; ++i) at[i] = defaults[i];
     }
 
-    // the N57 has no oil pressure sensor: the place of the pressure's target carries the engine load in percent
+    // without an oil pressure sensor the place of the pressure's target carries the engine load in percent
     void noOilSensor() {
         const Spec load = {"engine_load", 0xF404, 1, false, 0.39215686, 0, 0, 100, {0, 0}};
         at[dpf::oil_target] = load;
+    }
+
+    // an N47's switch in the pressure's place, 1 while it is too low: one byte under 4B61, two under 0ABE
+    void oilSwitch() {
+        const Spec low = {"oil_switch", 0x4B61, 2, false, 1, 0, 0, 1, {0x0ABE, 0}};
+        noOilSensor();
+        at[dpf::oil_pressure] = low;
+        alone = dpf::bit(dpf::oil_pressure);  // a list is filled by widths, and this one is not sure
     }
 
     // the value an identifier belongs to, for the log

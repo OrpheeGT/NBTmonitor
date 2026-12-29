@@ -38,11 +38,12 @@ parts that move, and checks that the images with them laid over stay within iDri
 chosen car's pack over the language's images, so only that car goes on the head unit, and writes its code into the
 file `car`. The pictures of the pages in these documents show the F10.
 
-The engine is picked in the installer on the PC: four cylinders (the default), or six as an N57 or a B57. The build
+The engine is picked in the installer on the PC: B47 (the default) or N47 with four cylinders, N57 or B57 with six. The build
 makes each image archive twice, with four injectors (`images-en.zip`) and with six (`images-en-6.zip`); the installer
 puts the set for that engine on the head unit, under the names without `-6`, and writes `4` or `6` into the file
 `cylinders`. For an N57, which has no oil pressure sensor, it also lays that engine's Engine and Gearbox pages over
-the images (`n57-ro.zip`, and so on) and writes `0` into the file `oil-sensor` (`1` otherwise).
+the images (`n57-ro.zip`, and so on) and writes `0` into the file `oil-sensor`. For an N47, which has a pressure
+switch, it lays that engine's Engine page over them (`n47-ro.zip`) and writes `2` (`1` for the B engines).
 
 A car without its particulate filter is told to the installer too, with **Hide DPF**. It writes `0` into the file
 `filter` (`1` otherwise), takes the DPF button out of `Dpf.xml`, lays welcome pictures whose words leave the filter
@@ -205,7 +206,7 @@ value starts empty.
 
 | Page | Under the picture | Left cards | Right cards |
 |---|---|---|---|
-| Engine | oil temperature, °C | coolant and fuel temperature, engine speed | oil pressure and its target (on an N57 gearbox oil temperature and engine load), oil level |
+| Engine | oil temperature, °C | coolant and fuel temperature, engine speed | oil pressure and its target (N57: gearbox oil temperature and engine load; N47: the switch and engine load), oil level |
 | Turbo | boost, bar | boost target, turbo speed, air mass | intake and charge air temperature, ambient pressure |
 | Injection | four or six cylinder corrections, mg | injected quantity, l/h, rail pressure | fuel temperature, l/100km, rail target |
 | Battery | state of charge, % | voltage, battery temperature, current (plus charging, minus discharging) | alternator current, DDE voltage, outside temperature |
@@ -220,6 +221,12 @@ the standard OBD figure, raw × 100 / 255 %) in their place, and the Gearbox pag
 installer's choice sets this: the reader reads the `oil-sensor` file when it starts. Not verified: the engine load has
 not been read from a car at all, and neither value has been seen on the page of a car. An F10 B47 answered `DA12`
 with 007F and 0083, which is 79 and 83 °C.
+
+The N47 has a pressure switch (`STAT_OELDRUCKSCHALTER_EIN_WERT` in its data descriptions, 1 while the pressure is too
+low): `4B61`, one byte, on the units that answer the first family's identifiers (D72N47A0), `0ABE`, two bytes, on the
+others (D70N47A0, D72N47B0, D73N47A0). D71N47A0 lists `00BF`, of a family of identifiers the app does not read. With
+**N47** chosen, the Engine page shows **OK** or **LOW** in the pressure's card while the engine turns at 400 rpm or
+more, a dash otherwise, and the engine load beside it. Not verified: neither identifier has been read from a car.
 
 Boost and its target are shown above the ambient pressure (above 1013 mbar while the ambient pressure is unknown), and
 never below 0. A cylinder correction is green up to 2.5 mg either way and amber beyond. The colours are a reading aid
@@ -409,6 +416,8 @@ covered by the defaults.
 - **The values of the Engine, Turbo, Injection and Battery pages** come from the B47 data descriptions and were not
   compared with another tool.
 - **The oil temperature from `428E`** was not tried on a car: that the unit answers it and that it matches the cluster.
+- **The N47's switch** was not read on a car, and tyre pressures were reported missing on one: its `dpf-reader.log`
+  is needed to tell why.
 - **Six cylinders** were not tried on a car: neither on a head unit nor the answers of an N57 to
   `22 5595` and `22 5596`.
 - **The identifiers are from the BMW data descriptions, not from a car.** Whether your control unit answers them is only

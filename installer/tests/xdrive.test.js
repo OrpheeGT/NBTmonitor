@@ -23,7 +23,7 @@ async function setup(build) {
 }
 const there = path => fs.access(path).then(() => true, () => false);
 const plain = (unit, payload, xdrive) =>
-  install(unit, payload, undefined, 4, 'en', 'f10', null, true, true, xdrive);
+  install(unit, payload, undefined, 4, 'en', 'f10', null, true, 'sensor', xdrive);
 
 // the colour of a backdrop's pixel on the head unit
 async function colourAt(fake, name, x, y) {

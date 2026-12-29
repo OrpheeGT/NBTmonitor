@@ -49,6 +49,17 @@ def points(width, size, stroke=0):
         yield image.resize((width, size), Image.Resampling.LANCZOS)
 
 
+# the word of an N47's oil pressure switch, a letter to a digit's cell: OK in green, then low in red
+def switch_words(width, size):
+    face = font(size, "Bold")
+    for word, color in (("OK", GREEN), (words.of("LOW"), RED)):
+        for char in word:
+            needed = max(width, round(face.getlength(char)) + 2)
+            image = Image.new("RGBA", (needed, size))
+            ImageDraw.Draw(image).text((needed//2, size-4), char, color, font=face, anchor="ms")
+            yield image.resize((width, size), Image.Resampling.LANCZOS)
+
+
 def plus(width, size):
     image = Image.new("RGBA", (width, size))
     ImageDraw.Draw(image).text((width//2, size-4), "+", WHITE, font=font(size, "Bold"), anchor="ms")

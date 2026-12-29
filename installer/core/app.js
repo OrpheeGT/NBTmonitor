@@ -9,8 +9,10 @@ const LIBRARY = 'libDpf.so';
 const MANIFEST = 'Dpf.manifest';
 // the engine's cylinders, picked in the setup: a line for the page, and the images drawn for that many
 const CYLINDERS = 'cylinders';
-// whether the engine has an oil pressure sensor: 0 for an N57, whose engine page has pictures of its own
+// what tells the engine's oil pressure, as apps/dpf/choices.hpp reads it: a sensor, nothing the app reads (N57) or a
+// switch (N47). the engines without a sensor have pictures of their own
 const SENSOR = 'oil-sensor';
+const OIL = { none: '0', sensor: '1', switch: '2' };
 // the language, picked in the setup: a line for the page, and the images and texts drawn in it
 const LANGUAGE = 'language';
 // the car on the welcome page, picked in the setup: a line that keeps the choice, and its pictures among the images
@@ -43,10 +45,10 @@ const NOFILTER_PACKS = ['', ...DRAWINGS.map(car => car + '-')]
 // the manifest comes last: without it iDrive does not load the folder
 const FILES = [LIBRARY, 'Dpf.xml', TEXTS, IMAGES, 'nbt_sport', 'nbt_dpf', 'dids.cfg', CYLINDERS, SENSOR, LANGUAGE,
   CAR, PLATE, FILTER, XDRIVE, MANIFEST];
-const N57_PACKS = LANGUAGES.map(code => `n57-${code}.zip`);
+const ENGINE_PACKS = ['n57', 'n47'].flatMap(engine => LANGUAGES.map(code => `${engine}-${code}.zip`));
 // the build has each language's images and texts, those for six cylinders and each car's under names of their own
 const BUILT = [LIBRARY, 'Dpf.xml', 'nbt_sport', 'nbt_dpf', 'dids.cfg', ...PACKS,
-  ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, ...NOFILTER_PACKS, ...N57_PACKS,
+  ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, ...NOFILTER_PACKS, ...ENGINE_PACKS,
   ...XDRIVE_PROGRAMS, ...XDRIVE_PACKS, ...DRIVE_PACKS, ...XDRIVE_PANELS, MANIFEST];
 const PROGRAMS = [LIBRARY, 'nbt_sport', 'nbt_dpf', ...XDRIVE_PROGRAMS];
 // marks written by the startup guard of the page
@@ -66,6 +68,6 @@ const FRAMEWORK_FOLDER = '/opt/hmi/lib/';
 const REMOVAL_ASKED = '/var/opt/hmi/data/rw/.nbtmonitor-remove';
 const REMOVAL_WAITS = '/fs/ram3/.nbtmonitor-remove';
 
-module.exports = { FOLDER, at, LIBRARY, MANIFEST, FILES, BUILT, CYLINDERS, SENSOR, IMAGES, TEXTS, PACKS, LANGUAGES,
-  LANGUAGE, CAR, CARS, CAR_PACKS, NOFILTER_PACKS, N57_PACKS, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS, XDRIVE_PACKS,
+module.exports = { FOLDER, at, LIBRARY, MANIFEST, FILES, BUILT, CYLINDERS, SENSOR, OIL, IMAGES, TEXTS, PACKS, LANGUAGES,
+  LANGUAGE, CAR, CARS, CAR_PACKS, NOFILTER_PACKS, ENGINE_PACKS, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS, XDRIVE_PACKS,
   DRIVE_PACKS, DRIVE_CARS, SWITCH_DRAWINGS, XDRIVE_PANELS, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG, LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED, REMOVAL_WAITS };

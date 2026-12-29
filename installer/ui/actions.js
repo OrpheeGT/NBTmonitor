@@ -36,12 +36,14 @@ $('install').addEventListener('click', async () => {
   const plate = chosenNumber();
   if (plate === undefined) return say('Type your number or name first.', true);
   const engine = document.querySelector('[name="engine"]:checked').value;
-  const cylinders = engine === '4' ? 4 : 6;
+  const cylinders = engine.endsWith('47') ? 4 : 6;
   const language = document.querySelector('[name="language"]:checked').value;
-  const sensor = engine !== 'n57', fitted = !$('no-filter').checked, xdrive = $('xdrive').checked;
+  // an N47 has a switch for its oil pressure, an N57 nothing the app reads, the B engines a sensor
+  const oil = { n47: 'switch', n57: 'none' }[engine] ?? 'sensor';
+  const fitted = !$('no-filter').checked, xdrive = $('xdrive').checked;
   if (xdrive && !await confirmed('Put the xDrive switch on?', 'Experimental. The setup checks your car first. ' +
     'Switch only while standing still. A stability warning was reported with xDrive off. At your own risk.')) return;
-  const chosen = { cylinders, sensor, language, car: chosenCar(), plate, fitted, xdrive };
+  const chosen = { cylinders, oil, language, car: chosenCar(), plate, fitted, xdrive };
   $('bar').hidden = false;
   $('bar').value = 0;
   const status = await ask('install', chosen, 'Installing…');

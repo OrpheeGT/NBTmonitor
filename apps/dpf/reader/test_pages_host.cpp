@@ -100,6 +100,26 @@ void testFlow() {
 }
 }
 
+// an N47's oil pressure switch: a bit in one byte or two, under each family's identifier, and the engine load
+void testOilSwitch() {
+    Table table = direct();
+    table.oilSwitch();
+    const Spec &low = table.at[dpf::oil_pressure], &load = table.at[dpf::oil_target];
+    assert(low.did == 0x4B61 && low.spare[0] == 0x0ABE && load.did == 0xF404);
+    const dpf::mask_t both = dpf::bit(dpf::oil_pressure) | dpf::bit(dpf::coolant);
+    Table listed;
+    listed.oilSwitch();
+    assert(List().takes(listed, both) == dpf::bit(dpf::coolant));
+    Reading out;
+    const std::vector<uint8_t> two = reply(low, 1);
+    assert(decode(low, &two[0], two.size(), out) == kValue && out.value == 1);
+    Spec one = low;
+    one.width = 1;  // as the first family's unit answers
+    const std::vector<uint8_t> single = reply(one, 0), far = reply(low, 7);
+    assert(decode(low, &single[0], single.size(), out) == kValue && out.value == 0);
+    assert(decode(low, &far[0], far.size(), out) == kRange);
+}
+
 int main() {
     testFlow();
     testGearPause();
@@ -107,5 +127,6 @@ int main() {
     testRefusedPage();
     testNothingYet();
     testScales();
+    testOilSwitch();
     puts("DPF reader page value checks passed");
 }

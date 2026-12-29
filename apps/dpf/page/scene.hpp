@@ -16,12 +16,12 @@ struct Scene {
     unsigned turns;           // indicators lit in this beat: bit 0 left, bit 1 right
     unsigned dialog;
     unsigned cylinders;  // of the engine, as the driver set it
-    bool sensor;         // the engine has an oil pressure sensor: an N57 has none
+    unsigned oil;        // what tells the oil's pressure: dpf::oil_sensor, oil_none or oil_switch
     unsigned xdrive;     // what the button of the xDrive switch shows, 0 on a car without the switch
     unsigned xline;      // what the line under it says, 0 for nothing
     int swing[car_openings];  // the step each part is seen at while it swings, below 0 as the car says it
     Scene() : doors(0), lights(false), hood(false), boot(false), cabin(false), turns(0), dialog(no_dialog),
-              cylinders(4), sensor(true), xdrive(0), xline(0) {
+              cylinders(4), oil(dpf::oil_sensor), xdrive(0), xline(0) {
         for (unsigned i = 0; i < car_openings; ++i) swing[i] = -1;
     }
     // the step a part is seen at: 0 shut, swing_steps wide open

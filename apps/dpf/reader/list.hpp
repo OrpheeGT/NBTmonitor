@@ -14,7 +14,7 @@ public:
 
     // the engine unit's values that are read through a list; one it refuses there is asked by itself again
     dpf::mask_t covers(const Table& table) const {
-        return off_ || !table.list ? 0 : dpf::value_metrics & ~rejected_;
+        return off_ || !table.list ? 0 : dpf::value_metrics & ~rejected_ & ~table.alone;
     }
     // those of them the page asks
     dpf::mask_t takes(const Table& table, dpf::mask_t mask) const { return mask & covers(table) & table.readable(); }

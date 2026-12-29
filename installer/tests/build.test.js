@@ -36,7 +36,7 @@ test('a build is taken only as the build wrote it', async () => {
   const build = await loadPayload(folder);
   assert.equal(build.version, '1.0.0');
   assert.equal(build.needs.get('core_call'), 'libCoreFramework.A.so');
-  assert.equal(Object.keys(build.files).length, 157);
+  assert.equal(Object.keys(build.files).length, 161);
   await fs.appendFile(join(folder, 'nbt_dpf'), 'x');
   await assert.rejects(loadPayload(folder), /nbt_dpf/);
 });

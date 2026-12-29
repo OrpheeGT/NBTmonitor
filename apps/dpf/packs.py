@@ -4,6 +4,7 @@ import shutil
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from layout import Panel, drivetrain
+from pages_art import OIL_NONE, OIL_SWITCH
 import car_art
 import words
 import xdrive_art
@@ -53,11 +54,13 @@ def filterless_packs(args, stage):
             lay(stage, language, name, own)
 
 
-# an N57 has no oil pressure sensor: its own engine and gearbox pages, laid over the six-cylinder images
-def n57_packs(args, stage):
-    for language in words.LANGUAGES:
-        panel = Panel(args.factory_flag, 6, language, sensor=False)
-        lay(stage, language, f"n57-{language}.zip", dict(panel.sensor_images()))
+# engines without an oil pressure sensor get pages of their own over the images: an N57 its engine and gearbox pages
+# (over the six-cylinder ones), an N47, which has a switch, its engine page (over the four-cylinder ones)
+def sensorless_packs(args, stage):
+    for name, cylinders, oil in (("n57", 6, OIL_NONE), ("n47", 4, OIL_SWITCH)):
+        for language in words.LANGUAGES:
+            panel = Panel(args.factory_flag, cylinders, language, oil=oil)
+            lay(stage, language, f"{name}-{language}.zip", dict(panel.sensor_images()))
 
 
 # the xDrive switch in each language: its button and its line's words, laid over any images of that language, and
@@ -92,7 +95,7 @@ def packs(args, stage):
                 texts.writestr(unit + ".txt", f"100000={unit}\n" + words.menu_lines(language))
     car_packs(args, stage)
     filterless_packs(args, stage)
-    n57_packs(args, stage)
+    sensorless_packs(args, stage)
     xdrive_pack(stage)
     shutil.copyfile(stage / "images-en.zip", stage / f"{NAME}_ALL_Images.zip")
     shutil.copyfile(stage / "texts-en.zip", stage / f"{NAME}_ALL_Texts.zip")

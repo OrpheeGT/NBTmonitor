@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build"), str(Path(__file__).parent)]
 from idrive_page import build_images, check_description
 from layout import Panel
+from pages_art import OIL_NONE, OIL_SWITCH
 from layout_check import check_places
 from test_extras import EXTRAS, check_buttons, check_cars, check_extras, check_unfitted
 import honeycomb
@@ -25,7 +26,7 @@ PNGS = {}
 IMAGES = [*range(55000, 55004), 55010, 55011, *range(55020, 55031), 55040, *range(55100, 55123),
           *range(55060, 55083), *range(55130, 55153), *range(55160, 55183), 55300, *range(55301, 55305),
           *range(55400, 55410), *range(55410, 55416), *range(55420, 55431), *range(55440, 55454), *range(55500, 55521),
-          *range(55530, 55540), *range(55600, 55604), *range(55610, 55771)]
+          *range(55530, 55540), *range(55540, 55545), *range(55600, 55604), *range(55610, 55771)]
 IMAGES = sorted(IMAGES + EXTRAS)
 
 
@@ -55,8 +56,11 @@ def check_six(folder):
     with ZipFile(folder / "Dpf_ALL_Images.zip") as four, ZipFile(target / "Dpf_ALL_Images.zip") as six:
         assert sorted(four.namelist()) == sorted(six.namelist())
         assert [n for n in four.namelist() if four.read(n) != six.read(n)] == ["55413.png"]
-        own = dict(Panel(False, 6, sensor=False).sensor_images())
+        own = dict(Panel(False, 6, oil=OIL_NONE).sensor_images())
         assert sorted(own) == [55400, 55401, 55415] and all(own[i] != six.read(f"{i}.png") for i in own)
+        switch = dict(Panel(False, 4, oil=OIL_SWITCH).sensor_images())
+        assert sorted(switch) == [55400, 55401]
+        assert all(switch[i] not in (four.read(f"{i}.png"), own[i]) for i in switch)
 
 
 def check_layout(tree, images, flag):
@@ -106,6 +110,7 @@ def check_pages(images):
     assert all(images[i].size == images[55130].size for i in range(55500, 55511))
     assert all(images[i].size == images[55142].size for i in range(55511, 55521))
     assert all(images[i].size == images[55100].size for i in range(55530, 55540))
+    assert all(images[i].size == images[55130].size and images[i].getbbox() for i in range(55540, 55545))
     assert not images[55601].getbbox() and all(images[i].getbbox() for i in (55600, 55602, 55603))
     assert all(images[i].getbbox() and images[i].size == images[55601].size for i in range(55610, 55771))
 

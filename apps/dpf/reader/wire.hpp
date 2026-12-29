@@ -78,6 +78,11 @@ inline Result decode(const Spec& spec, const uint8_t* p, size_t size, Reading& o
     if (spec.width == kLampBytes) return lamp(uds + 3, count - 3, out);
     if (spec.width == kClutchBytes) return clutches(uds + 3, count - 3, out);
     if (spec.width == kListBytes) return any(uds, count, spec.did, out);
+    if (spec.high == 1 && spec.width == 2 && count == 4) {  // a switch the table gives two bytes may answer with one
+        out.raw = uds[3];
+        out.value = uds[3] & 1;
+        return kValue;
+    }
     if (count != 3 + spec.width) return kShape;  // the unit has the value, in another width than the table says
     out.value = convert(spec, uds + 3);
     for (unsigned i = 0; i < spec.width; ++i) out.raw = (out.raw << 8) | uds[3 + i];

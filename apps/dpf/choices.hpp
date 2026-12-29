@@ -24,11 +24,14 @@ inline unsigned load_cylinders(const char* path) {
     return !strcmp(word, "6") ? 6 : 4;
 }
 
-// whether the engine has an oil pressure sensor: it has, unless the setup was told it is an N57
-inline bool load_sensor(const char* path) {
+// what tells the engine's oil pressure: a sensor (B47, B57), nothing the app reads (N57) or a switch (N47)
+enum { oil_none, oil_sensor, oil_switch };
+
+// as the setup wrote it: 0 for none, 2 for the switch, the sensor otherwise
+inline unsigned load_oil(const char* path) {
     char word[4];
     kept(path, word);
-    return strcmp(word, "0") != 0;
+    return !strcmp(word, "0") ? oil_none : !strcmp(word, "2") ? oil_switch : oil_sensor;
 }
 }
 #endif

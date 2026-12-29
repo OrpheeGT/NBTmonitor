@@ -59,16 +59,31 @@ test('an engine of six cylinders gets its own images, and four get theirs back',
 test('an N57 gets the six-cylinder images with its own pages over them, a B57 does not', async () => {
   const { fake, unit, payload } = await setup();
   const kept = name => fs.readFile(fake.path(at(name)));
-  await install(unit, payload, undefined, 6, 'de', 'f10', null, true, false);
+  await install(unit, payload, undefined, 6, 'de', 'f10', null, true, 'none');
   const images = entries(await kept(IMAGES));
   const own = entries(payload.files['n57-de.zip']);
   for (const [name, { data }] of own) assert.deepEqual(images.get(name).data, data, name);
   assert.deepEqual([String(await kept(CYLINDERS)), String(await kept(SENSOR))], ['6\n', '0\n']);
-  const told = async () => status(unit, payload).then(now => [now.cylinders, now.sensor, now.current]);
-  assert.deepEqual(await told(), [6, false, true]);
+  const told = async () => status(unit, payload).then(now => [now.cylinders, now.oil, now.current]);
+  assert.deepEqual(await told(), [6, 'none', true]);
   await install(unit, payload, undefined, 6, 'de');
   assert.deepEqual(await kept(IMAGES), payload.files['images-de-6.zip']);
-  assert.deepEqual(await told(), [6, true, true]);
+  assert.deepEqual(await told(), [6, 'sensor', true]);
+});
+
+test('an N47 gets the four-cylinder images with the engine page of its oil pressure switch', async () => {
+  const { fake, unit, payload } = await setup();
+  const kept = name => fs.readFile(fake.path(at(name)));
+  await install(unit, payload, undefined, 4, 'de', 'f10', null, true, 'switch');
+  const images = entries(await kept(IMAGES));
+  const own = entries(payload.files['n47-de.zip']);
+  for (const [name, { data }] of own) assert.deepEqual(images.get(name).data, data, name);
+  assert.deepEqual([String(await kept(CYLINDERS)), String(await kept(SENSOR))], ['4\n', '2\n']);
+  const told = async () => status(unit, payload).then(now => [now.cylinders, now.oil, now.current]);
+  assert.deepEqual(await told(), [4, 'switch', true]);
+  await install(unit, payload, undefined, 4, 'de');
+  assert.deepEqual(await kept(IMAGES), payload.files['images-de.zip']);
+  assert.deepEqual(await told(), [4, 'sensor', true]);
 });
 
 test('one language goes on the head unit, the one picked in the setup, and it is kept', async () => {

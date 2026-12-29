@@ -33,8 +33,13 @@ CARDS = {
                 ("Current", power.ampere, "A"), ("Alternator current", power.alternator, "A"),
                 ("Voltage at engine", power.chip, "V"), ("Outside temperature", icons.weather, DEGREES))}
 PAGES = (*CARDS, "gearbox")
-# the N57 has no oil pressure sensor: these take its engine page's fourth and fifth cards
-NO_SENSOR = {3: ("Gearbox oil temperature", icons.gear_oil, DEGREES), 4: ("Engine load", gauge, "%")}
+# what tells the engine's oil pressure, as apps/dpf/choices.hpp counts it
+OIL_NONE, OIL_SENSOR, OIL_SWITCH = range(3)
+# without a sensor other cards take the engine page's fourth and fifth places: on an N57 the gearbox's oil temperature,
+# on an N47 the word of its switch, which has no unit; then the engine load
+LOAD = ("Engine load", gauge, "%")
+OTHER_CARDS = {OIL_NONE: {3: ("Gearbox oil temperature", icons.gear_oil, DEGREES), 4: LOAD},
+               OIL_SWITCH: {3: ("Oil pressure", gauge, ""), 4: LOAD}}
 # wide cards whose value has no tenths: the further cell holds a plain digit and the unit moves up to it
 CLOSE = {"engine": (0, 1), "turbo": (0, 1), "battery": (1,)}
 SLOT, SIZE = (272, 0), (480, 298)  # the place of a picture on the page and its size
@@ -52,12 +57,12 @@ CHARGE_AT, CHARGE_SIZE = (468, 99), (160, 64)
 MOVING_AT, MOVING = (344, 18), (404, 250)
 
 
-def backdrop(page, split, sensor=True):
+def backdrop(page, split, oil=OIL_SENSOR):
     if page == "gearbox":
         return gearbox.backdrop(split)
     cards = []
     for i, card in enumerate(CARDS[page]):
-        name, icon, unit = NO_SENSOR.get(i, card) if page == "engine" and not sensor else card
+        name, icon, unit = OTHER_CARDS.get(oil, {}).get(i, card) if page == "engine" else card
         model, count, wide = MODELS[i]
         if i in CLOSE.get(page, ()):
             count, wide = count + 1, False
@@ -75,12 +80,12 @@ def blank_picture():
     return Image.new("RGBA", SIZE)
 
 
-def picture(page, render=None, cylinders=4, sensor=True):
+def picture(page, render=None, cylinders=4, oil=OIL_SENSOR):
     image = blank_picture()
     render = render or Image.open(HERE / f"{page}.png").convert("RGBA")
     if page == "injectors":
         render = injectors.row(render, cylinders)
-    under = page == "gearbox" and sensor  # an N57 has the gearbox's oil temperature on its engine page
+    under = page == "gearbox" and oil != OIL_NONE  # an N57 has that temperature on its engine page
     if page in SCALES or under:
         smaller = tuple(round(side*SCALES.get(page, GEAR_SCALE)) for side in render.size)
         render = render.resize(smaller, Image.Resampling.LANCZOS)
