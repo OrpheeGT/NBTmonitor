@@ -33,9 +33,9 @@ def lay(stage, language, name, images, *under):
         raise ValueError(f"The images with {name} exceed {IMAGE_LIMIT_BYTES:,} bytes")
 
 
-# what differs for every other car than the one in the images, in each language
+# what differs for every other drawing than the one in the images, in each language
 def car_packs(args, stage):
-    for car in car_art.CARS[1:]:
+    for car in car_art.CARS[1:] + car_art.SWITCHED:
         parts = {}
         for language in words.LANGUAGES:
             own = dict(Panel(args.factory_flag, 4, language, car).car_images(not parts))
@@ -45,7 +45,7 @@ def car_packs(args, stage):
 
 # the welcome pictures for a car without its particulate filter. the first car's also hold the split screen's
 def filterless_packs(args, stage):
-    for car in car_art.CARS:
+    for car in car_art.CARS + car_art.SWITCHED:
         first = car == car_art.CARS[0]
         for language in words.LANGUAGES:
             own = dict(Panel(args.factory_flag, 4, language, car).car_images(False, False, first))
@@ -61,17 +61,18 @@ def n57_packs(args, stage):
 
 
 # the xDrive switch in each language: its button and its line's words, laid over any images of that language, and
-# what is drawn over the backdrops' words. the front axle's picture is blank, but for the cars that have it
+# what is drawn over the backdrops' words. the axles' pictures are blank, but for the cars that have them
 def xdrive_pack(stage):
     button = {**dict(xdrive_art.button_images()), **dict(drivetrain(False))}
     for language in words.LANGUAGES:
         lay(stage, language, f"xdrive-{language}.zip", {**button, **dict(xdrive_art.line_images(language))})
         (stage / f"xdrive-panel-{language}.png").write_bytes(xdrive_art.panel_png(language))
-    for car in car_art.DRIVE_CARS:
-        car_art.use(car)
+    for car, switched in zip(car_art.DRIVE_CARS, car_art.SWITCHED):
+        car_art.use(switched)
         drawn = dict(drivetrain())
         for language in words.LANGUAGES:
-            lay(stage, language, f"drive-{car}.zip", drawn, f"xdrive-{language}.zip")
+            under = f"car-{switched}-{language}.zip", f"xdrive-{language}.zip"
+            lay(stage, language, f"drive-{car}.zip", drawn, *under)
 
 
 # images and texts for each language, the images once more for six cylinders, the other cars, the N57's engine

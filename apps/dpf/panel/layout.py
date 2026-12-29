@@ -46,7 +46,7 @@ MOVING_SLOT = (*art.MOVING_AT, 674, 356)    # what moves on a page; the other re
 # boot: their pictures have one size, with the box of the cylinder at CORRECTION_AT in it
 CORRECTION_SIZE, CORRECTION_AT, CORRECTION_TOP = (360, 283), (42, 249), 253
 NEAR_FRONT, FAR_FRONT, FAR_DOORS, BOOT = 0, 1, 3, 5  # the boxes the welcome page uses
-DRIVE_BOXES = {"drive-front": 2}  # and this one, for the lit front axle under the car's parts
+DRIVE_BOXES = {"drive-rear": 4, "drive-front": 2}  # and these, for the lit axles under the car's parts
 
 def fitted(image, slot, at=None):
     x, y = at or slot[:2]
@@ -84,7 +84,7 @@ def png(image):
     return stream.getvalue()
 
 
-# the picture of the lit front axle: the chosen car's, or a blank one for a car without it
+# the pictures of the lit axles: the chosen car's, or blank ones for a car without them
 def drivetrain(drawn=True):
     for name, index in car_art.DRIVE.items():
         slot = correction_slot(DRIVE_BOXES[name])

@@ -56,12 +56,14 @@ enum Image {
     car_boot = 55960,        // the steps of its swing, then wide open with its lamp lit
     car_indicators = 55970,  // left, right, both, then left and both with the driver's door open
     car_drive_front = 55980,  // the front axle lit, which the xDrive switch adds to the drawing while it is on
+    car_drive_rear = 55981,   // the rear one, lit while the switch says which wheels are driven
     tyre_pictures = 56000    // a block of tyre_block pressures for each wheel
 };
 enum { load_steps = 10, soot_full_tenths = 450 };
 enum { tyre_block = 100 };
 // the box of the cylinders that shows each of these on the welcome page; the front axle's lies under the car's parts
-enum { near_front_box = 0, far_front_box = 1, drive_box = 2, far_doors_box = 3, boot_box = 5 };
+enum { near_front_box = 0, far_front_box = 1, front_drive_box = 2, far_doors_box = 3, rear_drive_box = 4,
+       boot_box = 5 };
 enum { charge_steps = 10, corr_limit = 400, corr_step = 5, corr_count = 2 * corr_limit / corr_step + 1 };
 enum { standard_hpa = 1013 };  // the ambient pressure assumed while the control unit does not give it
 enum { soot_frames = 4, burn_frames = 4, spin_phases = 4 };

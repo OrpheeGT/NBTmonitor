@@ -87,8 +87,10 @@ inline void welcome_images(unsigned* ids, const Values& v, const Scene& scene) {
     const unsigned lid = boot == swing_steps && scene.lights ? unsigned(swing_steps) : boot - 1;
     ids[corr_cells + boot_box - backdrop] = boot ? car_boot + lid : unsigned(corr_blank);
     if (scene.xdrive) ids[button_cell - backdrop] = xdrive_pill + scene.xdrive - 1;
-    // the drawing shows the rear axle lit; with four wheels driven the front one too
-    if (scene.xdrive == pill_on) ids[corr_cells + drive_box - backdrop] = car_drive_front;
+    // the driven axles are lit once the switch has said which they are: the rear one, with xDrive both
+    if (scene.xdrive == pill_on || scene.xdrive == pill_off)
+        ids[corr_cells + rear_drive_box - backdrop] = car_drive_rear;
+    if (scene.xdrive == pill_on) ids[corr_cells + front_drive_box - backdrop] = car_drive_front;
     if (scene.xline) ids[line_cell - backdrop] = xdrive_lines + scene.xline - 1;
     ids[0] = welcome_backdrop + (scene.lights ? 1 : 0);
     ids[split_backdrop - backdrop] = welcome_split;

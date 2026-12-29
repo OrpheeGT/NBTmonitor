@@ -5,7 +5,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { BUILT, CYLINDERS, SENSOR, N57_PACKS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE, CAR, CARS, CAR_PACKS,
-  NOFILTER_PACKS, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS, XDRIVE_PACKS, DRIVE_PACKS, XDRIVE_PANELS,
+  NOFILTER_PACKS, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS, XDRIVE_PACKS, DRIVE_PACKS, DRIVE_CARS, XDRIVE_PANELS,
   LIBRARY } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
@@ -69,15 +69,17 @@ function filesFor(payload, cylinders, language, car, plate = null, fitted = true
   files[LANGUAGE] = Buffer.from(used + '\n');
   files[CAR] = Buffer.from(chosen + '\n');
   const images = files[`images-${used}${six ? '-6' : ''}.zip`];
-  let drawn = chosen === CARS[0] ? images : laidOver(images, files[`car-${chosen}-${used}.zip`]);
+  // with the switch, a car that has a second drawing for it is shown by that one
+  const shown = xdrive && DRIVE_CARS.includes(chosen) ? `${chosen}-xdrive` : chosen;
+  let drawn = shown === CARS[0] ? images : laidOver(images, files[`car-${shown}-${used}.zip`]);
   if (n57) drawn = laidOver(drawn, files[`n57-${used}.zip`]);
   if (!fitted) {
-    drawn = withoutWords(files, drawn, used, chosen);
+    drawn = withoutWords(files, drawn, used, shown);
     files['Dpf.xml'] = withoutButton(files['Dpf.xml']);
   }
   if (xdrive) drawn = switched(drawn, files, used, chosen);
   files[XDRIVE] = Buffer.from(xdrive ? '1\n' : '0\n');
-  files[IMAGES] = plate ? stamped(drawn, chosen, plate.mask) : drawn;
+  files[IMAGES] = plate ? stamped(drawn, shown, plate.mask) : drawn;
   files[PLATE] = written(plate);
   files[FILTER] = Buffer.from(fitted ? '1\n' : '0\n');
   files[TEXTS] = files[`texts-${used}.zip`];

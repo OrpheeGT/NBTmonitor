@@ -117,9 +117,9 @@ async function fakeBuild(folder, { stamp = 'one', verdict = 'Verified' } = {}) {
     if (name === 'Dpf.xml') data = description(stamp);
     if (name === 'nbt_xdrive_check') data = carCheck(verdict, stamp);
     if (/^xdrive-[a-z]{2}\.zip$/.test(name)) {
-      data = zip({ '55050.png': `button of build ${stamp}`, '55980.png': 'blank' });
+      data = zip({ '55050.png': `button of build ${stamp}`, '55980.png': 'blank', '55981.png': 'blank' });
     }
-    if (name.startsWith('drive-')) data = zip({ '55980.png': 'drivetrain' });
+    if (name.startsWith('drive-')) data = zip({ '55980.png': 'drivetrain', '55981.png': 'drivetrain' });
     if (name.startsWith('xdrive-panel-')) data = panel();
     if (name === LIBRARY) data = elf(['pluginAppInfo'], ['app_call', 'core_call', 'memcpy']);
     if (name === 'symbols.txt') data = Buffer.from('libAppFramework.A.so app_call\n' +

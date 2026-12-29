@@ -100,13 +100,15 @@ static void blankAndButtons() {
     assert(!memcmp(ids, empty, screen.count() * sizeof(unsigned)));
 }
 
-// the lit front axle of the welcome page is there only while xDrive is on
-static void frontAxle() {
+// the welcome page lights the rear axle while xDrive is known to be off, both axles while it is on
+static void drivenAxles() {
     for (unsigned shown = pill_none; shown <= pill_busy; ++shown) {
         Scene scene;
         scene.xdrive = shown;
         const Models made(Values(), welcome_page, monitor, 0, scene);
-        assert(id(made.ids, corr_cells + drive_box) == unsigned(shown == pill_on ? car_drive_front : corr_blank));
+        const bool rear = shown == pill_on || shown == pill_off;
+        assert(id(made.ids, corr_cells + rear_drive_box) == unsigned(rear ? car_drive_rear : corr_blank));
+        assert(id(made.ids, corr_cells + front_drive_box) == unsigned(shown == pill_on ? car_drive_front : corr_blank));
     }
 }
 
@@ -115,7 +117,7 @@ int main() {
     statisticsTab();
     limits();
     blankAndButtons();
-    frontAxle();
+    drivenAxles();
     unlink("dpf-models-record");
     puts("DPF models passed");
 }

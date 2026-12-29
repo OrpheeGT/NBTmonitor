@@ -52,11 +52,11 @@ test('the switch is put on with its programs, its button and the panel over the 
 const picture = async (fake, name) => String(inflateRawSync(entries(await fs.readFile(fake.path(at(IMAGES))))
   .get(name).data));
 
-test('the front axle goes on a car that has a drawing of it, and a blank picture on the others', async () => {
+test('the axles go on a car that has a drawing of them, and blank pictures on the others', async () => {
   for (const [car, shown] of [['f10', 'drivetrain'], ['f30', 'blank']]) {
     const { fake, unit, payload } = await setup();
     await install(unit, payload, undefined, 4, 'en', car, null, true, true, true);
-    assert.equal(await picture(fake, '55980.png'), shown, car);
+    for (const name of ['55980.png', '55981.png']) assert.equal(await picture(fake, name), shown, car);
   }
 });
 

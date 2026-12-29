@@ -56,10 +56,10 @@ function show(status) {
   const engine = status.cylinders === 4 ? '4' : status.sensor === false ? 'n57' : 'b57';
   if (status.cylinders) document.querySelector(`[name="engine"][value="${engine}"]`).checked = true;
   if (status.language) document.querySelector(`[name="language"][value="${status.language}"]`).checked = true;
+  if (typeof status.xdrive === 'boolean') $('xdrive').checked = status.xdrive;  // the car's drawing follows it
   if (status.car) pickCar(status.car);
   if (typeof status.plate === 'string') pickNumber(status.plate);
   if (typeof status.fitted === 'boolean') $('no-filter').checked = !status.fitted;
-  if (typeof status.xdrive === 'boolean') $('xdrive').checked = status.xdrive;
   const older = view.installed && status.current === false;
   $('badge').textContent = older ? 'Update available' : title;
   $('badge').className = 'pill ' + (older ? 'wait' : kind);

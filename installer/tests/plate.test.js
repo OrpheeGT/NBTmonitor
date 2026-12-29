@@ -6,7 +6,7 @@ const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const test = require('node:test');
 const { deflateSync, inflateRawSync } = require('node:zlib');
-const { at, CARS, IMAGES, PLATE } = require('../core/app');
+const { at, CARS, SWITCH_DRAWINGS, IMAGES, PLATE } = require('../core/app');
 const { install } = require('../core/install');
 const { loadPayload, filesFor } = require('../core/payload');
 const plate = require('../core/plate');
@@ -84,8 +84,9 @@ test('the text is cut to what a plate takes, and letters of another size are ref
 });
 
 test('every car has a place for its number, inside the part of the page the window shows', () => {
-  assert.deepEqual([...plate.CARS].sort(), [...CARS].sort());
-  for (const car of CARS) {
+  const drawn = [...CARS, ...SWITCH_DRAWINGS];
+  assert.deepEqual([...plate.CARS].sort(), [...drawn].sort());
+  for (const car of drawn) {
     const { x, y, width, height } = plate.bounds(car);
     assert.ok(x > 424 && y > 14 && x + width < 930 && y + height < 304 && width > 30 && height > 20, car);
   }

@@ -52,8 +52,12 @@ def check_unfitted(make_panel):
 # every car of the setup has all of its drawings, each inside the slot of its part; a car with two doors has
 # nothing to draw at the rear ones
 def check_cars():
-    for car in car_art.CARS:
+    for car in car_art.CARS + car_art.SWITCHED:
         car_art.use(car)
+        for name in car_art.DRIVE if car in car_art.SWITCHED else ():
+            x, y, width, height = layout.correction_slot(layout.DRIVE_BOXES[name])
+            box = car_art.layer(name).getbbox()
+            assert x <= box[0] and y <= box[1] and box[2] <= x + width and box[3] <= y + height, (car, name)
         for part, (_, names) in car_art.PARTS.items():
             x, y, width, height = layout.CAR_SLOTS[part]
             for name in names:

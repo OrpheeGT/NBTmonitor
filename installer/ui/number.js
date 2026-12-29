@@ -41,7 +41,7 @@ function showNumber() {
   if (!text) return;
   const flat = numberPlate.face(letters(text));
   paint($('car-plate-large'), flat, numberPlate.WIDTH, numberPlate.HEIGHT);
-  const car = chosenCar();
+  const car = drawing();
   const { x, y, width, height } = numberPlate.bounds(car);
   paint($('car-plate'), numberPlate.laid(flat, car, FINE), width * FINE, height * FINE);
   Object.assign($('car-plate').style, { left: `${x / 10.24}%`, top: `${y / 3.74}%`, width: `${width / 10.24}%`,

@@ -31,11 +31,14 @@ const LANGUAGES = ['ro', 'en', 'fr', 'de'];
 const XDRIVE_PANELS = LANGUAGES.map(code => `xdrive-panel-${code}.png`);
 // and in each language the pictures of its button and of what the line under it says
 const XDRIVE_PACKS = LANGUAGES.map(code => `xdrive-${code}.zip`);
-// the lit front axle over the drawing, for the cars that have it
-const DRIVE_PACKS = ['drive-f10.zip'];
+// the cars with a second drawing for the switch, which takes the usual one's place, and the lit axles over it
+const DRIVE_CARS = ['f10'];
+const SWITCH_DRAWINGS = DRIVE_CARS.map(car => car + '-xdrive');
+const DRIVE_PACKS = DRIVE_CARS.map(car => `drive-${car}.zip`);
 const PACKS = LANGUAGES.flatMap(code => [`images-${code}.zip`, `texts-${code}.zip`]);
-const CAR_PACKS = CARS.slice(1).flatMap(car => LANGUAGES.map(code => `car-${car}-${code}.zip`));
-const NOFILTER_PACKS = ['', ...CARS.slice(1).map(car => car + '-')]
+const DRAWINGS = [...CARS.slice(1), ...SWITCH_DRAWINGS];
+const CAR_PACKS = DRAWINGS.flatMap(car => LANGUAGES.map(code => `car-${car}-${code}.zip`));
+const NOFILTER_PACKS = ['', ...DRAWINGS.map(car => car + '-')]
   .flatMap(car => LANGUAGES.map(code => `nofilter-${car}${code}.zip`));
 // the manifest comes last: without it iDrive does not load the folder
 const FILES = [LIBRARY, 'Dpf.xml', TEXTS, IMAGES, 'nbt_sport', 'nbt_dpf', 'dids.cfg', CYLINDERS, SENSOR, LANGUAGE,
@@ -65,4 +68,4 @@ const REMOVAL_WAITS = '/fs/ram3/.nbtmonitor-remove';
 
 module.exports = { FOLDER, at, LIBRARY, MANIFEST, FILES, BUILT, CYLINDERS, SENSOR, IMAGES, TEXTS, PACKS, LANGUAGES,
   LANGUAGE, CAR, CARS, CAR_PACKS, NOFILTER_PACKS, N57_PACKS, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS, XDRIVE_PACKS,
-  DRIVE_PACKS, XDRIVE_PANELS, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG, LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED, REMOVAL_WAITS };
+  DRIVE_PACKS, DRIVE_CARS, SWITCH_DRAWINGS, XDRIVE_PANELS, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG, LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED, REMOVAL_WAITS };

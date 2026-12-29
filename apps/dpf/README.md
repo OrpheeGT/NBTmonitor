@@ -47,7 +47,7 @@ the images (`n57-ro.zip`, and so on) and writes `0` into the file `oil-sensor` (
 A car without its particulate filter is told to the installer too, with **Hide DPF**. It writes `0` into the file
 `filter` (`1` otherwise), takes the DPF button out of `Dpf.xml`, lays welcome pictures whose words leave the filter
 out over the images (`nofilter-ro.zip`, and `nofilter-f30-ro.zip` for another car than the F10), and the page does not
-ask for the filter's values on the Welcome page. A drawing of a car that shows the filter keeps it; the F10's shows none.
+ask for the filter's values on the Welcome page. The filter in the drawing of the car stays.
 
 ![The Welcome page](../../docs/images/welcome.png)
 ![The Monitor tab](../../docs/images/dpf-monitor.png)
@@ -105,10 +105,11 @@ Only if it was picked in the installer, for a car with xDrive. The words on the 
 the first toolbar button (HU) again on Welcome: a line asks you to press once more, and the second press, two to eight
 seconds later, switches. The same line says why a press did nothing.
 
-On an F10 the drawing of the car shows what is driven, lit in orange: the rear axle, and with xDrive on the front one
-too. While the state is not known it looks as with xDrive off. Doors, bonnet and boot open over it as before. The front
-axle is a layer of its own, `panel/renders/cars/f10/car-drive-front.png`, packed as `drive-f10.zip`, which the installer
-lays on for that car alone. The other cars keep their drawing.
+With the switch, an F10 has a second drawing, in `panel/renders/cars/f10-xdrive/`, which shows what is driven, lit in
+orange: the rear axle and its wheels with xDrive off, both axles and all four wheels with xDrive on, nothing while the
+state is not known. Doors, bonnet and boot open over it. The installer puts that drawing in place of the usual one
+(`car-f10-xdrive-en.zip`, and so on) and lays the two axles over it (`drive-f10.zip`). Without the switch an F10 keeps
+the usual drawing, and the other cars keep theirs with it too.
 
 The check and the switch are the programs of [NBTxDrive](../../third_party/nbtxdrive/README.md) by SFGtoha, unchanged.
 `nbt_xdrive_check` only reads. `nbt_xdrive_switch` writes one value to the stability control (`2E DBE1`) and only when
