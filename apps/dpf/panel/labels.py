@@ -19,7 +19,8 @@ def places():
     for first, x, width in COLUMNS:
         for row, top in enumerate(ROWS):
             yield first + row, (x + 4 - INSET, top + 8 + 1, width), split_screen.HIDDEN
-    yield 208, (40 + 4 - INSET, 263, 900), split_screen.HIDDEN  # under the last row
+    # under the last row of the fault table; on the DPF's Monitor tab the filter's life, in its frame
+    yield 208, (40 + 4 - INSET, 298, 900), split_screen.HIDDEN
     for model, (x, split_x, top) in enumerate(gearbox.figures(), 209):
         yield model, (x + 4 - INSET, top + 8, gearbox.ROOM + INSET), split_x + 4 - INSET
     full, split = scene.VALUES_AT

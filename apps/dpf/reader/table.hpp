@@ -9,7 +9,7 @@ namespace dpf_reader {
 // tyre, lamp, clutch and list replies have widths of their own to mark them, the other widths are 1, 2 and 4
 enum { kTyreBytes = 10, kLampBytes = 9, kClutchBytes = 11, kListBytes = 12 };
 // clutches B to E come in the reply for clutch A, so they are not asked for
-const dpf::mask_t kFollowers = (dpf::mask_t(15) << dpf::fill_b) | (dpf::mask_t(15) << dpf::rapid_b);
+const dpf::mask_t kFollowers = ~(dpf::bit(dpf::fill_b) - 1);  // the bits from the first follower up
 // the battery sensor's memory: the charge is computed from two of its figures, see reading.hpp
 const unsigned kChargeDid = 0x403B;
 struct Spec {
@@ -52,6 +52,8 @@ struct Table {
             {"catalyst_temp", 0x44F2, 2, false, 0.031281, -50, -40, 1200, {0x041E, 0}},
             // the status byte of OBD PID 8B: bit 0 is set while a regeneration runs
             {"regen_status", 0x5372, 1, false, 1, 0, 0, 255, {0, 0}},
+            {"life_left", 0x4C78, 2, false, 10, 0, 0, 500000, {0x0BA4, 0}},
+            {"since_change", 0x4C79, 4, false, 10, 0, 0, 999999, {0x0BA5, 0}},
             // engine: oil pressures in tenths of a bar
             {"rpm", 0x427F, 2, false, 0.09155413, 0, 0, 8000, {0, 0}},
             {"coolant", 0x461B, 2, false, 0.01, -100, -40, 200, {0, 0}},
@@ -98,20 +100,16 @@ struct Table {
             {"tyre_4", tyres(0xDCD8), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},
             // the gearbox: one reply holds clutches A to E, so only the line of clutch A is asked
             {"fill_a", gears(0x413A), kClutchBytes, true, 1, 0, -32768, 32767, {0, 0}},
-            {"fill_b", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"fill_c", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"fill_d", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"fill_e", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"rapid_a", gears(0x4140), kClutchBytes, true, 1, 0, -32768, 32767, {0, 0}},
-            {"rapid_b", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"rapid_c", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"rapid_d", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"rapid_e", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"gear_oil_temp", gears(0xDA12), 2, true, 1, -48, -48, 205, {0, 0}},
             // the light and footwell unit: whether the front interior light is on
             {"cabin_light", body(0xD57C), kLampBytes, false, 1, 0, 0, 1, {0, 0}},
             // service 19: the value is the number of codes
             {"faults", kReadFaults, 0, false, 1, 0, 0, 10000, {0, 0}},
+            {"fill_b", 0, 0, false, 1, 0, 0, 0, {0, 0}}, {"fill_c", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"fill_d", 0, 0, false, 1, 0, 0, 0, {0, 0}}, {"fill_e", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"rapid_b", 0, 0, false, 1, 0, 0, 0, {0, 0}}, {"rapid_c", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"rapid_d", 0, 0, false, 1, 0, 0, 0, {0, 0}}, {"rapid_e", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"fuel_flow", 0, 0, false, 1, 0, 0, 0, {0, 0}}
         };
         for (unsigned i = 0; i < dpf::metric_count; ++i) at[i] = defaults[i];

@@ -13,26 +13,26 @@ namespace dpf {
 enum Metric {
     soot, ash, since_km, filter_temp, pressure_diff, interval_km, regen_count, interrupted,
     since_hours, since_fuel, soot_measured, soot_model, regen_wanted, regen_locked, catalyst_temp, regen_status,
+    life_left, since_change,  // km the filter has left by the engine's reckoning, and km since it was replaced
     rpm, coolant, fuel_temp, oil_pressure, oil_target, oil_level, oil_temp,
     boost, boost_target, turbo_speed, air_mass, intake_temp, charge_temp, ambient,
     inj_quantity, rail, rail_target, avg_consumption, corr_1, corr_2, corr_3, corr_4, corr_5, corr_6,
     voltage, voltage_dde, current, battery_temp, alternator, outside_temp, battery_soc,
     tyre_fl, tyre_fr, tyre_rl, tyre_rr,  // tyres in tenths of a bar
-    // the gearbox's adaptation of clutches A to E: fill pressures in mbar, then rapid fill times in ms
-    fill_a, fill_b, fill_c, fill_d, fill_e, rapid_a, rapid_b, rapid_c, rapid_d, rapid_e,
-    gear_temp, cabin_light, fault_count,  // gear_temp: the gearbox's oil temperature
-    fuel_flow,  // computed from two readings, never asked: the one value without a bit in a mask
-    metric_count,
-    metric_engine = rpm, metric_other = tyre_fl
+    // the gearbox's adaptation: fill pressures in mbar and rapid fill times in ms, one reply for clutches A to E
+    fill_a, rapid_a, gear_temp, cabin_light, fault_count,  // gear_temp: the gearbox's oil temperature
+    fill_b, fill_c, fill_d, fill_e, rapid_b, rapid_c, rapid_d, rapid_e,  // never asked, so last to get a mask bit
+    fuel_flow,  // computed from two readings, never asked
+    metric_count, metric_engine = rpm, metric_other = tyre_fl
 };
 typedef unsigned long long mask_t;  // one bit for each metric
 inline mask_t bit(unsigned metric) { return metric < 64 ? mask_t(1) << metric : 0; }
-const mask_t all_metrics = ~mask_t(0);  // the 64 metrics before fuel_flow
+const mask_t all_metrics = ~mask_t(0);  // the 64 metrics that have a bit: all that are ever asked
 const mask_t dpf_metrics = (mask_t(1) << metric_engine) - 1;
 // the single values of the engine control unit, without the tyre pressures and the fault codes
 const mask_t value_metrics = (mask_t(1) << metric_other) - 1;
 const mask_t tyre_metrics = mask_t(15) << tyre_fl;
-const mask_t clutch_metrics = mask_t(1023) << fill_a;
+const mask_t clutch_metrics = (mask_t(1) << fill_a) | (mask_t(1) << rapid_a);
 const mask_t gearbox_metrics = clutch_metrics | (mask_t(1) << gear_temp);  // all the gearbox is asked
 // the values an F10 B47 refused until its extended session had been asked for: they alone decide whether to ask
 // for it, since another value of the filter may answer without it
@@ -47,6 +47,17 @@ const mask_t watch_metrics = (mask_t(1) << filter_temp) | (mask_t(1) << regen_wa
 const mask_t monitor_metrics = (mask_t(1) << soot) | (mask_t(1) << ash) | (mask_t(1) << since_km) |
                                (mask_t(1) << filter_temp) | (mask_t(1) << pressure_diff) |
                                (mask_t(1) << interval_km);
+
+// clutch 0 to 4 of the reading that starts at fill_a or rapid_a
+inline unsigned clutch(unsigned first, unsigned i) {
+    return i ? unsigned(first == fill_a ? fill_b : rapid_b) + i - 1 : first;
+}
+
+// the value that is asked to get this one: itself, clutch A for the other clutches, the quantity for the fuel flow
+inline unsigned source(unsigned metric) {
+    if (metric >= fill_b && metric <= rapid_e) return metric <= fill_e ? fill_a : rapid_a;
+    return metric == fuel_flow ? unsigned(inj_quantity) : metric;
+}
 
 struct Sample {
     uint64_t stamp_ms;  // zero when missing

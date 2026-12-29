@@ -33,13 +33,13 @@ class Flow:
 
 def tabs(image, active, boxes, names=("Monitor", "Statistics")):
     for index, (name, (left, right)) in enumerate(zip(names, boxes)):
-        top, height = 304, 42
+        top, height = 334, 40
         if index == active:
             image.alpha_composite(gradient(right-left, height, (222, 32, 40), (126, 14, 18)), (left, top))
             image.alpha_composite(outlined(right-left, height, 2, "#e5575d", 1.2), (left, top))
             image.alpha_composite(Image.new("RGBA", (3, height), "#f2a33a"), (left, top))
         shown = words.of(name)
-        label(image, shown, left + 14, top + 31, words.fit(shown, 32, right - left - 20), 0, WHITE)
+        label(image, shown, left + 14, top + 30, words.fit(shown, 32, right - left - 20), 0, WHITE)
 
 
 CARDS = (
@@ -49,6 +49,10 @@ CARDS = (
     ("Pressure difference", icons.gauge, 52, 3, False, "mbar"),
     ("Regeneration every", icons.regeneration, 55, 4, False, "km"),
 )
+
+
+# the frame of the filter's life on the Monitor tab: left, top, width and height
+LIFE = (92, 291, 840, 39)
 
 
 # the six cards of a Monitor tab with the picture between the two columns of a full screen
@@ -68,6 +72,8 @@ def monitor(split, cards=CARDS, names=("Monitor", "Statistics")):
         flow.text(unit)
         groups += flow.groups
     tabs(image, 0, ((30, 330), (360, 660)) if split else ((100, 460), (490, 850)), names)
+    if names and not split:  # round the line on the filter's life, a text the page writes: panel/labels.py
+        image.alpha_composite(outlined(LIFE[2], LIFE[3], 11, LINE), LIFE[:2])
     return image, groups, []
 
 

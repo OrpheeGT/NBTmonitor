@@ -120,6 +120,18 @@ void testOilSwitch() {
     assert(decode(low, &far[0], far.size(), out) == kRange);
 }
 
+// the filter's life in tens of kilometres, under each family's identifier; the end of the scale is no reading
+void testFilterLife() {
+    const Table table = direct();
+    const Spec &left = table.at[dpf::life_left], &done = table.at[dpf::since_change];
+    assert(left.did == 0x4C78 && left.spare[0] == 0x0BA4 && done.did == 0x4C79 && done.spare[0] == 0x0BA5);
+    Reading out;
+    const std::vector<uint8_t> near = reply(left, 18000), none = reply(left, 0xFFFF), driven = reply(done, 6000);
+    assert(decode(left, &near[0], near.size(), out) == kValue && out.value == 180000);
+    assert(decode(left, &none[0], none.size(), out) == kRange);
+    assert(decode(done, &driven[0], driven.size(), out) == kValue && out.value == 60000);
+}
+
 int main() {
     testFlow();
     testGearPause();
@@ -128,5 +140,6 @@ int main() {
     testNothingYet();
     testScales();
     testOilSwitch();
+    testFilterLife();
     puts("DPF reader page value checks passed");
 }

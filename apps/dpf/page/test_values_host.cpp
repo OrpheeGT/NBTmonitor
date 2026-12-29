@@ -108,7 +108,7 @@ static void demands() {
     const dpf::mask_t high = dpf::bit(dpf::corr_5) | dpf::bit(dpf::corr_6);
     assert(!(wanted_metrics(injection_page, monitor) & high));
     assert(wanted_metrics(injection_page, monitor, 6) == (wanted_metrics(injection_page, monitor) | high));
-    assert(every == dpf::all_metrics);
+    assert(every == dpf::bit(dpf::fill_b) - 1);  // all but the values that come with another
     Values().demand(5200, battery_page, monitor, path);
     file = fopen(path, "r");
     assert(file && fgets(line, sizeof line, file));

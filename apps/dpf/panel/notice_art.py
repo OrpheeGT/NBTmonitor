@@ -61,7 +61,7 @@ def regeneration_pill(state):
                      "blocked": "Regeneration blocked"}[state])
     width = round(font(24, "Bold").getlength(text)) + 66
     image = Image.new("RGBA", SIZE)
-    left, top = 512 - width//2 - SLOT[0], 262
+    left, top = 512 - width//2 - SLOT[0], 254
     fill = rounded_fill(width, 34, 17, {"off": (16, 20, 28, 220), "on": (168, 30, 16, 255),
                                         "blocked": (70, 12, 14, 220)}[state])
     if state == "on":

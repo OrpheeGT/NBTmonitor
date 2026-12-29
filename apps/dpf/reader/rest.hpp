@@ -29,8 +29,9 @@ private:
 // first is the reading of clutch A, the other four follow it
 inline void store_clutches(Samples& out, unsigned first, const Reading& reading, long long reply_ms) {
     for (unsigned i = 0; i < 5; ++i) {
-        out.at[first + i].stamp_ms = (uint64_t)reply_ms;
-        out.at[first + i].value = reading.clutch[i];
+        dpf::Sample& sample = out.at[dpf::clutch(first, i)];
+        sample.stamp_ms = (uint64_t)reply_ms;
+        sample.value = reading.clutch[i];
     }
 }
 

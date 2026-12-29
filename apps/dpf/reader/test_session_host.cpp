@@ -24,7 +24,7 @@ void testRound() {
         assert(s.take(out, time + 50) && out.at[i].stamp_ms == uint64_t(time + 30));
         assert(!s.queue(all, time + 150) && s.status() == kOk);
     }
-    assert(s.metric() == 0 && s.queue(all, 1000 * (dpf::metric_count + 4)));  // the fault codes rest longer
+    assert(s.metric() == dpf::fill_b && s.queue(all, 1000 * (dpf::metric_count + 4)));  // the fault codes rest longer
     assert(out.format(line, sizeof line) > 0 && !strncmp(line, "D1 1030 ", 8));
     dpf::Sample back[dpf::metric_count];
     assert(dpf::parse_record(line, back) && back[0].value == 458);

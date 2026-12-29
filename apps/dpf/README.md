@@ -179,6 +179,11 @@ reports a locked regeneration); it is left out while the control unit says nothi
 | Pressure difference | pressure drop over the filter | mbar |
 | Regeneration every | average distance between regenerations | km |
 
+On a full screen one more line stands in its own frame above the two tabs: **Filter: … km left | … km done**, the
+distance the engine control unit reckons the particulate filter has left, and the distance driven since the filter was
+last replaced. Both are the control unit's own figures, in steps of 10 km; a value it does not give shows as dashes.
+These two have not been read from a car yet.
+
 ## Statistics
 
 | Row | Value |
@@ -323,6 +328,8 @@ scales, so each line of the file names both and the reader asks them in turn:
 | regeneration locked | 44C2 | 03EE | 1 | 0 = no |
 | temperature before catalyst | 44F2 | 041E | 2 | × 0.031281 − 50 °C |
 | regeneration status | 5372 | none | 1 | bit 0 = running |
+| filter's distance left | 4C78 | 0BA4 | 2 | × 10 km |
+| since filter change | 4C79 | 0BA5 | 4 | × 10 km |
 
 ### The lists
 

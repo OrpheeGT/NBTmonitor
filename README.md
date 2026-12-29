@@ -28,7 +28,7 @@ if every value is refused, briefly asks for the extended diagnostic session.
 | Page | What it shows |
 |---|---|
 | **Welcome** | your car, see-through: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
-| **DPF** | soot, ash, distance since regeneration, temperature and pressure at the filter, soot load, regeneration |
+| **DPF** | soot, ash, distance since regeneration, temperature and pressure at the filter, soot load, regeneration, km the filter has left and has done |
 | **Statistics** | regenerations, interrupted ones, time and fuel since the last one, measured and modelled soot |
 | **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed. On an N57: gearbox oil temperature and engine load in place of the oil pressure. On an N47: a low pressure warning and engine load |
 | **Turbo** | boost pressure and its target, turbine speed, air mass, intake temperatures |

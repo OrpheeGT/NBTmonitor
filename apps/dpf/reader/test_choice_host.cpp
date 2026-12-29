@@ -82,7 +82,7 @@ void testSettled() {
     assert(read(s, out, reply(table.at[dpf::soot], 1861), 1000));
     for (unsigned i = 1; i < dpf::metric_count; ++i)
         if (asked(i)) assert(read(s, out, reply(table.at[i], plausible(i)), 1000 + turn(i)));
-    assert(s.metric() == dpf::soot && read(s, out, bad, 90000, unlit) && !out.at[dpf::soot].stamp_ms);
+    assert(s.metric() == dpf::fill_b && read(s, out, bad, 90000, unlit) && !out.at[dpf::soot].stamp_ms);
     assert(s.queue(unlit, 91000) && s.metric() == dpf::ash && s.spec().did == 0x44BD);
 }
 // the log names the value behind each of its identifiers, and nothing else

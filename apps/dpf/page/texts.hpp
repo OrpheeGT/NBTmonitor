@@ -28,6 +28,7 @@ public:
         if (page == faults_page && scene.dialog == no_dialog) rows(faults, screen);
         if (page == gearbox_page) clutches(values);
         if (page == filter_page && tab == statistics) history(values);
+        if (page == filter_page && tab == monitor) life(values);
     }
     // the screens the fault table needs for its codes
     static unsigned pages(unsigned listed) { return (listed + fault_rows - 1) / fault_rows; }
@@ -64,7 +65,7 @@ private:
     // five fill pressures in mbar, then five rapid fill times in ms; the units are drawn on the page
     void clutches(const Values& v) {
         for (unsigned i = 0; i < 10; ++i) {
-            const unsigned metric = dpf::fill_a + i;
+            const unsigned metric = dpf::clutch(i < 5 ? dpf::fill_a : dpf::rapid_a, i % 5);
             char* out = slot(clutch_texts + i);
             // two spaces for each missing digit put the figures against their unit
             char figure[16] = "--";
@@ -72,6 +73,26 @@ private:
             const int missing = (i < 5 ? 4 : 3) - int(strlen(figure));
             snprintf(out, bytes, "%*s%s", missing > 0 ? 2 * missing : 0, "", figure);
         }
+    }
+
+    // under the Monitor tab's status, in the middle: spaces of 10 pixels lead up to it from the label's left edge
+    void life(const Values& v) {
+        const Figure left(v, dpf::life_left), done(v, dpf::since_change);
+        char line[bytes];
+        snprintf(line, bytes, words_->life, left.text, done.text);
+        const int spaces = (936 - width(line)) / 20, lead = spaces < 0 ? 0 : spaces > 30 ? 30 : spaces;
+        memset(slot(count_text), ' ', lead);
+        snprintf(slot(count_text) + lead, bytes - lead, words_->life, left.text, done.text);
+    }
+
+    // about as many pixels as the head unit's font takes for the words
+    static int width(const char* text) {
+        int sum = 0;
+        for (; *text; ++text) {
+            const unsigned char c = *text;
+            if ((c & 0xC0) != 0x80) sum += strchr(" ijlIftr|:.,", c) ? 10 : c == 'm' || c == 'w' ? 30 : 19;
+        }
+        return sum;
     }
 
     // a figure of the Statistics tab: a whole one, or with tenths as the reading holds them

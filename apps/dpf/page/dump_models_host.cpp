@@ -14,13 +14,15 @@ using namespace dpf_page;
 static void record(Values& values, const char* scene, const char* soot, const char* regen) {
     int figures[dpf::metric_count] = {
         284, 7, 143, 245, 6, 521, 8, 0, 90, 154, 141, 284, 0, 0, 231, 0,
+        180000, 60000,                                      // the filter's km left and done
         1850, 88, 41, 32, 31, 42, 92,                       // engine
         2453, 2503, 112, 318, 24, 38, 1003,                 // turbo
         184, 942, 950, 65, 35, -80, 12, 33, -15, 22,        // injection
         144, 143, 6, 18, 32, -3, 82,                        // battery
         24, 24, 26, 24,                                     // tyres
-        30, 168, 40, -17, 114, 75, 83, 44, 36, 21,          // gearbox: fill pressures, rapid fill times
-        83, 0, 4, 42};                                      // gearbox oil, cabin light, fault codes, fuel flow
+        30, 75, 83, 0, 4,                                   // clutch A, gearbox oil, cabin light, fault codes
+        168, 40, -17, 114, 83, 44, 36, 21,                  // clutches B to E: fill pressures, rapid fill times
+        42};                                                // fuel flow
     if (soot) figures[dpf::soot] = atoi(soot);
     if (regen) figures[dpf::regen_status] = atoi(regen);
     if (!strcmp(scene, "low")) figures[dpf::tyre_rl] = 19;

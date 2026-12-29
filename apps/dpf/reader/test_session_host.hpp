@@ -9,8 +9,11 @@ namespace session_test {
 using namespace dpf_reader;
 const dpf::mask_t all = dpf::all_metrics, unlit = all & ~(dpf::mask_t(1) << dpf::cabin_light);
 
-// the time of a value's read in a whole round: a second apart, the fault codes' before the cabin light is old
-inline long long turn(unsigned i) { return 1000 * (i + 1) - (i == dpf::fault_count ? 600 : 0); }
+// the time of a value's read in a whole round, a second apart. the fault codes' comes after the clutches' pause and
+// before the cabin light is old again
+inline long long turn(unsigned i) {
+    return 1000 * (i + 1) + (i == dpf::cabin_light ? 500 : i == dpf::fault_count ? 200 : 0);
+}
 
 // the tunnel's answer around one reply of the unit that the request went to
 inline std::vector<uint8_t> wrap(unsigned did, const std::vector<uint8_t>& uds) {
@@ -71,7 +74,7 @@ inline unsigned long plausible(unsigned metric) {
 }
 
 // whether a metric is asked for by itself
-inline bool asked(unsigned metric) { return metric != dpf::fuel_flow && !(kFollowers & dpf::bit(metric)); }
+inline bool asked(unsigned metric) { return metric < dpf::fill_b; }  // the followers and the flow come last
 
 // a table that asks every value by itself, without the engine unit's list
 inline Table direct() {

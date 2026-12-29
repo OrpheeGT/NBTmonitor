@@ -20,7 +20,8 @@ inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab, unsigned cylinder
                                   unsigned oil = dpf::oil_sensor) {
     using namespace dpf;
     const mask_t filter = bit(soot) | bit(ash) | bit(since_km) | bit(filter_temp) | bit(pressure_diff) |
-                          bit(interval_km) | bit(regen_wanted) | bit(regen_locked) | bit(regen_status);
+                          bit(interval_km) | bit(regen_wanted) | bit(regen_locked) | bit(regen_status) |
+                          bit(life_left) | bit(since_change);
     // the welcome page shows the tyres and the cabin light, and reads the filter's values for when its page opens
     if (page == welcome_page) return tyre_metrics | bit(cabin_light) | (fitted ? filter : mask_t(0));
     if (page == faults_page) return bit(fault_count);
@@ -109,7 +110,7 @@ private:
         if (!last.stamp_ms || metric == cabin_light) return false;
         if (state & bit(metric)) return ms < last.stamp_ms + uint64_t(hold_ms);
         const uint64_t from = last.stamp_ms > shown_ms ? last.stamp_ms : shown_ms;
-        return !shown_ms || ((tyre_metrics | clutch_metrics) & bit(metric)) || ms < from + uint64_t(hold_ms);
+        return !shown_ms || ((tyre_metrics | clutch_metrics) & bit(source(metric))) || ms < from + uint64_t(hold_ms);
     }
     uint64_t since_ms_;
     bool live_;
