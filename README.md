@@ -235,6 +235,11 @@ Or make the single file `build/installer/NBTmonitor-Installer.exe`:
 npm run dist
 ```
 
+## Thanks
+
+**xDrive ON/OFF:** [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by [SFGtoha](https://github.com/SFGtoha), used
+with the author's agreement.
+
 ## Warning
 
 An experimental project. There is no warranty of any kind: it runs inside the car's iDrive and can cause restarts,
