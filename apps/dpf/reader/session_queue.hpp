@@ -19,7 +19,8 @@ inline bool Session::queue(dpf::mask_t mask, long long now_ms) {
     cylinders_ = cylinders(mask, cylinders_);
     mask = tyres_.rested(mask, dpf::tyre_metrics, now_ms);
     mask = lamp_.rested(gears_.rested(mask, dpf::gearbox_metrics, now_ms), now_ms);
-    if (now_ms < slow_ms_) mask &= ~(dpf::bit(dpf::fault_count) | dpf::gearbox_metrics);
+    const dpf::mask_t slow = dpf::bit(dpf::fault_count) | (oil_due_ ? dpf::clutch_metrics : dpf::gearbox_metrics);
+    if (now_ms < slow_ms_) mask &= ~slow;
     const dpf::mask_t wanted = mask & table_->readable();
     if (!check(now_ms) || phase_ != kReady || (!clear_ && (!wanted || now_ms < due_ms_))) return false;
     if (clear_) {

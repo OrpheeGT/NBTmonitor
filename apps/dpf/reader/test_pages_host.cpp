@@ -62,6 +62,27 @@ void testScales() {
     assert(decode(table.at[dpf::voltage], &volts[0], volts.size(), out) == kValue && out.value == 144);
 }
 
+// the gearbox page with the watch for a regeneration: the clutches' pause leaves the oil temperature its read
+void testGearPause() {
+    Table table = direct();
+    Session s(table);
+    Samples out;
+    const dpf::mask_t page = dpf::gearbox_metrics | dpf::bit(dpf::regen_wanted);
+    unsigned reads[dpf::metric_count] = {0};
+    for (long long time = 1000; time < 61000; time += 200) {
+        if (!s.queue(page, time) || !s.begin(page, time)) continue;
+        const unsigned metric = s.metric();
+        const std::vector<uint8_t> frame = reply(s.spec(), plausible(metric));
+        s.receive(&frame[0], frame.size(), time + 30);
+        s.sent(true, time + 45);
+        assert(s.take(out, time + 50));
+        ++reads[metric];
+    }
+    // the temperature once a round with the clutches, not over and over while they pause
+    assert(reads[dpf::rapid_a] > 10 && reads[dpf::gear_temp] + 1 >= reads[dpf::rapid_a]);
+    assert(reads[dpf::gear_temp] <= reads[dpf::rapid_a] + 1);
+}
+
 // six cylinders inject half as much again as four, and the reader knows which from what the page asks
 void testFlow() {
     const dpf::mask_t quantity = dpf::bit(dpf::inj_quantity), fifth = dpf::bit(dpf::corr_5);
@@ -81,6 +102,7 @@ void testFlow() {
 
 int main() {
     testFlow();
+    testGearPause();
     testWidth();
     testRefusedPage();
     testNothingYet();
