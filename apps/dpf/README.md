@@ -47,7 +47,7 @@ the images (`n57-ro.zip`, and so on) and writes `0` into the file `oil-sensor` (
 A car without its particulate filter is told to the installer too, with **Hide DPF**. It writes `0` into the file
 `filter` (`1` otherwise), takes the DPF button out of `Dpf.xml`, lays welcome pictures whose words leave the filter
 out over the images (`nofilter-ro.zip`, and `nofilter-f30-ro.zip` for another car than the F10), and the page does not
-ask for the filter's values on the Welcome page. The filter in the drawing of the car stays.
+ask for the filter's values on the Welcome page. A drawing of a car that shows the filter keeps it; the F10's shows none.
 
 ![The Welcome page](../../docs/images/welcome.png)
 ![The Monitor tab](../../docs/images/dpf-monitor.png)
@@ -97,6 +97,31 @@ sent figures were 1.0 bar over those of the car's own Vehicle status page. The p
 the car's own display and a gauge when you set the tyres.
 
 ![Doors, bonnet and trunk open, lamps on](../../docs/images/welcome-open.png)
+
+## xDrive switch
+
+Only if it was picked in the installer, for a car with xDrive. The words on the left give way to the switch: a big
+**ON/OFF** button, with the half lit that the car is in, and the requirements under it, in the installed language. Press
+the first toolbar button (HU) again on Welcome: a line asks you to press once more, and the second press, two to eight
+seconds later, switches. The same line says why a press did nothing.
+
+On an F10 the drawing of the car shows what is driven, lit in orange: the rear axle, and with xDrive on the front one
+too. While the state is not known it looks as with xDrive off. Doors, bonnet and boot open over it as before. The front
+axle is a layer of its own, `panel/renders/cars/f10/car-drive-front.png`, packed as `drive-f10.zip`, which the installer
+lays on for that car alone. The other cars keep their drawing.
+
+The check and the switch are the programs of [NBTxDrive](../../third_party/nbtxdrive/README.md) by SFGtoha, unchanged.
+`nbt_xdrive_check` only reads. `nbt_xdrive_switch` writes one value to the stability control (`2E DBE1`) and only when
+its own conditions hold: a car its list knows, standing still, the engine running, the gearbox in P, and both control
+units answering. The page asks for the state when Welcome comes up and the last answer is a minute old.
+
+The reader `nbt_dpf` runs the program before it registers on MOST: it ends when the page asks, and the reader started
+next serves the request (`/fs/ram3/dpf-xdrive-ask`), publishes the state (`/fs/ram3/dpf-xdrive`) and goes on reading.
+The program's output is in `/fs/ram3/dpf-xdrive.log`, saved with the installer's **Save logs**.
+
+**This has not been tried on a car.** The author of NBTxDrive reports a stability warning seen with xDrive off, and once
+a test mode warning with a brief change in the car's behaviour; the causes are not known. Manual gearboxes and hybrids
+are not supported here.
 
 ## Fault codes
 
@@ -416,6 +441,7 @@ head unit restarts sooner.
 |---|---|
 | `page/` | the iDrive page: models, values, lifecycle, the manifest and the description template |
 | `reader/` | `nbt_dpf`, the diagnostic reader, and the files of its `nbt_sport` copy |
+| `xdrive.hpp` | what the page and the reader say about the xDrive switch |
 | `panel/` | the image generator, the pictures of the pages and the checks of the generated layout |
 | `dids.cfg` | the table of values the reader asks for |
 

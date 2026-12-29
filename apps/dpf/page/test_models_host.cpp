@@ -34,10 +34,11 @@ static void monitorTab() {
     assert(id(m.ids, photo) == filter_image && id(m.ids, load) == soot_load + 6);
     assert(id(m.ids, percent) == big_digits + 3 && id(m.ids, percent+1) == big_digits + 6);
     assert(id(m.ids, percent+2) == big_digits + 11);
-    assert(id(m.ids, soot_cells) == d + 8 && id(m.ids, soot_cells+1) == d + 2 && id(m.ids, soot_cells+2) == d + 16);
+    const unsigned tens = padded(d + 2, button_glyphs), thousands = padded(blank, line_glyphs);  // the larger cells
+    assert(id(m.ids, soot_cells) == d + 8 && id(m.ids, soot_cells+1) == tens && id(m.ids, soot_cells+2) == d + 16);
     assert(id(m.ids, ash_cells) == d && id(m.ids, ash_cells+1) == blank && id(m.ids, ash_cells+2) == d + 19);
     assert(id(m.ids, since_km_cells) == d + 3 && id(m.ids, since_km_cells+2) == d + 1);
-    assert(id(m.ids, since_km_cells+3) == blank && id(m.ids, filter_cells+2) == d + 2);
+    assert(id(m.ids, since_km_cells+3) == thousands && id(m.ids, filter_cells+2) == d + 2);
     assert(id(m.ids, pressure_cells) == d + 6 && id(m.ids, pressure_cells+1) == blank);
     assert(id(m.ids, interval_cells+2) == d + 5 && id(m.ids, interval_cells+3) == blank);
     assert(fraction == d + 22);
@@ -99,11 +100,22 @@ static void blankAndButtons() {
     assert(!memcmp(ids, empty, screen.count() * sizeof(unsigned)));
 }
 
+// the lit front axle of the welcome page is there only while xDrive is on
+static void frontAxle() {
+    for (unsigned shown = pill_none; shown <= pill_busy; ++shown) {
+        Scene scene;
+        scene.xdrive = shown;
+        const Models made(Values(), welcome_page, monitor, 0, scene);
+        assert(id(made.ids, corr_cells + drive_box) == unsigned(shown == pill_on ? car_drive_front : corr_blank));
+    }
+}
+
 int main() {
     monitorTab();
     statisticsTab();
     limits();
     blankAndButtons();
+    frontAxle();
     unlink("dpf-models-record");
     puts("DPF models passed");
 }

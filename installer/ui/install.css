@@ -43,8 +43,8 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { margin-bottom: 4px; padding: 0 2px; color: var(--dim); font-size: 10.5px; letter-spacing: 1.2px;
   text-transform: uppercase; }
 #engine { flex: 0 0 312px; }
-#numbered { flex: 0 0 262px; }
-#filter { flex: 0 0 158px; }
+#numbered { flex: 0 0 232px; }
+#filter, #drive { flex: 0 0 128px; }
 #language, #own { flex: 1; }
 #number { height: 46px; margin: 0; border-radius: 12px; background: var(--card);
   font: 700 20px Saira, "Segoe UI", sans-serif; letter-spacing: 1.5px; }
@@ -68,8 +68,8 @@ fieldset:disabled .tick { opacity: 0.45; }
 /* the smallest window: the three of the second row share less room */
 @media (max-width: 860px) {
   #engine { flex-basis: 262px; }
-  #numbered { flex-basis: 222px; }
-  #filter { flex-basis: 132px; }
+  #numbered { flex-basis: 184px; }
+  #filter, #drive { flex-basis: 106px; }
   .tick { gap: 8px; }
   .seg span { font-size: 12.5px; }
   #number { padding: 0 9px; font-size: 16px; letter-spacing: 1px; }

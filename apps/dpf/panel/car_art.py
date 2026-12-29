@@ -9,6 +9,9 @@ HERE = Path(__file__).resolve().parent / "renders/cars"
 # images are packed apart, and the setup puts the chosen ones over them
 CARS = ("f10", "f11", "f15", "f20", "f21", "f22", "f23", "f25", "f30", "f31", "f32", "f34", "f36", "m3", "m4")
 PAGE = (1024, 374)
+# these cars' drawings show the rear axle lit, and have a layer of the front one for the xDrive switch
+DRIVE_CARS = ("f10",)
+DRIVE = {"drive-front": 55980}
 STEPS = 3  # of a swing, from shut to wide open
 # a door that faces the driver: closed, closed under the cabin's light, then the steps of its swing
 NEAR_DOOR = ("0", "0-lit", *(str(step) for step in range(1, STEPS + 1)))

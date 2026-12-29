@@ -23,9 +23,14 @@ import spin_art
 import tyre_art
 import welcome_art
 import words
+import xdrive_art
 
 BASES = {"big": 55100, "monitor": 55130}
 FACTORY_FLAG = 56892
+# two of the monitor page's cells are larger, for the welcome page's xDrive button and the line under it. by model:
+# the first of its glyphs padded to its size, its place as a cell, and its component
+LARGE_CELLS = {40: (55060, xdrive_art.BUTTON_CELL_AT, xdrive_art.BUTTON_SLOT),
+               48: (55160, xdrive_art.LINE_CELL_AT, xdrive_art.LINE_SLOT)}
 # right of the filter's middle, so that two digits and the percent sign are centred under it
 PERCENT_AT = tuple(at + offset for at, offset in zip(honeycomb.AT, honeycomb.PERCENT_AT))
 # the big digits sit low in their three models, whose shared size reaches the parts of the car they also show
@@ -39,8 +44,9 @@ PICTURE_SLOT = (*art.SLOT, 746, 298)        # pages' pictures, pills and notices
 MOVING_SLOT = (*art.MOVING_AT, 674, 356)    # what moves on a page; the other rear wheel's pressure
 # the boxes of the cylinders reach the pressures of the front wheels and, on the welcome page, the far doors and the
 # boot: their pictures have one size, with the box of the cylinder at CORRECTION_AT in it
-CORRECTION_SIZE, CORRECTION_AT, CORRECTION_TOP = (300, 283), (42, 249), 253
+CORRECTION_SIZE, CORRECTION_AT, CORRECTION_TOP = (360, 283), (42, 249), 253
 NEAR_FRONT, FAR_FRONT, FAR_DOORS, BOOT = 0, 1, 3, 5  # the boxes the welcome page uses
+DRIVE_BOXES = {"drive-front": 2}  # and this one, for the lit front axle under the car's parts
 
 def fitted(image, slot, at=None):
     x, y = at or slot[:2]
@@ -78,6 +84,19 @@ def png(image):
     return stream.getvalue()
 
 
+# the picture of the lit front axle: the chosen car's, or a blank one for a car without it
+def drivetrain(drawn=True):
+    for name, index in car_art.DRIVE.items():
+        slot = correction_slot(DRIVE_BOXES[name])
+        image = Image.new("RGBA", slot[2:])
+        if drawn:
+            layer = car_art.layer(name)
+            x, y, w, h = layer.getbbox()
+            assert slot[0] <= x and slot[1] <= y and w <= slot[0] + slot[2] and h <= slot[1] + slot[3], name
+            image = cropped(layer, slot)
+        yield index, smaller(png(indexed.quantized(image, indexed.LAYER_COLORS)))
+
+
 class Panel(SportPanel):
     # factory_flag keeps the head unit's own checkered flag on the toolbar button; the images are drawn in one
     # language, for an engine of four or six cylinders, with or without the oil pressure's sensor, and for one car
@@ -97,7 +116,13 @@ class Panel(SportPanel):
         width, size = GLYPHS[kind]
         base = BASES[kind]
         for i in range(count):
-            self.place(model+i, base + 11, left + (count-1-i)*width, baseline-size+4)
+            at = left + (count-1-i)*width, baseline-size+4
+            if model+i in LARGE_CELLS:  # its blank is padded to its size
+                glyphs, cell_at, slot = LARGE_CELLS[model+i]
+                assert at == cell_at
+                self.place(model+i, glyphs + 11, *slot[:2])
+            else:
+                self.place(model+i, base + 11, *at)
         if fraction:
             self.place(model+count, base+22, left + count*width, baseline-size+4)
 
@@ -118,6 +143,10 @@ class Panel(SportPanel):
         self.pad(55040, [honeycomb.blank()], HONEYCOMB_SLOT)
         self.pad(55100, parts.digits(*GLYPHS["big"], stroke=2), (0, 0, *BIG_SIZE), FIGURE_AT)
         self.add(55130, parts.digits(*GLYPHS["monitor"]))
+        glyphs = [*list(parts.digits(*GLYPHS["monitor"]))[:12], *parts.points(*GLYPHS["monitor"]),
+                  parts.plus(*GLYPHS["monitor"])]
+        for first, cell_at, slot in LARGE_CELLS.values():
+            self.pad(first, glyphs, slot, cell_at)
         if not self.factory_flag:
             self.add(55300, [icons.toolbar()])
         self.install_pages()
@@ -195,6 +224,9 @@ class Panel(SportPanel):
         self.install()
         # the description installs the welcome page without any value: the shut car and a dash at each corner
         self.place(32, 55004, 0, 0)
+        # placed before the car's parts, so that an open door lies over the front axle
+        for box in DRIVE_BOXES.values():
+            self.place(61 + box, 55601, *correction_slot(box)[:2])
         self.place(34, 55011, *HONEYCOMB_SLOT[:2])
         self.place(35, car_art.PARTS["rear-left"][0], *HONEYCOMB_SLOT[:2])
         # the other pages' picture, and what moves on every page, lie under the centre value
@@ -204,7 +236,7 @@ class Panel(SportPanel):
             self.place(SOOT_PERCENT[0] + i, image, *big_slot(i)[:2])
         for group in monitor(False)[1]:
             self.group(*group)
-        for box in range(len(injectors.BOXES)):
+        for box in (box for box in range(len(injectors.BOXES)) if box not in DRIVE_BOXES.values()):
             image = {NEAR_FRONT: 56000, FAR_FRONT: 56100}.get(box, 55601)
             self.place(61 + box, image, *correction_slot(box)[:2])
         self.beside_split_screen()
@@ -214,7 +246,9 @@ class Panel(SportPanel):
     def indexed(self, index, large):
         if index == 55005:
             return indexed.lit_car(self.images[55005], self.images[55004])
-        colors = indexed.CAR_COLORS if index == 55004 else indexed.LARGE_COLORS if large else indexed.SMALL_COLORS
+        if index == 55004:
+            return indexed.see_through(self.images[index], indexed.CAR_COLORS)
+        colors = indexed.LARGE_COLORS if large else indexed.SMALL_COLORS
         return indexed.quantized(self.images[index], colors)
 
     def packed(self, index, data):

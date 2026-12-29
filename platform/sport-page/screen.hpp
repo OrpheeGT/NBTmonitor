@@ -62,6 +62,8 @@ public:
     virtual const char* report() { return 0; }
     // a short program in the app's folder that the page starts once per visit, after the first panel
     virtual const char* program() const { return 0; }
+    // a program to start once more, asked once a beat after the first panel; 0 for most beats
+    virtual const char* relaunch() { return 0; }
     virtual void speed(uint64_t, int, bool) {}
     virtual void expire(uint64_t) {}
     // milliseconds until the picture changes by itself, 0 when the next beat is soon enough

@@ -7,6 +7,7 @@
 #include "apps/dpf/reader/transport.hpp"
 #include "apps/dpf/reader/diagnostics.hpp"
 #include "apps/dpf/reader/enet.hpp"
+#include "apps/dpf/reader/xdrive.hpp"
 
 namespace dpf_reader {
 namespace {
@@ -42,6 +43,7 @@ Status run(Transport& tunnel, const Table& table) {
             fprintf(stderr, "nbt_dpf invalid demand or clock\n");
             return kLocal;
         }
+        if (xdriveAsked(now_ms)) return kOk;  // the reader started next serves it, off MOST
         const bool want = mask != kIdle;
         // the unit's own server first, the diagnostic tunnel only when that does not restart it
         const bool restart = restartAsked(now_ms) && restartOwnUnit("127.0.0.1", kEnetPort, kEnetWaitMs, stderr);
@@ -90,6 +92,7 @@ int main(int argc, char**) {
     fputs("nbt_dpf start build=31\n", stderr);
     // the survey of further values was read on the car: it stays off, so it costs no requests
     static Transport tunnel(table, false);
+    serveXdrive();  // before the tunnel: two programs must not ask the car at once
     Status status = clearSamples() ? run(tunnel, table) : kLocal;
     stopping = 1;
     if (!clearSamples()) status = kLocal;

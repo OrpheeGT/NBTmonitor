@@ -55,10 +55,24 @@ Required Notice: Copyright (c) 2026 Valentin Radu <valentin.radu@valinet.ro>
 
 Required Notice: Copyright (c) 2026 JayJay3071 and the NBT Android Auto contributors
 
+## NBTxDrive
+
+`third_party/nbtxdrive/` holds the sources of the check and switch programs of
+[NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha, unchanged, used with the author's agreement
+([SFGtoha/NBTxDrive#20](https://github.com/SFGtoha/NBTxDrive/issues/20)). They are built as `nbt_xdrive_check` and
+`nbt_xdrive_switch`, programs of their own that NBTmonitor runs and does not link with. They are under the
+[PolyForm Noncommercial License 1.0.0](../third_party/nbtxdrive/LICENSE), with the notices in
+[NOTICE.md](../third_party/nbtxdrive/NOTICE.md) and, for iDriveDeck, from which the switching derives,
+[LICENSE.iDriveDeck](../third_party/nbtxdrive/LICENSE.iDriveDeck).
+
+Required Notice: Copyright (c) 2026 the NBT Android Auto contributors
+
+Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
+
 ## Giving a build to someone else
 
-The programs `nbt_sport` and `nbt_dpf` contain the PolyForm client, so a build with them may only be used and passed
-on for noncommercial purposes. A build that is passed on has to come with its source code (GNU GPL version 3, section 6)
+The programs `nbt_sport`, `nbt_dpf`, `nbt_xdrive_check` and `nbt_xdrive_switch` contain PolyForm code, so a build with
+them may only be used and passed on for noncommercial purposes. A build that is passed on has to come with its source code (GNU GPL version 3, section 6)
 and with this file.
 
 ## Fonts and libraries

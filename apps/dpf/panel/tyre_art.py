@@ -33,8 +33,8 @@ def pill(text, colour):
     image.alpha_composite(outlined(*PILL, 8, colour, 2))
     draw = ImageDraw.Draw(image)
     figures = "#ffffff" if colour == NONE else colour
-    draw.text((51, 22), text, figures, font=font(26, "Bold"), anchor="rs")
-    draw.text((56, 22), "bar", UNIT, font=font(16), anchor="ls")
+    draw.text((50, 21), text, figures, font=font(20, "Bold"), anchor="rs")  # clear of the frame above and below
+    draw.text((54, 21), "bar", UNIT, font=font(14), anchor="ls")
     return image
 
 

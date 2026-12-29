@@ -35,13 +35,15 @@ $('search').addEventListener('click', async () => {
 $('install').addEventListener('click', async () => {
   const plate = chosenNumber();
   if (plate === undefined) return say('Type your number or name first.', true);
-  $('bar').hidden = false;
-  $('bar').value = 0;
   const engine = document.querySelector('[name="engine"]:checked').value;
   const cylinders = engine === '4' ? 4 : 6;
   const language = document.querySelector('[name="language"]:checked').value;
-  const sensor = engine !== 'n57', fitted = !$('no-filter').checked;
-  const chosen = { cylinders, sensor, language, car: chosenCar(), plate, fitted };
+  const sensor = engine !== 'n57', fitted = !$('no-filter').checked, xdrive = $('xdrive').checked;
+  if (xdrive && !await confirmed('Put the xDrive switch on?', 'Experimental. The setup checks your car first. ' +
+    'Switch only while standing still. A stability warning was reported with xDrive off. At your own risk.')) return;
+  const chosen = { cylinders, sensor, language, car: chosenCar(), plate, fitted, xdrive };
+  $('bar').hidden = false;
+  $('bar').value = 0;
   const status = await ask('install', chosen, 'Installing…');
   $('bar').hidden = true;
   if (!status) return;

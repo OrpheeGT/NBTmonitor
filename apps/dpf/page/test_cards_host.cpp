@@ -33,9 +33,11 @@ static void engine() {
     const unsigned d = monitor_digits;
     assert(id(m, backdrop) == page_backdrops && id(m, split_backdrop) == page_backdrops + 1);
     assert(id(m, picture) == pictures + 1 && id(m, photo) == no_filter && id(m, load) == no_load);
-    assert(id(m, soot_cells + 2) == wide_digits + 8 && id(m, soot_cells) == d + 8 && id(m, soot_cells + 1) == d + 11);
+    assert(id(m, soot_cells + 2) == wide_digits + 8 && id(m, soot_cells) == d + 8);
+    assert(id(m, soot_cells + 1) == padded(d + 11, button_glyphs));
     assert(id(m, ash_cells + 2) == wide_digits && id(m, ash_cells) == d && id(m, ash_cells + 1) == d + 1);
-    assert(id(m, since_km_cells) == d && id(m, since_km_cells + 1) == d + 5 && id(m, since_km_cells + 3) == d + 1);
+    assert(id(m, since_km_cells) == d && id(m, since_km_cells + 1) == d + 5);
+    assert(id(m, since_km_cells + 3) == padded(d + 1, line_glyphs));
     assert(id(m, filter_cells) == d + 2 && id(m, filter_cells + 1) == points + 3 && id(m, filter_cells + 2) == d + 11);
     assert(id(m, pressure_cells) == d + 10 && id(m, interval_cells) == d + 10);
     assert(id(m, percent) == big_digits + 7 && id(m, percent + 1) == big_digits + 10);
@@ -46,7 +48,7 @@ static void turbo() {
                               {dpf::turbo_speed, 112}};
     Models m(record(figures, 4), turbo_page, monitor);
     assert(id(m, soot_cells + 2) == wide_digits && id(m, soot_cells) == monitor_digits + 5);
-    assert(id(m, soot_cells + 1) == points + 1);
+    assert(id(m, soot_cells + 1) == padded(points + 1, button_glyphs));
     assert(id(m, ash_cells + 2) == wide_digits + 2 && id(m, ash_cells + 1) == monitor_digits + 1);
     assert(id(m, percent) == big_digits + 5 && id(m, percent + 1) == big_digits + 4);
     assert(id(m, percent + 2) == big_points + 1);
@@ -62,7 +64,8 @@ static void injection() {
                               {dpf::corr_2, -80}, {dpf::corr_3, 401}};
     const Models m(record(figures, 5), injection_page, monitor);
     const unsigned d = monitor_digits;
-    assert(id(m, soot_cells + 2) == d + 16 && id(m, soot_cells) == d + 8 && id(m, soot_cells + 1) == d + 1);
+    assert(id(m, soot_cells + 2) == d + 16 && id(m, soot_cells) == d + 8);
+    assert(id(m, soot_cells + 1) == padded(d + 1, button_glyphs));
     assert(id(m, ash_cells + 2) == d + 21 && id(m, ash_cells) == d + 9 && id(m, ash_cells + 1) == d + 9);
     // four cylinders use the four boxes in the middle of the six
     assert(id(m, corr_cells) == corr_blank && id(m, corr_cells + 5) == corr_blank);
@@ -116,7 +119,7 @@ static void battery() {
     assert(id(m, soot_cells + 2) == d + 16 && id(m, moving) == charges + 8 && id(m, picture) == pictures + 4);
     const int loose[][2] = {{dpf::current, -150}};
     m = Models(record(loose, 1), battery_page, monitor);
-    assert(id(m, since_km_cells + 3) == d + 10 && id(m, since_km_cells + 2) == d + 1);
+    assert(id(m, since_km_cells + 3) == padded(d + 10, line_glyphs) && id(m, since_km_cells + 2) == d + 1);
     assert(id(m, moving) == charges && id(m, percent) == big_digits + 10);
 }
 

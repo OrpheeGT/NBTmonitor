@@ -29,8 +29,12 @@ NOFILTER_PACKS = tuple("nofilter-%s%s.zip" % (car and car + "-", language)
                        for car in ("", *CARS[1:]) for language in LANGUAGES)
 # the English images and texts again, under the names the page loads them by
 ENGLISH = ("Dpf_ALL_Texts.zip", "Dpf_ALL_Images.zip")
+# the xDrive switch: the programs of NBTxDrive, its pill and what is drawn over the backdrops' words
+XDRIVE = ("nbt_xdrive_check", "nbt_xdrive_switch", "drive-f10.zip",
+          *("xdrive-%s.zip" % language for language in LANGUAGES),
+          *("xdrive-panel-%s.png" % language for language in LANGUAGES))
 FILES = ("libDpf.so", "Dpf.xml", "nbt_sport", "nbt_dpf", "dids.cfg", "Dpf.manifest", "symbols.txt",
-         *ENGLISH, *PACKS, *CAR_PACKS, *NOFILTER_PACKS, *N57_PACKS)
+         *ENGLISH, *PACKS, *CAR_PACKS, *NOFILTER_PACKS, *N57_PACKS, *XDRIVE)
 # the sizes above which iDrive leaves a page out
 LIMITS = {"Dpf.xml": 100000, **{name: 900000 for name in ("Dpf_ALL_Images.zip", *PACKS) if "mages" in name}}
 

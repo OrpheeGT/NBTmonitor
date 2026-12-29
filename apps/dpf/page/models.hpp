@@ -7,6 +7,13 @@
 #include "platform/sport-page/images.hpp"
 
 namespace dpf_page {
+// a larger cell shows the digits as copies padded to its size, which start at glyphs
+inline unsigned padded(unsigned image, unsigned glyphs) {
+    if (image >= monitor_digits && image < monitor_digits + 12) return glyphs + image - monitor_digits;
+    if (image >= points && image < points + 10) return glyphs + 12 + image - points;
+    return image == plus_sign ? glyphs + 22 : image;
+}
+
 struct Models : sport_page::ImageSet<backdrop, last_slot> {
     enum { size = last_slot - backdrop + 1 };
 
@@ -98,6 +105,8 @@ struct Models : sport_page::ImageSet<backdrop, last_slot> {
             hideMonitor();
         }
         if (scene.dialog != no_dialog) at(picture) = dialogs + scene.dialog - 1;  // over the fault table
+        at(button_cell) = padded(at(button_cell), button_glyphs);
+        at(line_cell) = padded(at(line_cell), line_glyphs);
     }
 };
 }

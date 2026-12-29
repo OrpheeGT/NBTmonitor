@@ -1,7 +1,7 @@
 {
   "name": "nbtmonitor",
   "productName": "NBTmonitor",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "license": "GPL-3.0-only",
   "author": "HUCraft",
@@ -56,7 +56,9 @@
           "LICENSE-GPL-3.0.txt",
           "LICENSE-PolyForm-Noncommercial-1.0.0.md",
           "docs/NOTICE.md",
-          "platform/sport-page/panel/fonts/OFL.txt"
+          "platform/sport-page/panel/fonts/OFL.txt",
+          "third_party/nbtxdrive/LICENSE*",
+          "third_party/nbtxdrive/NOTICE.md"
         ]
       }
     ],

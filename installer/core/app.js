@@ -21,30 +21,41 @@ const CARS = ['f10', 'f11', 'f15', 'f20', 'f21', 'f22', 'f23', 'f25', 'f30', 'f3
 const PLATE = 'plate';
 // whether the car has its particulate filter, as the setup was told: 0 leaves out the filter's page and words
 const FILTER = 'filter';
+// the xDrive switch, picked in the setup: a line for the page, and the programs of NBTxDrive only on a car with it
+const XDRIVE = 'xdrive';
+const XDRIVE_PROGRAMS = ['nbt_xdrive_check', 'nbt_xdrive_switch'];
 const IMAGES = 'Dpf_ALL_Images.zip';
 const TEXTS = 'Dpf_ALL_Texts.zip';
 const LANGUAGES = ['ro', 'en', 'fr', 'de'];
+// the words over the welcome page of a car with the switch, drawn over its backdrops by the setup
+const XDRIVE_PANELS = LANGUAGES.map(code => `xdrive-panel-${code}.png`);
+// and in each language the pictures of its button and of what the line under it says
+const XDRIVE_PACKS = LANGUAGES.map(code => `xdrive-${code}.zip`);
+// the lit front axle over the drawing, for the cars that have it
+const DRIVE_PACKS = ['drive-f10.zip'];
 const PACKS = LANGUAGES.flatMap(code => [`images-${code}.zip`, `texts-${code}.zip`]);
 const CAR_PACKS = CARS.slice(1).flatMap(car => LANGUAGES.map(code => `car-${car}-${code}.zip`));
 const NOFILTER_PACKS = ['', ...CARS.slice(1).map(car => car + '-')]
   .flatMap(car => LANGUAGES.map(code => `nofilter-${car}${code}.zip`));
 // the manifest comes last: without it iDrive does not load the folder
 const FILES = [LIBRARY, 'Dpf.xml', TEXTS, IMAGES, 'nbt_sport', 'nbt_dpf', 'dids.cfg', CYLINDERS, SENSOR, LANGUAGE,
-  CAR, PLATE, FILTER, MANIFEST];
+  CAR, PLATE, FILTER, XDRIVE, MANIFEST];
 const N57_PACKS = LANGUAGES.map(code => `n57-${code}.zip`);
 // the build has each language's images and texts, those for six cylinders and each car's under names of their own
 const BUILT = [LIBRARY, 'Dpf.xml', 'nbt_sport', 'nbt_dpf', 'dids.cfg', ...PACKS,
-  ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, ...NOFILTER_PACKS, ...N57_PACKS, MANIFEST];
-const PROGRAMS = [LIBRARY, 'nbt_sport', 'nbt_dpf'];
+  ...LANGUAGES.map(code => `images-${code}-6.zip`), ...CAR_PACKS, ...NOFILTER_PACKS, ...N57_PACKS,
+  ...XDRIVE_PROGRAMS, ...XDRIVE_PACKS, ...DRIVE_PACKS, ...XDRIVE_PANELS, MANIFEST];
+const PROGRAMS = [LIBRARY, 'nbt_sport', 'nbt_dpf', ...XDRIVE_PROGRAMS];
 // marks written by the startup guard of the page
 const FLAGS = ['armed', 'attempt', 'disabled', 'proven', 'displayed', 'active'];
 // what the page keeps itself: the choice of OPTION > Settings > Animations
 const SETTINGS = ['animations'];
 // up to version 1.4 every language's images and texts were on the head unit, for a menu in the car
-const EVERY_FILE = [...FILES, ...PACKS, ...FLAGS, ...SETTINGS].flatMap(name => [name, name + '.tmp']);
+const EVERY_FILE = [...FILES, ...XDRIVE_PROGRAMS, ...PACKS, ...FLAGS, ...SETTINGS]
+  .flatMap(name => [name, name + '.tmp']);
 
 const PAGE_LOG = '/fs/ram3/dpf-page.log';
-const LOGS = [PAGE_LOG, '/fs/ram3/dpf-reader.log'];
+const LOGS = [PAGE_LOG, '/fs/ram3/dpf-reader.log', '/fs/ram3/dpf-xdrive.log'];
 const FRAMEWORK = ['libAppFramework.A.so', 'libCoreFramework.A.so'];
 const FRAMEWORK_FOLDER = '/opt/hmi/lib/';
 
@@ -53,5 +64,5 @@ const REMOVAL_ASKED = '/var/opt/hmi/data/rw/.nbtmonitor-remove';
 const REMOVAL_WAITS = '/fs/ram3/.nbtmonitor-remove';
 
 module.exports = { FOLDER, at, LIBRARY, MANIFEST, FILES, BUILT, CYLINDERS, SENSOR, IMAGES, TEXTS, PACKS, LANGUAGES,
-  LANGUAGE, CAR, CARS, CAR_PACKS, NOFILTER_PACKS, N57_PACKS, PLATE, FILTER, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG,
-  LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED, REMOVAL_WAITS };
+  LANGUAGE, CAR, CARS, CAR_PACKS, NOFILTER_PACKS, N57_PACKS, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS, XDRIVE_PACKS,
+  DRIVE_PACKS, XDRIVE_PANELS, PROGRAMS, FLAGS, EVERY_FILE, PAGE_LOG, LOGS, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED, REMOVAL_WAITS };

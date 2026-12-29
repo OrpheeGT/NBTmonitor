@@ -26,6 +26,13 @@ inline bool load_filter(const char* path) {
     return strcmp(word, "0") != 0;
 }
 
+// whether a one-line file says this word: false without the file
+inline bool load_word(const char* path, const char* expected) {
+    char word[4];
+    kept(path, word);
+    return !strcmp(word, expected);
+}
+
 // written beside it and renamed, so a power cut leaves the old choice or the new one
 inline bool save(const char* path, const char* line) {
     char temporary[128];

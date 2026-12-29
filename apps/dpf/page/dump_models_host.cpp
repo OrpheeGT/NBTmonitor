@@ -2,6 +2,7 @@
 // prints the image of every model and every text for the design figures, for the previews and the panel test
 #include "apps/dpf/page/models.hpp"
 #include "apps/dpf/page/texts.hpp"
+#include "apps/dpf/page/xdrive.hpp"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,6 +41,24 @@ static void record(Values& values, const char* scene, const char* soot, const ch
     remove(path);
 }
 
+// the xDrive switch as the scene's name says: on, off, asking before a switch, at work or refused
+static void switched(XDrive& xdrive, const char* scene) {
+    const bool rear = !strcmp(scene, "xdrive-off");
+    const dpf::XState state = {900, rear ? unsigned(dpf::xdrive_rear) : unsigned(dpf::xdrive_four),
+                               !strcmp(scene, "xdrive-refused") ? unsigned(dpf::note_stop) : unsigned(dpf::note_none)};
+    char line[dpf::xline_bytes];
+    dpf::format_state(line, sizeof line, state);
+    FILE* file = fopen("dpf-dump-xdrive", "w");
+    assert(file && fputs(line, file) >= 0 && !fclose(file));
+    xdrive.step(1000, true);
+    if (!strcmp(scene, "xdrive-ask") || !strcmp(scene, "xdrive-busy")) xdrive.press();
+    xdrive.step(2000, true);
+    if (!strcmp(scene, "xdrive-busy")) xdrive.press();
+    xdrive.step(2000 + guard_ms, true);
+    remove("dpf-dump-xdrive");
+    remove("dpf-dump-ask");
+}
+
 static unsigned page_of(const char* scene) {
     static const char* const names[] = {"monitor", "statistics", "running", "locked", "engine", "turbo",
                                         "injection", "injection-six", "battery", "faults", "clear", "clearing",
@@ -62,7 +81,7 @@ static dpf::Faults example() {
 }
 
 // usage: dump SCENE [soot in tenths of a gram [beat [regen]]], the scene being one of the names in page_of,
-// or blank, welcome, lights, doors, dome, hood, boot, open or low. DPF_TEXTS picks the texts' language
+// or blank, welcome, lights, doors, dome, hood, boot, open, low or xdrive-*. DPF_TEXTS picks the texts' language
 int main(int argc, char** argv) {
     assert(argc >= 2);
     const char* scene = argv[1];
@@ -80,6 +99,10 @@ int main(int argc, char** argv) {
     shown.cylinders = strstr(scene, "-six") || !shown.sensor ? 6 : 4;
     shown.dialog = !strcmp(scene, "clear") ? confirm_clear : !strcmp(scene, "clearing") ? clearing_codes :
                    no_dialog;
+    XDrive xdrive(!strncmp(scene, "xdrive", 6), "dpf-dump-ask", "dpf-dump-xdrive");
+    if (!strncmp(scene, "xdrive", 6)) switched(xdrive, scene);
+    shown.xdrive = xdrive.pill();
+    shown.xline = xdrive.line();
     const unsigned page = page_of(scene), beat = argc > 3 ? atoi(argv[3]) : 0;
     const Models models(values, page, !strcmp(scene, "statistics") ? statistics : monitor, beat, shown);
     for (unsigned model = backdrop; model <= last_slot; ++model) printf("%u %u\n", model, models.ids[model - backdrop]);

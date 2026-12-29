@@ -46,8 +46,9 @@ module.exports = function jobs({ payloadFolder, chooseFolder, send, open = conne
       const report = (text, done, total) => send('progress', { text, done, total });
       const { language, car, plate, fitted } = input ?? {};
       const asked = typeof fitted === 'boolean' ? fitted : undefined;
+      const xdrive = typeof input?.xdrive === 'boolean' ? input.xdrive : undefined;
       await install(unit(), payload, report, input?.cylinders === 6 ? 6 : 4, language, car, plate, asked,
-        input?.sensor !== false);
+        input?.sensor !== false, xdrive);
       return state();
     },
     async remove() {

@@ -4,15 +4,15 @@
 #define APPS_DPF_PAGE_DPF_HPP
 #include "apps/dpf/home.h"
 #include "apps/dpf/page/actions.hpp"
-#include "apps/dpf/page/alerts.hpp"
 #include "apps/dpf/page/car.hpp"
 #include "apps/dpf/page/models.hpp"
 #include "apps/dpf/page/opening.hpp"
+#include "apps/dpf/page/switching.hpp"
 #include "apps/dpf/page/texts.hpp"
 #include "platform/sport-page/sport-page.hpp"
 
 namespace sport_page {
-class Dpf : public DpfAlerts {
+class Dpf : public DpfSwitch {
 public:
     Dpf() : page_(dpf_page::welcome_page), tab_(dpf_page::monitor), beat_(0), rows_(0), since_ms_(0), now_ms_(0),
             shown_ms_(0), cylinders_(dpf_page::load_cylinders(DPF_CYLINDERS)),
@@ -49,6 +49,7 @@ public:
         faults_ = dpf::Faults();
         actions_.cancel();
         opening_.rest();
+        xdrive_.shown();
     }
     // the first button: the welcome page
     void flag() { pick(dpf_page::welcome_page); }
@@ -56,6 +57,7 @@ public:
     void pick(unsigned page) {
         const bool again = page == page_;
         if (again && page == dpf_page::faults_page) return faultsAgain();
+        if (page == dpf_page::welcome_page) again ? xdrive_.press() : xdrive_.shown();
         tab_ = again && page == dpf_page::filter_page && tab_ == dpf_page::monitor ? dpf_page::statistics
                                                                                    : dpf_page::monitor;
         rows_ = 0;
@@ -73,6 +75,7 @@ public:
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
         if (faults_.stamp_ms) last_faults_ = faults_;
         if (page_ == dpf_page::faults_page) actions_.step(ms, faults_);
+        switching(ms, page_ == dpf_page::welcome_page);
     }
     // each refresh is one beat of what moves; without animations the beat stays at the first drawing
     void select(const SportData&, unsigned* ids) {
@@ -126,6 +129,8 @@ private:
         scene.dialog = actions_.dialog();
         scene.cylinders = cylinders_;
         scene.sensor = sensor_;
+        scene.xdrive = xdrive_.pill();
+        scene.xline = xdrive_.line();
         return scene;
     }
     unsigned page_, tab_, beat_, rows_;

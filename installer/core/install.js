@@ -2,12 +2,13 @@
 // Copyright (C) 2026 HUCraft
 // installing and removing NBTmonitor, in an order that leaves a cut connection harmless
 const { FOLDER, at, FILES, PACKS, PROGRAMS, MANIFEST, FRAMEWORK, FRAMEWORK_FOLDER, REMOVAL_ASKED,
-  REMOVAL_WAITS, LANGUAGE, CAR, PLATE, FILTER } = require('./app');
+  REMOVAL_WAITS, LANGUAGE, CAR, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
 const folder = require('./folder');
 const { filesFor } = require('./payload');
 const { checked, read } = require('./stamp');
+const { checkCar } = require('./xdrive');
 
 // every name the page library takes from iDrive has to be in this head unit's libraries
 async function checkFramework(unit, needs) {
@@ -22,12 +23,19 @@ async function checkFramework(unit, needs) {
   }
 }
 
-// what is not asked for, the head unit keeps: language, car, number (null is none) and whether there is a filter
+// what is not asked for, the head unit keeps: language, car, number (null is none), whether there is a filter and
+// whether it has the xDrive switch
 async function install(unit, payload, report = () => {}, cylinders = 4, language = undefined, car = undefined,
-  plate = undefined, fitted = undefined, sensor = true) {
-  const steps = FILES.length + 3;
-  report('Checking the iDrive version', 0, steps);
+  plate = undefined, fitted = undefined, sensor = true, xdrive = undefined) {
+  report('Checking the iDrive version', 0, FILES.length + 3);
   await checkFramework(unit, payload.needs);
+  const switching = xdrive ?? (await folder.present(unit) && await folder.chosen(unit, XDRIVE) === '1');
+  if (switching) {
+    report('Checking that the car takes the xDrive switch', 0, FILES.length + 3);
+    await checkCar(unit, payload.files[XDRIVE_PROGRAMS[0]]);
+  }
+  const names = switching ? [...XDRIVE_PROGRAMS, ...FILES] : FILES;
+  const steps = names.length + 3;
   if (!await folder.present(unit)) await unit.run(`mkdir -p '${FOLDER}'`);
   await folder.regularFiles(unit);
   // without these two iDrive leaves the folder alone, so a copy cut short is never loaded
@@ -36,13 +44,14 @@ async function install(unit, payload, report = () => {}, cylinders = 4, language
   await unit.run(`chmod 0755 '${FOLDER}'`);
   const files = filesFor(payload, cylinders, language ?? await folder.chosen(unit, LANGUAGE),
     car ?? await folder.chosen(unit, CAR), plate === undefined ? read(await unit.text(at(PLATE))) : checked(plate),
-    fitted ?? (await folder.chosen(unit, FILTER) !== '0'), sensor);
+    fitted ?? (await folder.chosen(unit, FILTER) !== '0'), sensor, switching);
   for (const name of PACKS) await unit.remove(at(name));
-  for (const [index, name] of FILES.entries()) {
+  if (!switching) for (const name of XDRIVE_PROGRAMS) await unit.remove(at(name));
+  for (const [index, name] of names.entries()) {
     report('Copying ' + name, index + 1, steps);
     await unit.write(at(name), files[name], PROGRAMS.includes(name) ? '0755' : '0644');
   }
-  report('Activating', FILES.length + 1, steps);
+  report('Activating', names.length + 1, steps);
   // a new library proves itself again from the next start
   for (const name of ['proven', 'displayed', 'active', 'disabled', 'attempt']) {
     await unit.remove(at(name));

@@ -14,4 +14,7 @@
 #define RAM3_DPF_FAULTS "/fs/ram3/dpf-faults"
 #define RAM3_DPF_CLEAR "/fs/ram3/dpf-clear"
 #define RAM3_DPF_RESTART "/fs/ram3/dpf-restart"
+#define RAM3_DPF_XDRIVE_ASK "/fs/ram3/dpf-xdrive-ask"
+#define RAM3_DPF_XDRIVE "/fs/ram3/dpf-xdrive"
+#define RAM3_DPF_XDRIVE_LOG "/fs/ram3/dpf-xdrive.log"
 #endif

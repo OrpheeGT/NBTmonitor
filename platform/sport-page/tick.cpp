@@ -62,6 +62,9 @@ bool Page::update(uint64_t now) {
     now = page_runtime::now_ms();
     if (!now) return false;
     if (picked_) reportDraw(now);
+    // before the first panel the first start serves whatever was asked for
+    const char* again = screen_.relaunch();
+    if (again && firstShown_ && launch(again) < 1) note("app program unavailable");
     // the proof runs from the first shown panel, so a drive with steady values still completes it
     if (!firstShown_) {
         firstShown_ = now;

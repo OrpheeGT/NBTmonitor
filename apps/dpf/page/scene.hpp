@@ -17,9 +17,11 @@ struct Scene {
     unsigned dialog;
     unsigned cylinders;  // of the engine, as the driver set it
     bool sensor;         // the engine has an oil pressure sensor: an N57 has none
+    unsigned xdrive;     // what the button of the xDrive switch shows, 0 on a car without the switch
+    unsigned xline;      // what the line under it says, 0 for nothing
     int swing[car_openings];  // the step each part is seen at while it swings, below 0 as the car says it
     Scene() : doors(0), lights(false), hood(false), boot(false), cabin(false), turns(0), dialog(no_dialog),
-              cylinders(4), sensor(true) {
+              cylinders(4), sensor(true), xdrive(0), xline(0) {
         for (unsigned i = 0; i < car_openings; ++i) swing[i] = -1;
     }
     // the step a part is seen at: 0 shut, swing_steps wide open
@@ -84,6 +86,10 @@ inline void welcome_images(unsigned* ids, const Values& v, const Scene& scene) {
         ? car_far_doors + (swing_steps + 1) * far_front + far_rear - 1 : unsigned(corr_blank);
     const unsigned lid = boot == swing_steps && scene.lights ? unsigned(swing_steps) : boot - 1;
     ids[corr_cells + boot_box - backdrop] = boot ? car_boot + lid : unsigned(corr_blank);
+    if (scene.xdrive) ids[button_cell - backdrop] = xdrive_pill + scene.xdrive - 1;
+    // the drawing shows the rear axle lit; with four wheels driven the front one too
+    if (scene.xdrive == pill_on) ids[corr_cells + drive_box - backdrop] = car_drive_front;
+    if (scene.xline) ids[line_cell - backdrop] = xdrive_lines + scene.xline - 1;
     ids[0] = welcome_backdrop + (scene.lights ? 1 : 0);
     ids[split_backdrop - backdrop] = welcome_split;
 }

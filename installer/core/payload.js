@@ -5,11 +5,13 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { BUILT, CYLINDERS, SENSOR, N57_PACKS, IMAGES, TEXTS, PACKS, LANGUAGES, LANGUAGE, CAR, CARS, CAR_PACKS,
-  NOFILTER_PACKS, PLATE, FILTER, LIBRARY } = require('./app');
+  NOFILTER_PACKS, PLATE, FILTER, XDRIVE, XDRIVE_PROGRAMS, XDRIVE_PACKS, DRIVE_PACKS, XDRIVE_PANELS,
+  LIBRARY } = require('./app');
 const { symbolsOf } = require('./elf');
 const { UserError } = require('./errors');
 const { withoutButton, withoutWords } = require('./filter');
 const { stamped, written } = require('./stamp');
+const { switched } = require('./xdrive');
 const { laidOver } = require('./zip');
 
 const SYMBOLS = 'symbols.txt';
@@ -55,8 +57,9 @@ async function loadPayload(folder) {
 }
 
 // what goes on the head unit for an engine (an N57 is six cylinders without the sensor), in one language, with one
-// car, with a number or name on it or none, and with the page of the particulate filter unless the car has none
-function filesFor(payload, cylinders, language, car, plate = null, fitted = true, sensor = true) {
+// car, with a number or name on it or none, with the page of the particulate filter unless the car has none, and with
+// the xDrive switch if it was picked
+function filesFor(payload, cylinders, language, car, plate = null, fitted = true, sensor = true, xdrive = false) {
   const six = cylinders === 6;
   const n57 = six && !sensor;
   const used = LANGUAGES.includes(language) ? language : 'en';
@@ -72,12 +75,15 @@ function filesFor(payload, cylinders, language, car, plate = null, fitted = true
     drawn = withoutWords(files, drawn, used, chosen);
     files['Dpf.xml'] = withoutButton(files['Dpf.xml']);
   }
+  if (xdrive) drawn = switched(drawn, files, used, chosen);
+  files[XDRIVE] = Buffer.from(xdrive ? '1\n' : '0\n');
   files[IMAGES] = plate ? stamped(drawn, chosen, plate.mask) : drawn;
   files[PLATE] = written(plate);
   files[FILTER] = Buffer.from(fitted ? '1\n' : '0\n');
   files[TEXTS] = files[`texts-${used}.zip`];
   const sixes = LANGUAGES.map(code => `images-${code}-6.zip`);
-  const packs = [...PACKS, ...sixes, ...CAR_PACKS, ...NOFILTER_PACKS, ...N57_PACKS];
+  const packs = [...PACKS, ...sixes, ...CAR_PACKS, ...NOFILTER_PACKS, ...N57_PACKS, ...XDRIVE_PACKS,
+    ...DRIVE_PACKS, ...XDRIVE_PANELS, ...(xdrive ? [] : XDRIVE_PROGRAMS)];
   for (const name of packs) delete files[name];
   return files;
 }

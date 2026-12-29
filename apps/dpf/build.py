@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build the DPF page and its two QNX programs
+# build the DPF page and its QNX programs, and the two of NBTxDrive
 import argparse
 import os
 from pathlib import Path
@@ -22,7 +22,10 @@ import qnx_toolchain as qnx
 from elf_symbols import HMI_LIBS, dynamic_symbols
 from idrive_page import build_library, write_symbols
 
-PROGRAMS = ("nbt_sport", "nbt_dpf")
+# the check and the switch of NBTxDrive: built from its sources as they are, under its own license
+XDRIVE = ROOT / "third_party/nbtxdrive"
+XDRIVE_PROGRAMS = ("nbt_xdrive_check", "nbt_xdrive_switch")
+PROGRAMS = ("nbt_sport", "nbt_dpf", *XDRIVE_PROGRAMS)
 # what a text with any letter needs from the framework libraries; without it the page writes plain strings
 WIDE_TEXT = {"_ZN3bmw9PluginApp11updateModelEjRKNS_11BasicStringItEE", "_ZN3bmw11BasicStringItEC1EPKt",
              "_ZN3bmw11BasicStringItED1Ev"}
@@ -79,12 +82,28 @@ def dpf_program(binary):
     subprocess.run(command, cwd=binary.parent, check=True)
 
 
+# with the options NBTxDrive builds them with, each a program of its own
+def xdrive_programs(stage, folder):
+    source, include = XDRIVE / "src/diagnostics", folder / "xdrive"
+    include.mkdir(exist_ok=True)
+    version = (XDRIVE / "installer/version.txt").read_text(encoding="ascii").strip()
+    (include / "build_version.hpp").write_text(f'#define NBTXDRIVE_VERSION "{version}"\n', encoding="ascii")
+    flags = [qnx.tool("qcc"), "-V4.4.2,gcc_ntox86", "-lang-c++", "-Os", "-Wall", "-Wextra", "-s",
+             "-DNBTXDRIVE_USE_BUILD_VERSION=1", "-I" + include.as_posix(), "-I" + (source / "ref").as_posix()]
+    shared = [(source / "ref" / name).as_posix() for name in ("most/client.cpp", "dsi_client.cpp")]
+    for name in XDRIVE_PROGRAMS:
+        command = [*flags, (source / f"{name}.cpp").as_posix(), *shared, "-o", (stage / name).as_posix()]
+        subprocess.run(command, cwd=include, check=True)
+    shutil.rmtree(include)
+
+
 def package(stage, folder):
     payload = folder / "payload"
     payload.mkdir(exist_ok=True)
     with ZipFile(folder / f"{NAME}.zip", "w") as archive:
         for path in sorted(stage.iterdir()):
-            picked = path.name.endswith("-6.zip") or path.name.startswith(("car-", "nofilter-", "n57-"))
+            picked = path.name.endswith("-6.zip") or path.name.startswith(("car-", "nofilter-", "n57-", "xdrive",
+                                                                           "nbt_xdrive_"))
             if path.name != "symbols.txt" and not picked:  # what the setup picks from is not in the plain archive
                 info = ZipInfo(f"{NAME}/" + path.name)
                 info.create_system = 3
@@ -113,6 +132,7 @@ def main():
         page(args, stage)
         shutil.copyfile(OUT / "reader/nbt_sport", stage / "nbt_sport")
         dpf_program(stage / "nbt_dpf")
+        xdrive_programs(stage, folder)
         shutil.copyfile(HERE / "dids.cfg", stage / "dids.cfg")
         package(stage, folder)
     print(folder / f"{NAME}.zip")

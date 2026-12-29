@@ -60,6 +60,12 @@ pick from, here with HUCRAFT on the plate:
 
 ![The fifteen cars to pick from](docs/images/screens/cars.jpg)
 
+**xDrive cars only:** if you tick **xDrive** in the installer, the words on the left give way to an **xDrive ON/OFF**
+switch. The installer checks the car first and refuses one the check does not know. Switching is done only with the car
+standing still, the engine running and the gearbox in P, after a second press of the HU button. It uses the check and
+switch of [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha, with the author's agreement. It is
+experimental: a stability warning has been reported with xDrive off.
+
 ### Particulate filter (DPF)
 
 The honeycomb in the filter fills up with the soot load and changes colour. It pulses during a regeneration.
@@ -152,6 +158,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
   tried in a car.
 - What version 1.5.1 adds, the gearbox oil temperature (on the Gearbox page, on an N57 on the Engine page) and the
   engine load on an N57's Engine page, has not been tried in a car.
+- What version 1.6 adds, the **xDrive ON/OFF** switch, has not been tried in a car. The cars its check knows are
+  listed in [third_party/nbtxdrive](third_party/nbtxdrive/src/diagnostics/compatibility.hpp).
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 

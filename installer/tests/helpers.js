@@ -87,7 +87,19 @@ function images(name, stamp) {
   const car = { '55004.png': picture(made), '55005.png': picture('lit ' + made) };
   if (name.startsWith('nofilter-')) return zip(car);
   if (name.startsWith('n57-')) return zip({ '55400.png': made, '55401.png': 'split ' + made, '55415.png': made });
-  return zip(name.startsWith('car-') ? { ...car, '55920.png': made } : { ...car, '55100.png': 'digits ' + made });
+  if (name.startsWith('car-')) return zip({ ...car, '55920.png': made });
+  return zip({ ...car, '55006.png': picture('split ' + made), '55100.png': 'digits ' + made });
+}
+
+// the check of NBTxDrive as a script that says what it found about the car, nothing for an empty verdict
+function carCheck(verdict, stamp) {
+  const said = verdict ? `echo 'XDRIVE STATUS ${verdict}'\n` : '';
+  return Buffer.from(`#!/bin/sh\n# build ${stamp}\n${said}`);
+}
+
+// the panel of the xDrive switch: a small picture of one colour of its own
+function panel() {
+  return encode({ width: 40, height: 20, palette: [[1, 2, 3, 255]], pixels: Buffer.alloc(40 * 20) });
 }
 
 // the page's description with three buttons of its toolbar, the second one for the filter's page
@@ -96,13 +108,19 @@ function description(stamp) {
   return Buffer.from(`<toolbarComponents>\n${buttons.join('')}</toolbarComponents>\n<!-- ${stamp} -->\n`);
 }
 
-async function fakeBuild(folder, { stamp = 'one' } = {}) {
+async function fakeBuild(folder, { stamp = 'one', verdict = 'Verified' } = {}) {
   await fs.mkdir(folder, { recursive: true });
   const sums = {};
   for (const name of [...BUILT, 'symbols.txt']) {
     let data = Buffer.from(`${name} of build ${stamp}\n`.repeat(40));
     if (/^(images|car|nofilter|n57)-.*\.zip$/.test(name)) data = images(name, stamp);
     if (name === 'Dpf.xml') data = description(stamp);
+    if (name === 'nbt_xdrive_check') data = carCheck(verdict, stamp);
+    if (/^xdrive-[a-z]{2}\.zip$/.test(name)) {
+      data = zip({ '55050.png': `button of build ${stamp}`, '55980.png': 'blank' });
+    }
+    if (name.startsWith('drive-')) data = zip({ '55980.png': 'drivetrain' });
+    if (name.startsWith('xdrive-panel-')) data = panel();
     if (name === LIBRARY) data = elf(['pluginAppInfo'], ['app_call', 'core_call', 'memcpy']);
     if (name === 'symbols.txt') data = Buffer.from('libAppFramework.A.so app_call\n' +
       'libCoreFramework.A.so core_call\nlibc.so.3 memcpy\n');

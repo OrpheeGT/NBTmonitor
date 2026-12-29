@@ -103,7 +103,7 @@ test('only the pictures of the car picked in the setup go on the head unit, and 
   await install(unit, payload, undefined, 6, 'de', 'f30');
   assert.equal(String(await kept(CAR)), 'f30\n');
   const images = await unpacked();
-  assert.deepEqual([...images.keys()], ['55004.png', '55005.png', '55100.png', '55920.png']);
+  assert.deepEqual([...images.keys()], ['55004.png', '55005.png', '55006.png', '55100.png', '55920.png']);
   assert.deepEqual(images.get('55004.png'), own('car-f30-de.zip').get('55004.png').data);
   assert.deepEqual(images.get('55100.png'), own('images-de-6.zip').get('55100.png').data);
   for (const name of CAR_PACKS) assert.equal(await there(fake.path(at(name))), false, name);

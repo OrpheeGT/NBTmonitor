@@ -20,4 +20,10 @@
 #ifndef DPF_FILTER
 #define DPF_FILTER DPF_HOME "/filter"  // 0 when the setup was told there is none
 #endif
+#ifndef DPF_XDRIVE
+#define DPF_XDRIVE DPF_HOME "/xdrive"  // 1 when the setup put the xDrive switch on
+#endif
+// the two programs of NBTxDrive, third_party/nbtxdrive
+#define DPF_XDRIVE_CHECK DPF_HOME "/nbt_xdrive_check"
+#define DPF_XDRIVE_SWITCH DPF_HOME "/nbt_xdrive_switch"
 #endif
