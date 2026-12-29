@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the dids.cfg that ships with the app says exactly what the reader's built-in table says
 #include "apps/dpf/reader/profile.hpp"
+#include "apps/dpf/reader/reading.hpp"
 #include <assert.h>
 #include <stdio.h>
 
@@ -34,6 +35,17 @@ void testAlternates() {
     }
 }
 
+// charging reads as plus and discharging as minus: the sensor's figure the other way round
+void testCurrentSign() {
+    const Table defaults;
+    const Spec& spec = defaults.at[dpf::current];
+    const uint8_t charging[2] = {0x08, 0x98}, parked[2] = {0x0A, 0x28};  // the sensor says -24 A and 8 A
+    assert(convert(spec, charging) == 24 && convert(spec, parked) == -8);
+    Table turned, none;
+    assert(loads("current 4286 2 0 -0.08 200\n", turned) && turned.at[dpf::current].mul == spec.mul);
+    assert(!loads("current 4286 2 0 0 200\n", none));
+}
+
 int main(int argc, char** argv) {
     assert(argc == 2);
     const Table defaults;
@@ -51,6 +63,7 @@ int main(int argc, char** argv) {
         assert(a.mul == b.mul && a.add == b.add && a.low == b.low && a.high == b.high);
     }
     testAlternates();
+    testCurrentSign();
     puts("DPF dids.cfg matches the built-in table");
     return 0;
 }

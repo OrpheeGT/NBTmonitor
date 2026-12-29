@@ -85,7 +85,8 @@ struct Table {
             // battery: voltages in tenths of a volt
             {"voltage", 0x428D, 2, false, 0.0025, 60, 0, 200, {0, 0}},
             {"voltage_dde", 0x4200, 2, false, 0.00389105, 0, 0, 200, {0, 0}},
-            {"current", 0x4286, 2, false, 0.08, -200, -200, 1000, {0, 0}},
+            // the battery sensor counts discharge as plus: turned round, so that charging is plus
+            {"current", 0x4286, 2, false, -0.08, 200, -1000, 200, {0, 0}},
             {"battery_temp", 0x428C, 2, false, 0.00923705, -50, -40, 120, {0, 0}},
             {"alternator", 0x4290, 1, false, 1, 0, 0, 255, {0, 0}},
             {"outside_temp", 0x50A6, 2, false, 0.1, -273.14, -50, 70, {0, 0}},

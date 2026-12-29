@@ -50,7 +50,8 @@ inline bool parse_fields(char** fields, unsigned count, Spec& spec) {
     if (count != 6 || !hex_ids(fields[1], ids) || !real(fields[3], 0, 1, sign)) return false;
     const unsigned width = (unsigned)atoi(fields[2]);
     if ((width != 1 && width != 2 && width != 4) || strlen(fields[2]) != 1) return false;
-    if (!real(fields[4], 0.000001, 1000, spec.mul) || !real(fields[5], -100000, 100000, spec.add)) return false;
+    if (!real(fields[4], -1000, 1000, spec.mul) || !real(fields[5], -100000, 100000, spec.add)) return false;
+    if (spec.mul > -0.000001 && spec.mul < 0.000001) return false;  // a factor may turn a sign round, not erase it
     spec.did = ids[0];
     spec.spare[0] = ids[1];
     spec.spare[1] = ids[2];

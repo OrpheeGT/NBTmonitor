@@ -207,7 +207,7 @@ value starts empty.
 | Engine | oil temperature, °C | coolant and fuel temperature, engine speed | oil pressure and its target (on an N57 gearbox oil temperature and engine load), oil level |
 | Turbo | boost, bar | boost target, turbo speed, air mass | intake and charge air temperature, ambient pressure |
 | Injection | four or six cylinder corrections, mg | injected quantity, l/h, rail pressure | fuel temperature, l/100km, rail target |
-| Battery | state of charge, % | voltage, battery temperature, current | alternator current, DDE voltage, outside temperature |
+| Battery | state of charge, % | voltage, battery temperature, current (plus charging, minus discharging) | alternator current, DDE voltage, outside temperature |
 
 The oil temperature is the figure the engine control unit sends to the instrument cluster (`22 428E`). Its own filtered
 figure (`4517`) reads lower than the cluster's.
@@ -374,7 +374,7 @@ was read, and each refusal of a list once. The one-time survey of all identifier
 in the reader, so it does not take time from the values on screen.
 
 A line of `dids.cfg` is `name did[/did[/did]] width signed mul add`, up to three identifiers, each four hexadecimal
-digits at most; `name off` leaves a value out. A line that does not parse stops the reader, so the page never shows values
+digits at most; `name off` leaves a value out, and a negative `mul` turns a sign round. A line that does not parse stops the reader, so the page never shows values
 it could not scale. Edit the file on the head unit (or before building) instead of changing code.
 
 The scales are those of the data descriptions. The page keeps soot, ash and the fuel and time values in tenths. The oldest
