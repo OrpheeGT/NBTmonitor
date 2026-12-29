@@ -8,6 +8,17 @@ No tablet and no OBD dongle left in the car: the pages live under **MENU → Veh
 
 TikTok: [@hucraftro](https://www.tiktok.com/@hucraftro)
 
+## New in 1.6: xDrive ON/OFF
+
+For cars with **xDrive**: tick it in the installer and the Welcome page gets an **ON / OFF** switch. On the F10 the
+drawing shows what is driven: all four wheels with ON, the rear ones with OFF.
+
+![xDrive ON and OFF on the Welcome page of an F10](docs/images/screens/welcome-xdrive.png)
+
+Switching is done only with the car standing still, the engine running and the gearbox in P, after a second press of
+the HU button. It uses [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha. It is experimental: a stability
+warning has been reported with xDrive off.
+
 ## Download
 
 The [Releases](https://github.com/hu-craft1/NBTmonitor/releases) page has, for each version:
@@ -81,7 +92,10 @@ Statistics.
 
 ![The Welcome page with and without the filter](docs/images/screens/hide-dpf.png)
 
-![DPF](docs/images/screens/dpf.png)
+Under the six cards of the DPF page stand the kilometres the filter has left, as the engine control unit reckons them,
+and the kilometres it has done since it was replaced.
+
+![DPF](docs/images/screens/dpf-distance.png)
 
 | Regenerating | Statistics |
 |---|---|
@@ -110,6 +124,8 @@ engines, the B57 too, keep the oil pressure.
 The **N47** has a pressure **switch** in place of the sensor. Installed for it, the Engine page shows **OK**, or
 **LOW** in red (in the language of the screen), as the switch says while the engine runs, a dash while it stands, and
 the **engine load** in place of the pressure's target.
+
+![Engine of an N47, with the oil pressure OK and LOW](docs/images/screens/engine-n47.png)
 
 ### Gearbox and fault codes
 
@@ -199,8 +215,8 @@ A newer version is installed the same way, over the old one: there is no need to
 
 ![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer-steps.png)
 
-At **Install** you choose the car, the engine, the language of the car's screen, the number or name on the car and
-whether to hide the DPF page:
+At **Install** you choose the car, the engine, the language of the car's screen, the number or name on the car,
+whether to hide the DPF page and, for an xDrive car, the switch:
 
 ![The Install step of the installer](docs/images/installer-car.png)
 
@@ -239,6 +255,9 @@ npm run dist
 
 **xDrive ON/OFF:** [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by [SFGtoha](https://github.com/SFGtoha), used
 with the author's agreement.
+
+**Reports and ideas:** [4ntaury](https://github.com/4ntaury), for the N47 report and the DPF filter's kilometres
+([#12](https://github.com/hu-craft1/NBTmonitor/issues/12), [#14](https://github.com/hu-craft1/NBTmonitor/issues/14)).
 
 ## Warning
 
