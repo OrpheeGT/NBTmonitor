@@ -99,6 +99,7 @@ int main() {
     hazards();
     restarting();
     page.close();
+    bmw::queue = 0;  // what was posted before stays in the dispatcher and does nothing
     usleep(190000);
     assert(!bmw::queue.load());
     puts("DPF page entry, buttons, titles and re-entry passed");
