@@ -37,6 +37,8 @@ def check_settings(tree):
     opens = [b.get("action") for b in tree.findall(".//hmiState[@id='920']/components/button")]
     assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens] == ["903", "960"]
     assert tree.find(".//popupHmiState[@id='970']") is not None and tree.find(".//popupEvent[@target='970']") is not None
+    # no popup may cover a camera or a call: iDrive ranks 1 to 13 over the side camera, 14 level with a call
+    assert [e.get("priority") for e in tree.findall(".//popupEvent")] == ["16", "16"]
     # the restart is asked for once more before the page is told
     confirm = tree.find(".//hmiState[@id='960']")
     assert confirm.get("parentId") == "920" and [b.get("action") for b in confirm.findall("components/button")] == ["952"]
