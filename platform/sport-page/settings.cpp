@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the Option menu's settings: radio buttons for the choices of the screen, and the restart of the head unit
 #include "platform/sport-page/page.hpp"
-#include "platform/sport-page/launch.hpp"
 
 namespace sport_page {
 void Page::configureSettings() {
@@ -33,11 +32,11 @@ bool Page::askRestart(void* object, const bmw::Parcel&) {
         unlink(files.active);
         page_guard::sync_directory(files.guard.directory);
         p.screen_.restart();
+        p.startProgram(p.screen_.program(), page_runtime::now_ms());
     }
     pthread_mutex_unlock(&p.lock_);
     if (!live) return false;
     note("restart asked");
-    if (p.screen_.program() && launch(p.screen_.program()) < 1) note("app program unavailable");
     return true;
 }
 

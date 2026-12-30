@@ -38,12 +38,19 @@ void Watching::run() {
     pthread_mutex_lock(&page_.lock_);
     const bool shown = page_.shown_ && page_.started_;
     const Message* message = page_.screen_.watch(now, shown, rpm_ >= running_rpm, start);
+    if (start) page_.startProgram(page_.screen_.program(), now);
     pthread_mutex_unlock(&page_.lock_);
-    const char* program = page_.screen_.program();
-    if (start && program && launch(program) < 1) note("app program unavailable");
     show(message);
     popup_.step(now);
     clock_.arm(SPORT_WATCH_MS, 0);
+}
+
+// one that still runs sees the page's demand by itself; beside: a request needs one of its own
+void Page::startProgram(const char* program, uint64_t now, bool beside) {
+    if (!program || (!beside && alive(program_.pid))) return;
+    program_.pid = launch(program);
+    program_.started(now);
+    if (program_.pid < 1) note("app program unavailable");
 }
 
 void Watching::show(const Message* message) {

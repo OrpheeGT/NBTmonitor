@@ -27,7 +27,8 @@ there what covers most of the page, so that a page picked shows with the first w
 use are cleared before any image. The log line `page drawn N ms after the press, M images` gives the time of a turn.
 
 Return the path of a short program from `program()` to have the page start it once per visit, after the first panel.
-Its messages go to the reader log. Name it in `installer/core/app.js` and `tools/build/build.py`, so the installer copies it.
+While `reads()` is false on the open page, a program that ended is started again: after 15 s, then at most once a
+minute. Its messages go to the reader log. Name it in `installer/core/app.js` and `tools/build/build.py`, so the installer copies it.
 
 Return pointers to stable `Feed` entries from `feed(i)`, starting at zero and ending at null or eight entries.
 Use distinct additional property names. For example, `{"sensors.fuel", 700, 900, true}` requests 700 ms
