@@ -29,7 +29,7 @@ static const FaultName short_names_fr[] = {
     {0x24BD00, "Injecteur 3: correction trop forte"}, {0x24BE00, "Injecteur 6: correction trop forte"},
     {0x24BF00, "Injecteur 2: correction trop forte"}, {0x24C000, "Injecteur 4: correction trop forte"},
     {0x24C100, "Injecteur 1: correction trop faible"}, {0x24C300, "Injecteur 3: correction trop faible"},
-    {0x24C400, "Injecteur 4: correction trop faible"}, {0x24C500, "Injecteur 2: correction trop faible"},
+    {0x24C400, "Injecteur 6: correction trop faible"}, {0x24C500, "Injecteur 2: correction trop faible"},
     {0x24CE00, "Débitmètre: mesure trop haute"}, {0x24CF00, "Débitmètre: mesure trop basse"},
     {0x250100, "Vanne de débit: circuit ouvert"}, {0x250500, "Régulateur rampe: circuit ouvert"},
     {0x251300, "Papillon: circuit ouvert"}, {0x253400, "Volets d'admission: mal placés"},

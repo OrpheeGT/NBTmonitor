@@ -29,7 +29,7 @@ static const FaultName short_names_ro[] = {
     {0x24BD00, "Injector 3: corecţie prea mare"}, {0x24BE00, "Injector 6: corecţie prea mare"},
     {0x24BF00, "Injector 2: corecţie prea mare"}, {0x24C000, "Injector 4: corecţie prea mare"},
     {0x24C100, "Injector 1: corecţie prea mică"}, {0x24C300, "Injector 3: corecţie prea mică"},
-    {0x24C400, "Injector 4: corecţie prea mică"}, {0x24C500, "Injector 2: corecţie prea mică"},
+    {0x24C400, "Injector 6: corecţie prea mică"}, {0x24C500, "Injector 2: corecţie prea mică"},
     {0x24CE00, "Debitmetru aer: citeşte prea mult"}, {0x24CF00, "Debitmetru aer: citeşte prea puţin"},
     {0x250100, "Supapă dozare motorină: întreruptă"}, {0x250500, "Supapă presiune rampă: întreruptă"},
     {0x251300, "Clapetă acceleraţie: întreruptă"}, {0x253400, "Clapete admisie: poziţie greşită"},

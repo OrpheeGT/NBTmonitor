@@ -27,7 +27,7 @@ static const FaultName short_names_de[] = {
     {0x24BC00, "Injektor 5: Korrektur zu hoch"}, {0x24BD00, "Injektor 3: Korrektur zu hoch"},
     {0x24BE00, "Injektor 6: Korrektur zu hoch"}, {0x24BF00, "Injektor 2: Korrektur zu hoch"},
     {0x24C000, "Injektor 4: Korrektur zu hoch"}, {0x24C100, "Injektor 1: Korrektur zu niedrig"},
-    {0x24C300, "Injektor 3: Korrektur zu niedrig"}, {0x24C400, "Injektor 4: Korrektur zu niedrig"},
+    {0x24C300, "Injektor 3: Korrektur zu niedrig"}, {0x24C400, "Injektor 6: Korrektur zu niedrig"},
     {0x24C500, "Injektor 2: Korrektur zu niedrig"}, {0x24CE00, "Luftmassenmesser zeigt zu viel"},
     {0x24CF00, "Luftmassenmesser zeigt zu wenig"}, {0x250100, "Mengenventil: Unterbrechung"},
     {0x250500, "Raildruckventil: Unterbrechung"}, {0x251300, "Drosselklappe: Unterbrechung"},
