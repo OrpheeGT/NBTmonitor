@@ -34,6 +34,7 @@ void Transport::registry(uint32_t id, const uint8_t* bytes, uint32_t size, void*
 void Transport::link(most::LinkState state, void* self) {
     Transport& t = *static_cast<Transport*>(self);
     Guard guard(t.lock_);
+    fprintf(stderr, "nbt_dpf link %s\n", most::linkStateName(state));
     if (state == most::kRegistering && !t.up_) return;
     if (state != most::kUp || t.up_) { t.session_.fail(kLink, "link-state"); return; }
     t.up_ = true;

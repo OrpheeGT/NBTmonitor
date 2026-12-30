@@ -91,13 +91,15 @@ int main(int argc, char**) {
     if (oil == dpf::oil_none) table.noOilSensor();
     if (oil == dpf::oil_switch) table.oilSwitch();
     if (!lockReader(kLockWaitMs)) { fprintf(stderr, "nbt_dpf reader lock unavailable\n"); return kLocked; }
-    fputs("nbt_dpf start build=31\n", stderr);
+    fputs("nbt_dpf start build=32\n", stderr);
     // the survey of further values was read on the car: it stays off, so it costs no requests
     static Transport tunnel(table, false);
     serveXdrive();  // before the tunnel: two programs must not ask the car at once
     Status status = clearSamples() ? run(tunnel, table) : kLocal;
     stopping = 1;
     if (!clearSamples()) status = kLocal;
+    // a process held in a MOST call that never returns would keep the lock; not while a send of its own may be out
+    if (status != kExchange) close(open(RAM3_DPF_LOCK, O_WRONLY));
     fprintf(stderr, "nbt_dpf exit=%d\n", int(status));
     // DSI retains callbacks until process exit
     _exit(status);
