@@ -50,9 +50,10 @@ inline std::vector<uint8_t> reply(const Spec& spec, unsigned long raw) {
         add(uds, raw, spec.width);
         return wrap(spec.did, uds);
     }
+    const bool stable = address(spec.did) == kDscEcu;  // its blocks have other numbers, and the low byte first
     add(uds, 0x1A2B3C4D, 4);
-    add(uds, (spec.did & 0xFFFF) - 0xDCD5, 1);
-    add(uds, raw, 2);
+    add(uds, (spec.did & 0xFFFF) - (stable ? 0xDC98 : 0xDCD5), 1);
+    add(uds, stable ? ((raw & 0xFF) << 8) | (raw >> 8) : raw, 2);
     add(uds, 21, 1);
     add(uds, 2400, 2);
     return wrap(spec.did, uds);

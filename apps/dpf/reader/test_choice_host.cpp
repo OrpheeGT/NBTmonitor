@@ -74,6 +74,19 @@ void testLate() {
     assert(s.take(out, 2060) && out.at[dpf::soot].value == 284 && s.event().choice == 2);
 }
 
+// the engine load is asked under three identifiers in turn, and the one it answers says nothing of the car's family
+void testLoad() {
+    Table table = direct();
+    table.noOilSensor();
+    const Spec &load = table.at[dpf::oil_target], &soot = table.at[dpf::soot];
+    Choice choice;
+    assert(load.choices() == 3 && load.choice(1) == 0x5204 && load.choice(2) == 0x0004);
+    assert(choice.refuse(load, dpf::oil_target) && choice.refuse(load, dpf::oil_target));
+    assert(load.choice(choice.index(load, dpf::oil_target)) == 0x0004);
+    choice.answer(load, dpf::oil_target);
+    assert(soot.choice(choice.index(soot, dpf::soot)) == 0x44BE);
+}
+
 // a value that answered once and is then refused is given up, not asked under another identifier
 void testSettled() {
     Table table = direct();
@@ -130,6 +143,7 @@ int main() {
     testMissing();
     testLate();
     testSettled();
+    testLoad();
     testCharge();
     puts("DPF reader identifier choice checks passed");
 }

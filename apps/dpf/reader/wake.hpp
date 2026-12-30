@@ -12,7 +12,7 @@ enum { kReadFaults = 0x20000, kClearFaults = 0x30000 };
 // second one's kind is one more), then read under their own identifiers
 enum { kListId = 0xF302, kEmptyList = 0x40000 | kListId, kAddList = 0x50000 };
 enum { kRead = 0, kSession = 1, kFaultList = 2, kClear = 3, kEmpty = 4, kAdd = 5 };
-enum { kEngineEcu = 0x12, kGearEcu = 0x18, kTyreEcu = 0x20, kBodyEcu = 0x72 };
+enum { kEngineEcu = 0x12, kGearEcu = 0x18, kTyreEcu = 0x20, kDscEcu = 0x29, kBodyEcu = 0x72 };
 inline unsigned kind(unsigned did) { return (did >> 16) & 0xFF; }
 inline unsigned address(unsigned did) { return did >> 24 ? did >> 24 : unsigned(kEngineEcu); }
 

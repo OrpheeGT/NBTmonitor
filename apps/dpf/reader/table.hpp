@@ -29,6 +29,7 @@ struct Table {
     bool list;  // the engine pages' values are read through the unit's list under F302
     dpf::mask_t alone;  // those that never go into a list
     static unsigned tyres(unsigned did) { return (unsigned(kTyreEcu) << 24) | did; }
+    static unsigned stability(unsigned did) { return (unsigned(kDscEcu) << 24) | did; }
     static unsigned body(unsigned did) { return (unsigned(kBodyEcu) << 24) | did; }
     static unsigned gears(unsigned did) { return (unsigned(kGearEcu) << 24) | did; }
 
@@ -93,11 +94,11 @@ struct Table {
             {"alternator", 0x4290, 1, false, 1, 0, 0, 255, {0, 0}},
             {"outside_temp", 0x50A6, 2, false, 0.1, -273.14, -50, 70, {0, 0}},
             {"battery_soc", 0x43C2, 1, false, 1, -127, 0, 100, {kChargeDid, 0}},
-            // the four wheel blocks of the tyre pressure unit, pressures in tenths of a bar
-            {"tyre_1", tyres(0xDCD5), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},
-            {"tyre_2", tyres(0xDCD6), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},
-            {"tyre_3", tyres(0xDCD7), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},
-            {"tyre_4", tyres(0xDCD8), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},
+            // the four wheel blocks in tenths of a bar: the tyre pressure unit's, or the stability control's without it
+            {"tyre_1", tyres(0xDCD5), kTyreBytes, false, 1, 0, 0, 45, {stability(0xDC98), 0}},
+            {"tyre_2", tyres(0xDCD6), kTyreBytes, false, 1, 0, 0, 45, {stability(0xDC99), 0}},
+            {"tyre_3", tyres(0xDCD7), kTyreBytes, false, 1, 0, 0, 45, {stability(0xDC9A), 0}},
+            {"tyre_4", tyres(0xDCD8), kTyreBytes, false, 1, 0, 0, 45, {stability(0xDC9B), 0}},
             // the gearbox: one reply holds clutches A to E, so only the line of clutch A is asked
             {"fill_a", gears(0x413A), kClutchBytes, true, 1, 0, -32768, 32767, {0, 0}},
             {"rapid_a", gears(0x4140), kClutchBytes, true, 1, 0, -32768, 32767, {0, 0}},
@@ -115,9 +116,10 @@ struct Table {
         for (unsigned i = 0; i < dpf::metric_count; ++i) at[i] = defaults[i];
     }
 
-    // without an oil pressure sensor the place of the pressure's target carries the engine load in percent
+    // without an oil pressure sensor the place of the pressure's target carries the engine load in percent: the
+    // OBD identifier first, then the two an N47's job files list for the same byte
     void noOilSensor() {
-        const Spec load = {"engine_load", 0xF404, 1, false, 0.39215686, 0, 0, 100, {0, 0}};
+        const Spec load = {"engine_load", 0xF404, 1, false, 0.39215686, 0, 0, 100, {0x5204, 0x0004}};
         at[dpf::oil_target] = load;
     }
 

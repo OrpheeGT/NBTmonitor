@@ -44,7 +44,7 @@ void testSilentTyres() {
     long long time = 1000;
     for (unsigned silent = 0; silent < kTyreTries; time += 3000) {
         assert(s.queue(both, time) && s.begin(both, time));
-        const bool tyre = address(s.spec().did) == kTyreEcu;
+        const bool tyre = address(s.spec().did) != kEngineEcu;  // either unit that may hold the wheels
         const std::vector<uint8_t> frame = reply(table.at[dpf::soot], 1861);
         if (!tyre) s.receive(&frame[0], frame.size(), time + 30);
         s.sent(true, time + 45);

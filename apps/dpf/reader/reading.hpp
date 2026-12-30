@@ -46,11 +46,12 @@ inline Result any(const uint8_t* uds, unsigned count, unsigned did, Reading& out
 // the unit sends absolute millibar: under the first nothing was measured, the air around is the second
 enum { kNoPressure = 500, kAirPressure = 1000 };
 
-// the pressure, the temperature and the set pressure; the value is in tenths of a bar over the air around
+// the pressure, the temperature and the set pressure; the value is in tenths of a bar over the air around. the
+// tyre pressure unit sends the high byte of a figure first, the stability control the low one (BMW's job files)
 inline Result tyre(const uint8_t* data, unsigned size, const Spec& spec, Reading& out) {
     if (size < kTyreBytes) return kShape;
     const unsigned wheel = data[4];
-    out.raw = be16(data + 5);
+    out.raw = address(spec.did) == kDscEcu ? unsigned(data[5]) | (unsigned(data[6]) << 8) : be16(data + 5);
     out.value = out.raw > kAirPressure ? int((out.raw - kAirPressure + 50) / 100) : 0;
     if (wheel > 3 || out.raw < kNoPressure || out.value > spec.high) return kRange;
     out.slot = dpf::tyre_fl + wheel;

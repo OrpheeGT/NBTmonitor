@@ -22,7 +22,7 @@ static const unsigned kSurvey[] = {
     0x4693, 0x4692, 0x4346, 0x44D6,
     // the fault codes; the tyre pressure unit at 0x20 and the stability control at 0x29: session, wheel blocks
     kReadFaults, 0x2000F186, 0x2000DCD9, 0x2000DCD5, 0x2000DCD6, 0x2000DCD7, 0x2000DCD8,
-    0x2900F186, 0x2900DCD5,
+    0x2900F186, 0x2900DC98,
     // the gearbox at 0x18: fill pressures and rapid fill times of clutches A to E, oil temperature
     0x1800413A, 0x18004140, 0x1800DA12};
 enum { kSurveys = sizeof kSurvey / sizeof *kSurvey };

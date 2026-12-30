@@ -40,6 +40,7 @@ inline void Session::skip(long long now_ms, const char* error, const uint8_t* fr
         lamp_.unanswered(now_ms);
     } else if (Rest* unit = resting(metric_)) {
         unit->unanswered(now_ms);
+        choice_.silent(metric_);
     }
 }
 
