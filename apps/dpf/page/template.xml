@@ -17,6 +17,12 @@
       <hmiAction id="923" target="903"/>
       <raAction id="908"/>
       <raAction id="909"/>
+      <hmiAction id="926" target="930"/>
+      <raAction id="931"/>
+      <raAction id="932"/>
+      <hmiAction id="991" target="980"/>
+      <raAction id="981"/>
+      <raAction id="982"/>
       <hmiAction id="948" target="960"/>
       <raAction id="952"/>
     </actions>
@@ -40,6 +46,18 @@
       <raBoolModel id="912"/>
       <textIdModel id="914" textId="91" preinst="false"/>
       <textIdModel id="915" textId="92" preinst="false"/>
+      <textIdModel id="927" textId="94" preinst="false"/>
+      <textIdModel id="928" textId="94" preinst="false"/>
+      <raBoolModel id="935"/>
+      <raBoolModel id="936"/>
+      <textIdModel id="933" textId="95" preinst="false"/>
+      <textIdModel id="934" textId="96" preinst="false"/>
+      <textIdModel id="992" textId="101" preinst="false"/>
+      <textIdModel id="993" textId="101" preinst="false"/>
+      <raBoolModel id="985"/>
+      <raBoolModel id="986"/>
+      <textIdModel id="983" textId="102" preinst="false"/>
+      <textIdModel id="984" textId="103" preinst="false"/>
       <textIdModel id="949" textId="99" preinst="false"/>
       <textIdModel id="950" textId="99" preinst="false"/>
       <textIdModel id="953" textId="100" preinst="false"/>
@@ -47,6 +65,8 @@
     <events>
       <focusEvent id="20" target="10"/>
       <focusEvent id="917" target="903"/>
+      <focusEvent id="939" target="930"/>
+      <focusEvent id="989" target="980"/>
     </events>
     <hmiStates>
       <toolbarHmiState id="10" textModel="4" text="Welcome">
@@ -72,6 +92,8 @@
       <hmiState id="920" parentId="10" textModel="921" text="Settings">
         <components>
           <button id="922" action="923" model="924" text="Animations"/>
+          <button id="925" action="926" model="927" text="Regeneration alert"/>
+          <button id="990" action="991" model="992" text="Quick return (5 min)"/>
           <button id="947" action="948" model="949" text="Reboot"/>
         </components>
       </hmiState>
@@ -79,6 +101,18 @@
         <components>
           <radiobutton id="905" action="908" model="911" textModel="914" text="On"/>
           <radiobutton id="906" action="909" model="912" textModel="915" text="Off"/>
+        </components>
+      </hmiState>
+      <hmiState id="930" parentId="920" textModel="928" text="Regeneration alert">
+        <components>
+          <radiobutton id="937" action="931" model="935" textModel="933" text="On"/>
+          <radiobutton id="938" action="932" model="936" textModel="934" text="Off"/>
+        </components>
+      </hmiState>
+      <hmiState id="980" parentId="920" textModel="993" text="Quick return (5 min)">
+        <components>
+          <radiobutton id="987" action="981" model="985" textModel="983" text="On"/>
+          <radiobutton id="988" action="982" model="986" textModel="984" text="Off"/>
         </components>
       </hmiState>
       <hmiState id="960" parentId="920" textModel="950" text="Reboot">

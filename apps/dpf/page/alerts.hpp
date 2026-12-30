@@ -34,11 +34,12 @@ inline const sport_page::Message& regeneration_message(unsigned language) {
 namespace sport_page {
 class DpfAlerts : public DpfOptions {
 public:
-    // a car without its filter has nothing to tell
-    bool watches() const { return fitted_; }
+    // a car without its filter has nothing to tell, and with the alert switched off nothing is looked at
+    bool watches() const { return fitted_ && !off_[alert]; }
     const Message* watch(uint64_t ms, bool shown, bool running, bool& start) {
         // a shown page reads anyway, so what it reads counts whether or not the car has said its engine runs
-        const bool looking = watch_.step(ms, running || shown);
+        const bool looking = watch_.step(ms, watches() && (running || shown));
+        if (!watches()) return 0;
         // without a page shown a short look asks and reads now and then
         if (!shown) {
             if (!looking) return 0;
@@ -51,7 +52,7 @@ public:
     }
 
 protected:
-    DpfAlerts() : fitted_(dpf_page::load_filter(DPF_FILTER)) {}
+    DpfAlerts() : fitted_(dpf_page::load_switch(DPF_FILTER)) {}
     ~DpfAlerts() {}
     bool fitted_;  // the particulate filter: without it the installer left out its button and its words
     dpf_page::Values values_;  // of the shown page

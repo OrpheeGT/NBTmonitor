@@ -125,17 +125,17 @@ static void demands() {
 static void files() {
     const char* path = "dpf-test-animations";
     unlink(path);
-    assert(load_cylinders(path) == 4 && load_animations(path));
-    assert(save_animations(path, false) && !load_animations(path));
-    assert(save_animations(path, true) && load_animations(path) && load_filter(path));
-    assert(save(path, "0\n") && !load_filter(path) && load_oil(path) == dpf::oil_none);
+    assert(load_cylinders(path) == 4 && load_switch(path));
+    assert(save_switch(path, false) && !load_switch(path));
+    assert(save_switch(path, true) && load_switch(path));
+    assert(save(path, "0\n") && !load_switch(path) && load_oil(path) == dpf::oil_none);
     assert(save(path, "2\n") && load_oil(path) == dpf::oil_switch);
     assert(save(path, "1\n") && load_oil(path) == dpf::oil_sensor);
     FILE* file = fopen(path, "w");
     assert(file && fputs("6\n", file) >= 0 && !fclose(file));
     assert(load_cylinders(path) == 6);
     assert((file = fopen(path, "w")) && fputs("68\n", file) >= 0 && !fclose(file));
-    assert(load_cylinders(path) == 4 && load_animations(path) && !save_animations("missing/animations", false));
+    assert(load_cylinders(path) == 4 && load_switch(path) && !save_switch("missing/animations", false));
     assert(access("dpf-test-animations.tmp", F_OK) != 0);
     unlink(path);
 }

@@ -21,11 +21,11 @@
 namespace bmw {
 class IDispatcher {};
 class Bundle {};
-static FocusHandler focus, refresh, choices[7], settings[2], options[2][4], restart;
-static FocusHandler popup, popupButton;
+static FocusHandler focus, refresh, choices[7], restart, popup, popupButton;
+static FocusHandler settings[sport_page::settings_menus], options[sport_page::settings_menus][4];
 static unsigned raised, lowered;  // the watch's popup opened and closed
 static char popupWords[8][sport_page::text_bytes];
-static int ticks[2][4];  // the radio buttons of each settings menu as sent last
+static int ticks[sport_page::settings_menus][4];  // the radio buttons of each settings menu as sent last
 static char title[64];
 static char labels[258][sport_page::text_bytes];
 static std::atomic<Runnable*> queue(0);
@@ -129,7 +129,8 @@ void PluginApp::addHandler(unsigned action, const FocusHandler& button) {
         if ((i = action - sport_page::settings_menu(m).action) < sport_page::max_choices) options[m][i] = button;
 }
 bool PluginApp::updateModel(unsigned model, bool value) {
-    const unsigned m = model >= sport_page::settings_menu(1).tick, i = model - sport_page::settings_menu(m).tick;
+    const unsigned m = (model >= sport_page::settings_menu(1).tick) + (model >= sport_page::settings_menu(2).tick);
+    const unsigned i = model - sport_page::settings_menu(m).tick;
     assert(i < sport_page::max_choices);
     ticks[m][i] = value;
     return true;

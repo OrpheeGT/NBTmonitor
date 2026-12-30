@@ -31,11 +31,11 @@ IMAGES = sorted(IMAGES + EXTRAS)
 
 
 def check_settings(tree):
-    # OPTION > Settings: the menu of the animations, a radio button for every choice, the restart, and the popup
+    # OPTION > Settings: three menus with a radio button for every choice, the restart, and the popup
     assert [b.get("action") for b in tree.findall(".//toolbarHmiState/optionComponents/button")] == ["901"]
     assert tree.find(".//hmiAction[@id='901']").get("target") == "920"
     opens = [b.get("action") for b in tree.findall(".//hmiState[@id='920']/components/button")]
-    assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens] == ["903", "960"]
+    assert [tree.find(f".//hmiAction[@id='{a}']").get("target") for a in opens] == ["903", "930", "980", "960"]
     assert tree.find(".//popupHmiState[@id='970']") is not None and tree.find(".//popupEvent[@target='970']") is not None
     # no popup may cover a camera or a call: iDrive ranks 1 to 13 over the side camera, 14 level with a call
     assert [e.get("priority") for e in tree.findall(".//popupEvent")] == ["16", "16"]
@@ -43,10 +43,14 @@ def check_settings(tree):
     confirm = tree.find(".//hmiState[@id='960']")
     assert confirm.get("parentId") == "920" and [b.get("action") for b in confirm.findall("components/button")] == ["952"]
     assert tree.find(".//raAction[@id='952']") is not None
-    animations = tree.find(".//hmiState[@id='903']")
-    radios = animations.findall("components/radiobutton")
-    assert [(int(r.get("action")), int(r.get("model"))) for r in radios] == [(908, 911), (909, 912)]
-    assert animations.get("parentId") == "920" and tree.find(".//focusEvent[@target='903']") is not None
+    # the numbers of settings_menu() in platform/sport-page/screen.hpp
+    for state, wanted in (("903", [(908, 911), (909, 912)]), ("930", [(931, 935), (932, 936)]),
+                          ("980", [(981, 985), (982, 986)])):
+        menu = tree.find(f".//hmiState[@id='{state}']")
+        radios = menu.findall("components/radiobutton")
+        assert [(int(r.get("action")), int(r.get("model"))) for r in radios] == wanted
+        assert menu.get("parentId") == "920" and tree.find(f".//focusEvent[@target='{state}']") is not None
+        assert all(tree.find(f".//raAction[@id='{r.get('action')}']") is not None for r in radios)
 
 
 # six cylinders: the same names, differing in the injection picture alone. an N57 also gets images of its own

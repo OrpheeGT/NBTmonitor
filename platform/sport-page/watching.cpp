@@ -20,6 +20,10 @@ void Watching::start() {
     if (page_.screen_.watches()) clock_.arm(SPORT_WATCH_FIRST_MS, 0);
 }
 
+void Watching::chosen() {
+    if (page_.screen_.watches()) clock_.arm(SPORT_WATCH_MS, 0);
+}
+
 // on the clock's thread. the step arms the next one; a post the wall clock stranded is followed by another
 void Watching::due(void* context, unsigned) {
     Watching& watching = *static_cast<Watching*>(context);

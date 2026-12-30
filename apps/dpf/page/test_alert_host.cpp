@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the real page with the app's screen, never shown: a regeneration brings the popup up
+// the real page with the app's screen, never shown: a regeneration brings the popup up, unless that is switched off
 #include <stdlib.h>
 #define DPF_CYLINDERS "test-dpf-cylinders"
 #define DPF_ANIMATIONS "test-dpf-animations"
+#define DPF_ALERT "test-dpf-alert"
+#define DPF_READY "test-dpf-ready"
 #define DPF_LANGUAGE "test-dpf-language"
 #include "apps/dpf/ram_files.h"
 #undef RAM3_DPF_DEMAND
@@ -77,6 +79,22 @@ static void closing() {
     assert(bmw::lowered == 2);
 }
 
+// started with the alert switched off: nothing runs, nothing is listened to and nothing is asked
+static void untouched() {
+    usleep(5 * SPORT_WATCH_MS * 1000);
+    assert(!bmw::queue.load() && !bmw::subscriptions && !asked() && !programs);
+    assert(bmw::settings[1].function(bmw::settings[1].object, bmw::Parcel(true)));
+    assert(!bmw::ticks[1][0] && bmw::ticks[1][1]);
+}
+
+// OPTION > Settings > Regeneration alert: kept for the next start
+static void switched(bool on) {
+    press(bmw::options[1][!on]);
+    assert(bool(bmw::ticks[1][0]) == on && bool(bmw::ticks[1][1]) == !on);
+    const Dpf next;
+    assert(next.watches() == on);
+}
+
 int main() {
     char folder[] = "/tmp/dpf-alert-XXXXXX";
     assert(mkdtemp(folder) && !chdir(folder));
@@ -85,9 +103,12 @@ int main() {
     assert(proven >= 0 && !close(proven));
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
+    assert(Dpf().watches() && dpf_page::save_switch(DPF_ALERT, false));  // on until it is switched off
     Dpf screen;
     Page page(dispatcher, "test", bundle, bundle, screen);
     page.schedule();
+    untouched();
+    switched(true);
     // a car that has not said its engine runs is not asked anything
     for (unsigned i = 0; i < 3; ++i) bmw::dispatch();
     assert(bmw::subscriptions == 1 && !asked() && !programs && !bmw::raised);
@@ -101,6 +122,11 @@ int main() {
     // stopping the engine ends the asking
     bmw::sample(0);
     unlink(RAM3_DPF_DEMAND);
+    for (unsigned i = 0; i < 4; ++i) bmw::dispatch();
+    assert(!asked() && bmw::raised == 1);
+    // switched off with the engine running: no more questions
+    switched(false);
+    bmw::sample(800);
     for (unsigned i = 0; i < 4; ++i) bmw::dispatch();
     assert(!asked() && bmw::raised == 1);
     page.close();

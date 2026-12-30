@@ -4,6 +4,8 @@
 #define APPS_DPF_PAGE_TEST_PAGE_HOST_HPP
 #define DPF_CYLINDERS "test-dpf-cylinders"
 #define DPF_ANIMATIONS "test-dpf-animations"
+#define DPF_ALERT "test-dpf-alert"
+#define DPF_READY "test-dpf-ready"
 #define DPF_LANGUAGE "test-dpf-language"
 #include "platform/sport-page/test_hmi_host.hpp"
 #include "apps/dpf/ram_files.h"
@@ -65,7 +67,7 @@ static void animations() {
     assert(bmw::settings[0].function(bmw::settings[0].object, bmw::Parcel(true)));
     assert(bmw::ticks[0][0] == 1 && bmw::ticks[0][1] == 0);
     press(bmw::options[0][1]);
-    assert(bmw::ticks[0][0] == 0 && bmw::ticks[0][1] == 1 && !dpf_page::load_animations(DPF_ANIMATIONS));
+    assert(bmw::ticks[0][0] == 0 && bmw::ticks[0][1] == 1 && !dpf::load_switch(DPF_ANIMATIONS));
     for (unsigned beat = 0; beat < 12; ++beat) {
         bmw::dispatch();
         assert(bmw::models[dpf_page::moving] == dpf_page::charges);
@@ -75,7 +77,17 @@ static void animations() {
     press(bmw::options[0][1]);
     assert(bmw::ticks[0][1] == 1);
     press(bmw::options[0][0]);
-    assert(bmw::ticks[0][0] == 1 && bmw::ticks[0][1] == 0 && dpf_page::load_animations(DPF_ANIMATIONS));
+    assert(bmw::ticks[0][0] == 1 && bmw::ticks[0][1] == 0 && dpf::load_switch(DPF_ANIMATIONS));
+}
+
+// OPTION > Settings > Quick return: on at first, and kept in its own file
+static void returning() {
+    assert(bmw::settings[2].function(bmw::settings[2].object, bmw::Parcel(true)));
+    assert(bmw::ticks[2][0] && !bmw::ticks[2][1]);
+    press(bmw::options[2][1]);
+    assert(!bmw::ticks[2][0] && bmw::ticks[2][1] && !dpf::load_switch(DPF_READY) && dpf::load_switch(DPF_ALERT));
+    press(bmw::options[2][0]);
+    assert(bmw::ticks[2][0] && !bmw::ticks[2][1] && dpf::load_switch(DPF_READY));
 }
 
 static void put(const char* path, const char* words) {
@@ -100,5 +112,6 @@ static void restarting() {
 
 static void settings() {
     animations();
+    returning();
 }
 #endif

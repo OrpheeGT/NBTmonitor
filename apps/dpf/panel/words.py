@@ -12,14 +12,20 @@ MENUS = {"en": ("Welcome", "Animations", "On", "Off", "Settings", "Reboot", "Yes
          "ro": ("Bun venit", "Animaţii", "Pornite", "Oprite", "Setări", "Reboot", "Da, reboot"),
          "fr": ("Accueil", "Animations", "Activées", "Désactivées", "Paramètres", "Reboot", "Oui, reboot"),
          "de": ("Willkommen", "Animationen", "An", "Aus", "Einstellungen", "Reboot", "Ja, reboot")}
+# the menu of the regeneration popup, On and Off
+ALERTS = {"en": ("Regeneration alert", "On", "Off"), "ro": ("Alertă de regenerare", "Pornită", "Oprită"),
+          "fr": ("Alerte de régénération", "Activée", "Désactivée"), "de": ("Hinweis bei Regeneration", "An", "Aus")}
+# the menu that keeps the reader ready for five minutes, On and Off
+RETURNS = {"en": ("Quick return (5 min)", "On", "Off"), "ro": ("Revenire rapidă (5 min)", "Pornită", "Oprită"),
+           "fr": ("Retour rapide (5 min)", "Activé", "Désactivé"), "de": ("Schnelle Rückkehr (5 min)", "An", "Aus")}
 current = ["en"]
 
 
 # the lines of a texts archive for the description's text ids
 def menu_lines(language):
     welcome, animations, on, off, settings, reboot, yes = MENUS[language]
-    rows = [(1, "NBTmonitor"), (2, welcome), (90, animations), (91, on), (92, off), (93, settings), (99, reboot),
-            (100, yes)]
+    rows = [(1, "NBTmonitor"), (2, welcome), (90, animations), (91, on), (92, off), (93, settings),
+            *enumerate(ALERTS[language], 94), (99, reboot), (100, yes), *enumerate(RETURNS[language], 101)]
     return "".join(f"{number}={text}\n" for number, text in rows)
 
 

@@ -36,7 +36,7 @@ void clear(Transport& tunnel, const Samples& samples) {
 
 Status run(Transport& tunnel, const Table& table) {
     const long long begun_ms = nowMs();
-    long long wanted_ms = begun_ms;
+    long long wanted_ms = begun_ms, look_ms = begun_ms;
     Samples samples;
     Diagnostics diagnostics;
     bool started = false, active = false, shown = false;
@@ -79,7 +79,11 @@ Status run(Transport& tunnel, const Table& table) {
             }
             if (want && (trimmed || updated) && !publish(samples)) return kLocal;
         }
-        if (!want && now_ms - wanted_ms >= kIdleMs) return kOk;
+        // read each second: the Option menu, where it is chosen, already takes the page's focus
+        if (!want && now_ms >= look_ms) {
+            if (now_ms - wanted_ms >= dpf::reader_stay(DPF_READY, DPF_ALERT, DPF_FILTER)) return kOk;
+            look_ms = now_ms + 1000;
+        }
         usleep(want ? 10000 : 25000);
     }
     return kOk;

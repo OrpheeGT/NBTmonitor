@@ -101,11 +101,30 @@ static void beside() {
     }
 }
 
+// the reader stays until quick return is switched off, and then as long as the alert's looks need it
+static void staying() {
+    const char *ready = "dpf-test-ready", *alert = "dpf-test-alert", *filter = "dpf-test-filter";
+    unlink(ready);
+    unlink(alert);
+    unlink(filter);
+    assert(dpf::reader_stay(ready, alert, filter) == dpf::stay_ms);
+    assert(save_switch(alert, false) && dpf::reader_stay(ready, alert, filter) == dpf::stay_ms);
+    assert(save_switch(ready, false) && dpf::reader_stay(ready, alert, filter) == dpf::leave_ms);
+    assert(save_switch(alert, true) && dpf::reader_stay(ready, alert, filter) == dpf::stay_ms);
+    // a car without its filter has no looks
+    assert(save_switch(filter, false) && dpf::reader_stay(ready, alert, filter) == dpf::leave_ms);
+    assert(int(dpf::stay_ms) > int(look_ms) + int(rest_ms));
+    unlink(ready);
+    unlink(alert);
+    unlink(filter);
+}
+
 int main() {
     states();
     told();
     looks();
     engine();
     beside();
+    staying();
     puts("DPF regeneration watch checks passed");
 }
