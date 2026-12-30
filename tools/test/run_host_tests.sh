@@ -28,7 +28,7 @@ for t in test_values_host test_poll_host test_value_host test_feeds_host test_mi
     g++ -std=c++11 $F -pthread "$ROOT/platform/sport-page/$t.cpp" -o "$t"
     run "$t"
 done
-for t in test_wire_host test_demand_host test_session_host test_choice_host test_wake_host test_unlock_host test_pages_host test_survey_host test_extra_host test_lamp_host test_list_host test_wheels_host; do
+for t in test_wire_host test_demand_host test_session_host test_choice_host test_wake_host test_unlock_host test_pages_host test_survey_host test_extra_host test_lamp_host test_list_host test_wheels_host test_kept_host; do
     g++ -std=c++11 $F "$DPF/reader/$t.cpp" -o "$t"
     run "$t"
 done
@@ -37,7 +37,7 @@ run test_enet_host
 g++ -std=c++11 $F "$DPF/reader/test_profile_host.cpp" -o test_profile_host
 echo "== test_profile_host"
 ./test_profile_host "$DPF/dids.cfg"
-for t in test_values_host test_models_host test_cards_host test_motion_host test_screens_host test_car_host test_scene_host test_page_host test_watch_host test_alert_host test_xdrive_host; do
+for t in test_values_host test_models_host test_cards_host test_motion_host test_screens_host test_list_change_host test_car_host test_scene_host test_page_host test_watch_host test_alert_host test_xdrive_host; do
     g++ -std=c++11 $F -pthread "$DPF/page/$t.cpp" -o "dpf_$t"
     run "dpf_$t"
 done
