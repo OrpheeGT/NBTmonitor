@@ -8,6 +8,7 @@
 #include "platform/sport-page/screen.hpp"
 #include "platform/sport-page/watching.hpp"
 #include "platform/idrive/idrive_framework.hpp"
+#include "platform/idrive/keep_alive.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
 
@@ -88,6 +89,7 @@ private:
     void writePermission();
     void requestReader(uint64_t, unsigned);
     void startProgram(const char*, uint64_t, bool beside = false);
+    page_runtime::KeepAlive keep_;
     Task proof_, tick_, rescue_;
     page_runtime::Wakeup wakeup_, proofClock_;
     page_runtime::Notice notice_;

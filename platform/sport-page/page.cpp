@@ -10,7 +10,7 @@ const unsigned proof_ms = SPORT_PROOF_MS, max_faults = 3, proof_tries = 3, proof
 Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config,
            Screen& screen)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
-      proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
+      keep_(*this), proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note), watching_(*this), install_(installed()),
       routes_(), routeCount_(builtins), permission_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
@@ -35,8 +35,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     configureSettings();
 }
 
-// Classic timestamps even post(0) with wall time. One spare slot can pass a
-// stranded message after a backward clock step. Late duplicates do no work.
+// post(0) carries the wall time: a spare slot passes a message stranded by a clock set back
 void Page::wake(void* context, unsigned ticket) {
     Page& p = *static_cast<Page*>(context);
     Task* task = 0;
@@ -52,8 +51,8 @@ void Page::wake(void* context, unsigned ticket) {
     if (task) p.post(task, 0);
 }
 
-// Delayed posts carry that wall time too, so the proof waits on elapsed time.
 void Page::schedule() {
+    keep_.start();
     watching_.start();
     if (proofDone_) return;
     if (!proofClock_.arm(proof_ms, 0)) post(&proof_, proof_ms);
@@ -145,6 +144,7 @@ void Page::close() {
     notice_.close();
     watching_.close();
     wakeup_.close();
+    keep_.close();
     stop();
 }
 }
