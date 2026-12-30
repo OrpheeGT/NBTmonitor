@@ -25,7 +25,7 @@ inline const Words& words_of(unsigned language) {
         {{"Welcome", "DPF Monitor", "Engine", "Turbo", "Injection", "Battery", "Gearbox", "Fault Codes"},
          "Reading the fault codes...", "Active", "Stored", "Pending", "No fault codes in the engine control unit",
          "%u fault code in the engine control unit", "%u fault codes in the engine control unit",
-         "%u fault codes, page %u of %u: press the button again", "yes", "no", "No short text for this code",
+         "%u fault codes, page %u of %u: press again", "yes", "no", "No short text for this code",
          "Filter: %s km left  |  %s km done"},
         {{"Accueil", "FAP", "Moteur", "Turbo", "Injection", "Batterie", "Boîte de vitesses", "Codes défaut"},
          "Lecture des codes défaut...", "Actif", "Passif", "Attente", "Aucun code défaut dans le moteur",

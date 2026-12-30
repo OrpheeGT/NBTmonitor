@@ -18,6 +18,6 @@ inline unsigned address(unsigned did) { return did >> 24 ? did >> 24 : unsigned(
 
 // the session in use (F186) and the soot under both identifiers show in the log what the extended session changed
 static const unsigned kWake[] = {kExtended, 0xF186, 0x44BE, 0x03EA, kDefault, 0xF186};
-enum { kWakes = sizeof kWake / sizeof *kWake, kRounds = 3, kDataBytes = 180 };  // a whole list of fault codes
+enum { kWakes = sizeof kWake / sizeof *kWake, kRounds = 3, kDataBytes = 180 };  // the log: 44 fault codes
 }
 #endif
