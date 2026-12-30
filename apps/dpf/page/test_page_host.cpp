@@ -96,6 +96,7 @@ int main() {
     bmw::dispatch();
     assert(shows(dpf_page::page_backdrops + 4, "Injection") && programs == 2);
     welcome(screen);
+    away();
     hazards();
     restarting();
     page.close();

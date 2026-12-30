@@ -38,15 +38,30 @@ static void welcome(Dpf& screen) {
     assert(bmw::models[dpf_page::corr_cells + dpf_page::boot_box] == dpf_page::corr_blank);
 }
 
-// what the car says of its indicators, as the vehicle data service hands it over
-static void car_says(const char* text) {
+// what the car says of one property, as the vehicle data service hands it over
+static void car_says(const char* text, const char* property = "controls.turnSignal") {
     unsigned short payload[64] = {0};
     for (unsigned i = 0; text[i] && i < 63; ++i) payload[i] = (unsigned char)text[i];
     unsigned i = 0;
-    while (strcmp(bmw::properties[i].name, "controls.turnSignal")) ++i;
-    assert(bmw::properties[i].interval_ms == 50);
+    while (strcmp(bmw::properties[i].name, property)) ++i;
+    assert(property[0] != 'c' || bmw::properties[i].interval_ms == 50);
     const bmw::CdsDelegate& handler = bmw::properties[i].handler;
     assert(handler.function(handler.object, bmw::BasicString<unsigned short>(payload)));
+}
+
+// a door opened while another menu is up is drawn open on return, though the car answers no question then
+static void away() {
+    while (bmw::subscriptions < bmw::expected) bmw::dispatch();
+    assert(bmw::models[dpf_page::percent + 1] == dpf_page::car_front_left);
+    bmw::setFocus(false);
+    car_says("{\"doors\":{\"driver\":1}}", "sensors.doors");
+    bmw::setFocus(true);
+    bmw::dispatch();
+    swing();
+    assert(bmw::models[dpf_page::percent + 1] != dpf_page::car_front_left);
+    car_says("{\"doors\":{\"driver\":0}}", "sensors.doors");
+    swing();
+    assert(bmw::models[dpf_page::percent + 1] == dpf_page::car_front_left);
 }
 
 // the milliseconds until the indicators' picture is that one
