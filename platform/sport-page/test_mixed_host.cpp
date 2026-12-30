@@ -21,10 +21,12 @@ using bmw::properties;
 
 struct Mixed : Screen {
     unsigned received;
+    bool silent;
     unsigned first() const { return 32; }
     unsigned count() const { return 1; }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
     const char* program() const { return "./extra"; }
+    bool reads() const { return !silent; }
     const Feed* feed(unsigned i) const {
         static const Feed specs[] = {
             {"a", 100, 500, true}, {"b", 100, 500, true}, {"c", 100, 500, true}, {"d", 100, 500, true},
@@ -84,6 +86,18 @@ int main() {
     bmw::setFocus(true);
     bmw::dispatch();
     assert(programs == 2);
+    // it ended with the engine: on the open page it comes back, and is left alone once it brings readings
+    screen.silent = true;
+    page_runtime::simulated_ms += Program::wait_ms;
+    bmw::dispatch();
+    assert(programs == 3);
+    page_runtime::simulated_ms += Program::wait_ms;
+    bmw::dispatch();
+    assert(programs == 3);  // the second pause is longer
+    screen.silent = false;
+    page_runtime::simulated_ms += Program::wait_max_ms;
+    bmw::dispatch();
+    assert(programs == 3);
     page.close();
     puts("Sport temperatures and eight feeds passed");
 }

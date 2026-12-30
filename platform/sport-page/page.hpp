@@ -3,6 +3,7 @@
 #ifndef PLATFORM_SPORT_PAGE_PAGE_HPP
 #define PLATFORM_SPORT_PAGE_PAGE_HPP
 #include "platform/sport-page/poll.hpp"
+#include "platform/sport-page/program.hpp"
 #include "platform/sport-page/session.hpp"
 #include "platform/sport-page/screen.hpp"
 #include "platform/sport-page/watching.hpp"
@@ -86,6 +87,7 @@ private:
     void hurry();
     void writePermission();
     void requestReader(uint64_t, unsigned);
+    void startProgram(const char*, uint64_t, bool beside = false);
     Task proof_, tick_, rescue_;
     page_runtime::Wakeup wakeup_, proofClock_;
     page_runtime::Notice notice_;
@@ -109,6 +111,7 @@ private:
     unsigned faults_, readerStarts_, refused_, proofTries_, proofAsks_;
     uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_, ticked_;
     pid_t reader_;
+    Program program_;
     uint64_t picked_;  // when a button was pressed, until the page it picked is drawn
 };
 }

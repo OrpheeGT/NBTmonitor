@@ -62,6 +62,8 @@ public:
     virtual const char* report() { return 0; }
     // a short program in the app's folder that the page starts once per visit, after the first panel
     virtual const char* program() const { return 0; }
+    // whether that program brings readings now; without any for a while it is started again
+    virtual bool reads() const { return true; }
     // a program to start once more, asked once a beat after the first panel; 0 for most beats
     virtual const char* relaunch() { return 0; }
     virtual void speed(uint64_t, int, bool) {}

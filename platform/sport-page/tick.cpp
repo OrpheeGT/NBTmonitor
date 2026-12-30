@@ -64,13 +64,15 @@ bool Page::update(uint64_t now) {
     if (picked_) reportDraw(now);
     // before the first panel the first start serves whatever was asked for
     const char* again = screen_.relaunch();
-    if (again && firstShown_ && launch(again) < 1) note("app program unavailable");
+    if (again && firstShown_) startProgram(again, now, true);
     // the proof runs from the first shown panel, so a drive with steady values still completes it
     if (!firstShown_) {
         firstShown_ = now;
         note("panel ready");
-        if (screen_.program() && launch(screen_.program()) < 1) note("app program unavailable");
+        program_.enter(now);
+        startProgram(screen_.program(), now);
     }
+    if (program_.due(now, screen_.reads())) startProgram(screen_.program(), now);
     if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;
         drawn_ = endDrawing(install_, true);

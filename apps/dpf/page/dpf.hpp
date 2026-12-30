@@ -24,6 +24,7 @@ public:
     unsigned count() const { return dpf_page::Models::size; }
     unsigned readings() const { return 0; }
     const char* program() const { return DPF_PROGRAM; }
+    bool reads() const { return values_.link(); }
     unsigned pages() const { return dpf_page::page_count; }
     const char* title() const { return dpf_page::words_of(language_).pages[page_]; }
     const Feed* feed(unsigned i) const {
