@@ -93,6 +93,10 @@ shows the last pressure read for it, until it is read again: what you see may th
 `--` in a grey frame. The page shows `<1.0` under 1 bar and `>4.0` over 4 bar. Pressures need sensors in the wheels: a
 car that only has the flat tyre indicator measures none.
 
+A car without a tyre pressure unit of its own measures them in its stability control (DSC 0x29): when the first unit
+stays silent or refuses, the reader asks there (`22 DC98` to `22 DC9B`, the same block with the low byte of each figure
+first, as BMW's job files describe it). The reader stays with the unit that answered. Not tried on a car.
+
 The tyre pressure unit sends an absolute pressure, so the page takes 1 bar off it for the air around. On one F10 the
 sent figures were 1.0 bar over those of the car's own Vehicle status page. The page was not compared with a gauge: go by
 the car's own display and a gauge when you set the tyres.
@@ -181,7 +185,8 @@ reports a locked regeneration); it is left out while the control unit says nothi
 
 On a full screen one more line stands in its own frame above the two tabs: **Filter: … km left | … km done**, the
 distance the engine control unit reckons the particulate filter has left, and the distance driven since the filter was
-last replaced. Both are the control unit's own figures, in steps of 10 km; a value it does not give shows as dashes.
+last replaced. Both are the control unit's own figures, in steps of 10 km; a value it does not give shows as dashes,
+and so does a distance of 0 since the change, which an N47 answered on a car far past it.
 These two have not been read from a car yet.
 
 ## Statistics
@@ -223,15 +228,17 @@ The gearbox's oil temperature (`22 DA12` of the gearbox 0x18, raw − 48 °C, `-
 the picture of the Gearbox page. The N57 has no oil pressure sensor, so its two pressure cards always showed 0.0 bar:
 with **6 cylinders N57** chosen, the Engine page shows the gearbox's oil temperature and the engine load (`22 F404`,
 the standard OBD figure, raw × 100 / 255 %) in their place, and the Gearbox page is left without the temperature. The
-installer's choice sets this: the reader reads the `oil-sensor` file when it starts. Not verified: the engine load has
-not been read from a car at all, and neither value has been seen on the page of a car. An F10 B47 answered `DA12`
+installer's choice sets this: the reader reads the `oil-sensor` file when it starts. An engine control unit that
+refuses `F404` is asked for the same byte under `5204` (D72N47A0's job file) and then `0004` (D70N47A0, D73N47A0).
+Not verified: the engine load has not been read from a car at all (an N47 refused `F404`). An F10 B47 answered `DA12`
 with 007F and 0083, which is 79 and 83 °C.
 
 The N47 has a pressure switch (`STAT_OELDRUCKSCHALTER_EIN_WERT` in its data descriptions, 1 while the pressure is too
 low): `4B61`, one byte, on the units that answer the first family's identifiers (D72N47A0), `0ABE`, two bytes, on the
 others (D70N47A0, D72N47B0, D73N47A0). D71N47A0 lists `00BF`, of a family of identifiers the app does not read. With
 **N47** chosen, the Engine page shows **OK** or **LOW** in the pressure's card while the engine turns at 400 rpm or
-more, a dash otherwise, and the engine load beside it. Not verified: neither identifier has been read from a car.
+more, a dash otherwise, and the engine load beside it. Not verified: neither identifier has been read from a car; an
+F10 520d refused both, so its card stays a dash.
 
 Boost and its target are shown above the ambient pressure (above 1013 mbar while the ambient pressure is unknown), and
 never below 0. A cylinder correction is green up to 2.5 mg either way and amber beyond. The colours are a reading aid
@@ -289,8 +296,13 @@ five minutes, so a stop at the lights does not repeat it.
 The values are not in CDS. The reader `nbt_dpf` asks the diesel control unit (DDE, diagnostic address 0x12), on
 Welcome two other units and on Gearbox the gearbox's, through the MOST diagnostic tunnel, like ISTA does. It never writes a setting and never starts a regeneration, and it resets the head unit only when asked to as above. It reads while a
 page is on screen, holds the same lock as every reader of this project (so two apps never talk to the control unit
-at once). It stays for five minutes after the last request, without asking anything, so that the values are there at
-once when the page comes back. Without a page shown only the regeneration popup's looks ask (above).
+at once).
+
+The reader opens the head unit's MOST server as version 4.4. Software of 2012 (`NBT_A12201I`, `NBT_C12341I`) serves
+4.3 only: after a second without an answer the reader asks for 4.3 too, and uses the one that lets it in. NBTmonitor
+was not run on such a head unit. `dpf-reader.log` has each state of the link. It stays for five minutes after the last
+request, without asking anything, so that the values are there at once when the page comes back. Without a page shown
+only the regeneration popup's looks ask (above).
 
 | What it sends | To | When |
 |---|---|---|
@@ -298,6 +310,7 @@ once when the page comes back. Without a page shown only the regeneration popup'
 | `22 F302`, `22 F303` read a list | DDE 0x12 | the values of the DPF and engine pages, over and over |
 | `22 xxxx` read data by identifier | DDE 0x12 | only a value the unit does not take into a list |
 | `22 DCD5` to `22 DCD8` | tyre pressure unit 0x20 (assumed) | on Welcome, one block for each wheel |
+| `22 DC98` to `22 DC9B` | stability control 0x29 | the same, only while the unit above has not answered |
 | `22 D57C` interior light status | light and footwell unit 0x72 | on Welcome, about once a second |
 | `22 413A`, `22 4140` clutch adaptation | gearbox 0x18 | on Gearbox, every 3 s |
 | `22 DA12` oil temperature | gearbox 0x18 | on Gearbox; on an N57 on Engine |
@@ -423,13 +436,15 @@ covered by the defaults.
 - **The values of the Engine, Turbo, Injection and Battery pages** come from the B47 data descriptions and were not
   compared with another tool.
 - **The oil temperature from `428E`** was not tried on a car: that the unit answers it and that it matches the cluster.
-- **The N47's switch** was not read on a car, and tyre pressures were reported missing on one: its `dpf-reader.log`
-  is needed to tell why.
+- **The N47's switch** was not read on a car.
+- **The pressures from the stability control** (`22 DC98` to `DC9B`) were not read on any car, and their byte order is
+  taken from the job files. Tyre pressures reported missing on the Welcome page are the reason for them; `dpf-reader.log`
+  names the unit that was asked and keeps the reply whole.
 - **Six cylinders** were not tried on a car: neither on a head unit nor the answers of an N57 to
   `22 5595` and `22 5596`.
 - **The identifiers are from the BMW data descriptions, not from a car.** Whether your control unit answers them is only
   known once it has. Check `/fs/ram3/dpf-reader.log` after opening the page: it names, for each value, the identifier
-  that gave the first reading and the ones the control unit refused. `nbt_dpf start build=31` shows which reader ran.
+  that gave the first reading and the ones the control unit refused. `nbt_dpf start build=32` shows which reader ran.
 - **Interrupted** is a status word in the data descriptions, not a counter. It may show a code, not a count.
 - **The toolbar icons** are custom images. With `--factory-flag` the DPF button keeps the factory flag; the others have
   no factory picture.

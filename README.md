@@ -8,7 +8,15 @@ No tablet and no OBD dongle left in the car: the pages live under **MENU → Veh
 
 TikTok: [@hucraftro](https://www.tiktok.com/@hucraftro)
 
-## New in 1.6: xDrive ON/OFF
+## New in 1.7
+
+- **NBT software of 2012** (such as `NBT_C12341I`): the app now asks for MOST 4.3 too, the only version it speaks.
+- **Doors, bonnet and trunk** stay up to date when you come back from another menu.
+- **Tyre pressures** are also asked of the stability control, for cars without a tyre pressure unit of its own.
+- **N47:** two more identifiers for the engine load.
+- **DPF:** `--` instead of 0 km since the filter change, where the engine control unit does not count it.
+
+## xDrive ON/OFF
 
 For cars with **xDrive**: tick it in the installer and the Welcome page gets an **ON / OFF** switch. On the F10 the
 drawing shows what is driven: all four wheels with ON, the rear ones with OFF.
@@ -163,9 +171,10 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 
 - **First-generation NBT (Next Big Thing) only.** Not for NBT Evo, whatever its version (ID4, ID5 or ID6),
   and not for CIC or EntryNav.
-- Used on a **BMW F10 with the B47 engine**. The N47 is provided for in the code but has not been tried. Its switch is
-  read by the identifiers of BMW's data descriptions, which no N47 has answered yet; on the units described for
-  **D71N47A0** they differ, and there the warning shows a dash. Tyre pressures were reported missing on an N47.
+- Used on a **BMW F10 with the B47 engine**. One **N47** (F10 520d of 2014) was tried by its owner: it refused the
+  oil pressure switch and the engine load. The switch is read by the identifiers of BMW's data descriptions; on the
+  units described for **D71N47A0** they differ, and there the warning shows a dash. Where the tyre pressures are not in
+  a unit of their own, the app asks the stability control for them; this has not been tried on a car.
 - The other cars the installer offers only change the drawing on the Welcome page. None of them has been tried: not
   whether their values are read, not their pictures on a head unit. The M3 (F80) and M4 (F82) have petrol engines, so
   the diesel pages have nothing to show on them.
@@ -182,6 +191,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
   engine load on an N57's Engine page, has not been tried in a car.
 - What version 1.6 adds, the **xDrive ON/OFF** switch, has not been tried in a car. The cars its check knows are
   listed in [third_party/nbtxdrive](third_party/nbtxdrive/src/diagnostics/compatibility.hpp).
+- The changes of version 1.7 have not been tried in a car. MOST 4.3 and the tyre pressures from the stability control
+  were not tried by NBTmonitor on any head unit.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
@@ -258,6 +269,7 @@ with the author's agreement.
 
 **Reports and ideas:** [4ntaury](https://github.com/4ntaury), for the N47 report and the DPF filter's kilometres
 ([#12](https://github.com/hu-craft1/NBTmonitor/issues/12), [#14](https://github.com/hu-craft1/NBTmonitor/issues/14)).
+[iDachV](https://github.com/iDachV), for the report on NBT software of 2012 ([#16](https://github.com/hu-craft1/NBTmonitor/issues/16)).
 
 ## Warning
 
