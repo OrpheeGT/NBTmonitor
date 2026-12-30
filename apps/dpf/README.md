@@ -152,6 +152,10 @@ the question does not count. An unanswered question, or another page, brings the
 fault code of the engine control unit, with what the unit stored about it, and cannot be undone. A fault that is still
 there comes back.
 
+When the codes change while the page is open, the bin goes and the pages start again, so that no code is cleared that
+was not shown. Up to 100 codes are shown, and a longer list is never cleared. Before the request goes out, the codes are
+written to `cleared-faults` in the app's folder; without that copy nothing is sent.
+
 ## Gearbox
 
 ![Gearbox](../../docs/images/gearbox.png)
@@ -273,7 +277,8 @@ temperature before the filter is at least 500 °C. Both rules are assumptions th
 ## The regeneration popup
 
 When a regeneration starts, a popup of the app comes up over whatever the head unit shows. It closes by its button or
-20 seconds after it came up. A car whose DPF page was left out in the installer does not have it.
+20 seconds after it came up. A car whose DPF page was left out in the installer does not have it. It has the rank of
+iDrive's own small messages, so a camera or a call stays on top of it.
 
 The rule for a running regeneration is the one above, and it has to hold in readings 1.5 s apart. It is told once: again
 only after a minute of readings without a regeneration (and without a request for one), or after the engine stood for
@@ -302,7 +307,8 @@ The reader opens the head unit's MOST server as version 4.4. Software of 2012 (`
 4.3 only: after a second without an answer the reader asks for 4.3 too, and uses the one that lets it in. NBTmonitor
 was not run on such a head unit. `dpf-reader.log` has each state of the link. It stays for five minutes after the last
 request, without asking anything, so that the values are there at once when the page comes back. Without a page shown
-only the regeneration popup's looks ask (above).
+only the regeneration popup's looks ask (above). A reader that ends while a page stays open, for example because the
+control unit stopped answering, is started again after 15 s, then at most once a minute.
 
 | What it sends | To | When |
 |---|---|---|
@@ -424,6 +430,9 @@ covered by the defaults.
 - **The CDS names of the doors, bonnet and trunk** come from a community list and were not confirmed on a car. The
   page's log writes what each of them sends.
 - **Reading and clearing fault codes** were not tried on a car.
+- **The popups' rank** under the cameras and calls was not tried in a car.
+- **The empty task that keeps the iDrive's queue awake**, four times a second from the start of the head unit, was not
+  tried in a car with NBTmonitor.
 - **The gearbox values** were not compared with those of ISTA.
 - **The moving pictures** were not tried on a head unit. It is not known how smoothly it redraws them.
 - **The regeneration status** `0x5372` and the meaning of its bit 0 are not confirmed on a car.

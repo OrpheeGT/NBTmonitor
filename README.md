@@ -8,13 +8,15 @@ No tablet and no OBD dongle left in the car: the pages live under **MENU → Veh
 
 TikTok: [@hucraftro](https://www.tiktok.com/@hucraftro)
 
-## New in 1.7
+## New in 1.8
 
-- **NBT software of 2012** (such as `NBT_C12341I`): the app now asks for MOST 4.3 too, the only version it speaks.
-- **Doors, bonnet and trunk** stay up to date when you come back from another menu.
-- **Tyre pressures** are also asked of the stability control, for cars without a tyre pressure unit of its own.
-- **N47:** two more identifiers for the engine load.
-- **DPF:** `--` instead of 0 km since the filter change, where the engine control unit does not count it.
+- **Fault codes:** only codes you have seen are cleared, and a copy of them is kept. `24C400` is injector 6.
+- **Popups** should no longer cover the side camera or a call.
+- **Engine off and on:** a page left open gets its values back by itself.
+- **A page standing still** for up to a minute: a fix for one way this can happen.
+- **Start-up:** a start that could not write its mark no longer switches the app off at the next one.
+
+These come from [OrpheeGT](https://github.com/OrpheeGT).
 
 ## xDrive ON/OFF
 
@@ -193,6 +195,7 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
   listed in [third_party/nbtxdrive](third_party/nbtxdrive/src/diagnostics/compatibility.hpp).
 - The changes of version 1.7 have not been tried in a car. MOST 4.3 and the tyre pressures from the stability control
   were not tried by NBTmonitor on any head unit.
+- The changes of version 1.8 have not been tried in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
@@ -266,6 +269,8 @@ npm run dist
 
 **xDrive ON/OFF:** [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by [SFGtoha](https://github.com/SFGtoha), used
 with the author's agreement.
+
+**Code:** [OrpheeGT](https://github.com/OrpheeGT), for the fixes of version 1.8.
 
 **Reports and ideas:** [4ntaury](https://github.com/4ntaury), for the N47 report and the DPF filter's kilometres
 ([#12](https://github.com/hu-craft1/NBTmonitor/issues/12), [#14](https://github.com/hu-craft1/NBTmonitor/issues/14)).
