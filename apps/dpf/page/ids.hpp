@@ -20,7 +20,7 @@ enum Text { entry_texts = 200, state_texts = 204, count_text = 208, clutch_texts
             text_end = 225 };
 // a picture and a box for each cylinder, six of them; four cylinders use the four in the middle
 enum { corr_boxes = 6 };
-enum Dialog { no_dialog, confirm_clear, clearing_codes };
+enum Dialog { no_dialog, confirm_clear, clearing_codes, clear_refused, codes_cleared };
 // what the xDrive button shows, nothing on a car without the switch
 enum XPill { pill_none, pill_unknown, pill_on, pill_off, pill_busy };
 // glyph sets hold the digits 0 to 9, a dash, a blank, ".0" to ".9" and a blank tenth; "points" sets hold "0." to "9."
@@ -47,7 +47,7 @@ enum Image {
     corr_dash = 55600, corr_blank = 55601, corr_below = 55602, corr_above = 55603,
     corr_values = 55610,     // -4.00 to 4.00 milligrams in steps of 0.05
     regen_pills = 55820,     // not running, running, blocked
-    dialogs = 55830,         // ask to clear, clearing
+    dialogs = 55830,         // ask to clear, clearing, refused, cleared
     // the parts of the car of the welcome page, layers of light over its backdrop
     car_cabin = 55900,       // the light of the cabin
     car_front_left = 55910,  // closed, closed under the cabin's light, then the steps of its swing

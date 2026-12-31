@@ -10,7 +10,7 @@ import split_screen
 
 PRESSURES = 52  # the pictures of each wheel's pressure
 CAR = [first + i for first, names in car_art.PARTS.values() for i in range(len(names))]
-EXTRAS = [*range(55004, 55009), *range(55305, 55309), *range(55820, 55823), *range(55830, 55832), *CAR,
+EXTRAS = [*range(55004, 55009), *range(55305, 55309), *range(55820, 55823), *range(55830, 55834), *CAR,
           *(56000 + 100*wheel + i for wheel in range(4) for i in range(PRESSURES))]
 FULL, HALF, PICTURE = (1024, 374), (690, 374), layout.PICTURE_SLOT[2:]
 # the models of the toolbar buttons and their images: welcome, filter, four pages, gearbox, fault codes
@@ -22,7 +22,7 @@ def check_extras(images):
     assert images[55004].tobytes() != images[55005].tobytes()
     assert all(images[i].size == (52, 40) and images[i].getbbox() for i in range(55305, 55309))
     check_car(images)
-    assert all(images[i].size == PICTURE and images[i].getbbox() for i in (*range(55820, 55823), *range(55830, 55832)))
+    assert all(images[i].size == PICTURE and images[i].getbbox() for i in (*range(55820, 55823), *range(55830, 55834)))
 
 
 # the car's parts and the pressures have the size of the slot of their model, and each picture differs

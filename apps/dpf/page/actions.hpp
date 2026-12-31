@@ -8,7 +8,7 @@
 
 namespace dpf_page {
 // guard_ms: a press this soon after the question does not count, so that quick presses clear nothing
-enum { confirm_ms = 8000, guard_ms = 2000, clearing_ms = 10000 };
+enum { confirm_ms = 8000, guard_ms = 2000, clearing_ms = 10000, refusal_ms = 6000, cleared_ms = 10000 };
 
 class Actions {
 public:
@@ -18,6 +18,7 @@ public:
     bool armed() const { return armed_; }  // the button shows the bin
     void press() {
         if (dialog_ == clearing_codes) return;
+        if (dialog_ == clear_refused || dialog_ == codes_cleared) return cancel();
         if (armed_) pressed_ = true;
         armed_ = true;
     }
@@ -28,7 +29,7 @@ public:
     // other codes than those on screen: the bin and the question were for the old ones
     bool renew(const dpf::Faults& list, const dpf::Faults& before) {
         if (!list.stamp_ms || same_codes(list, before)) return false;
-        if (dialog_ != clearing_codes) cancel();
+        if (dialog_ == no_dialog || dialog_ == confirm_clear) cancel();
         return true;
     }
 
@@ -36,6 +37,13 @@ public:
     void step(uint64_t ms, const dpf::Faults& faults, const char* request = RAM3_DPF_CLEAR) {
         const bool cleared = dialog_ == clearing_codes && faults.stamp_ms > sent_ms_;
         if (dialog_ != no_dialog && (cleared || ms >= until_ms_)) cancel();
+        // looked at even when a list that was on its way has ended the dialog before the unit's answer
+        const bool refused = faults.refused_ms > sent_ms_;
+        if (sent_ms_ && (refused || faults.cleared_ms > sent_ms_)) {
+            if (ms < sent_ms_ + clearing_ms)
+                show(refused ? clear_refused : codes_cleared, ms + (refused ? refusal_ms : cleared_ms));
+            sent_ms_ = 0;
+        }
         if (!pressed_) return;
         pressed_ = false;
         if (dialog_ == confirm_clear) {

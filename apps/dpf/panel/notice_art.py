@@ -95,8 +95,11 @@ def notice(title, lines, button=None, edge="#ff9a5a"):
     return fewer_shades(image, 20, 10)
 
 
-# in the order of the page code: ask to clear, clearing
+# in the order of the page code: ask to clear, clearing, refused, cleared
 def notices():
     yield notice("Clear all fault codes?", ("They are deleted from the engine control unit.",
                                             "A fault that is still there comes back."), "Press again to confirm")
     yield notice("Clearing the fault codes", ("The list is read again in a moment.",), edge=LINE)
+    yield notice("Clearing refused", ("The engine control unit refused.", "The fault codes are still there."))
+    yield notice("Fault codes cleared", ("Once parked, ignition off for 15 seconds,",
+                                         "then look at the codes again."), edge=LINE)

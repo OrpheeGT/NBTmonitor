@@ -99,6 +99,7 @@ inline void Session::store(Samples& out) {
     sample.stamp_ms = (uint64_t)reply_ms_;
     sample.value = sample_.value;
     if (metric_ != dpf::fault_count) return;
+    sample_.faults.keep_answer(out.faults);
     out.faults = sample_.faults;
     out.faults.stamp_ms = sample.stamp_ms;
 }
@@ -114,6 +115,8 @@ inline bool Session::take(Samples& out, long long now_ms) {
         refused_ &= ~dpf::bit(dpf::fault_count);
         out.at[dpf::fault_count] = dpf::Sample();
         out.faults = dpf::Faults();
+        if (!event_.error) out.faults.cleared_ms = (uint64_t)reply_ms_;
+        else if (!strcmp(event_.error, "denied")) out.faults.refused_ms = (uint64_t)reply_ms_;
         metric_ = dpf::fault_count;
         slow_ms_ = 0;
         return true;

@@ -12,16 +12,20 @@ struct Faults {
     uint64_t stamp_ms;          // zero when not read
     unsigned count;             // how many the unit reported
     uint32_t code[max_faults];  // the first ones: the code's three bytes, then its status byte
+    uint64_t refused_ms;        // when the unit refused the last clearing, zero when it did not
+    uint64_t cleared_ms;        // when the unit did the last clearing, zero when it did not
 
-    Faults() : stamp_ms(0), count(0), code() {}
+    Faults() : stamp_ms(0), count(0), code(), refused_ms(0), cleared_ms(0) {}
+    // a list read after a clearing keeps the unit's answer to it
+    void keep_answer(const Faults& old) { refused_ms = old.refused_ms; cleared_ms = old.cleared_ms; }
     unsigned listed() const { return count < unsigned(max_faults) ? count : unsigned(max_faults); }
     bool complete() const { return stamp_ms && count <= unsigned(max_faults); }  // every code is in the list
 };
 
-// "F1 <ms> <count>" and one number per listed code
+// "F2 <ms> <count> <refused_ms> <cleared_ms>" and one number per listed code
 inline int format_faults(char* line, size_t size, const Faults& faults) {
-    const unsigned long long ms = faults.stamp_ms;
-    int used = snprintf(line, size, "F1 %llu %u", ms, faults.count);
+    const unsigned long long ms = faults.stamp_ms, refused_ms = faults.refused_ms, cleared_ms = faults.cleared_ms;
+    int used = snprintf(line, size, "F2 %llu %u %llu %llu", ms, faults.count, refused_ms, cleared_ms);
     for (unsigned i = 0; i < faults.listed() && used > 0 && size_t(used) < size; ++i)
         used += snprintf(line + used, size - used, " %lu", (unsigned long)faults.code[i]);
     if (used <= 0 || size_t(used) + 2 > size) return -1;
@@ -31,13 +35,17 @@ inline int format_faults(char* line, size_t size, const Faults& faults) {
 }
 
 inline bool parse_faults(const char* line, Faults& out) {
-    if (!line || strncmp(line, "F1", 2)) return false;
+    if (!line || strncmp(line, "F2", 2)) return false;
     const char* p = line + 2;
-    long long ms, count, code;
+    long long ms, count, refused_ms, cleared_ms, code;
     if (!detail::space(p) || !detail::number(p, ms, false) || !detail::space(p) ||
-        !detail::number(p, count, false, 10000)) return false;
+        !detail::number(p, count, false, 10000) || !detail::space(p) ||
+        !detail::number(p, refused_ms, false) || !detail::space(p) || !detail::number(p, cleared_ms, false))
+        return false;
     Faults parsed;
     parsed.stamp_ms = (uint64_t)ms;
+    parsed.refused_ms = (uint64_t)refused_ms;
+    parsed.cleared_ms = (uint64_t)cleared_ms;
     parsed.count = unsigned(count);
     for (unsigned i = 0; i < parsed.listed(); ++i) {
         if (!detail::space(p) || !detail::number(p, code, false, 0xFFFFFFFFLL)) return false;

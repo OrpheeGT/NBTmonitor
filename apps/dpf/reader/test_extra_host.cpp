@@ -99,9 +99,9 @@ void testFaults() {
     assert(!again.queue(codes, 2000) && again.queue(codes, 1050 + kFaultsMs + 1));
     char line[dpf::faults_bytes];
     dpf::Faults back;
-    assert(dpf::format_faults(line, sizeof line, out.faults) > 0 && !strncmp(line, "F1 1030 2 ", 10));
+    assert(dpf::format_faults(line, sizeof line, out.faults) > 0 && !strncmp(line, "F2 1030 2 0 0 ", 14));
     assert(dpf::parse_faults(line, back) && back.count == 2 && back.code[1] == 0x2458002F);
-    assert(!dpf::parse_faults("F1 1 2 5\n", back) && back.count == 2);
+    assert(!dpf::parse_faults("F2 1 2 0 0 5\n", back) && back.count == 2);
 }
 
 // the clearing goes out once as the next request, and the list is read again right after it
@@ -122,11 +122,18 @@ void testClear() {
     assert(s.take(out, 1250) && !s.event().error && !out.faults.stamp_ms && !out.at[dpf::fault_count].stamp_ms);
     assert(read(s, out, reply(table.at[dpf::fault_count], 0), 2000, codes) && !s.event().clear);
     assert(out.faults.stamp_ms && !out.faults.count && out.at[dpf::fault_count].stamp_ms);
-    // a unit that refuses says so in the log, and the codes stay
+    // the page learns that the unit did it, with the list that is read after it
+    char line[dpf::faults_bytes];
+    dpf::Faults back;
+    assert(dpf::format_faults(line, sizeof line, out.faults) > 0 && dpf::parse_faults(line, back));
+    assert(back.cleared_ms && back.cleared_ms < back.stamp_ms && !back.refused_ms);
+    // a unit that refuses says so in the log and to the page, and the codes stay
     s.askClear();
     const uint8_t no[] = {0x7F, 0x14, 0x22};
     assert(read(s, out, wrap(kClearFaults, std::vector<uint8_t>(no, no + 3)), 3000, codes));
     assert(std::string(s.event().error) == "denied" && s.event().nrc == 0x22 && s.status() == kOk);
+    assert(read(s, out, reply(table.at[dpf::fault_count], 1), 4000, codes));
+    assert(!out.faults.cleared_ms && out.faults.refused_ms && out.faults.refused_ms < out.faults.stamp_ms);
 }
 }
 
