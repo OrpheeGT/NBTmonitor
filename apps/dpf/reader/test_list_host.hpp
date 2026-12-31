@@ -35,19 +35,26 @@ static const Value car[] = {
 
 // the filter's values were not in that log
 static const Value filtered[] = {{0x44BE, 1861, 2}, {0x44BD, 46, 2}, {0x44BF, 143000, 4}, {0x44EF, 9430, 2}};
+// what the B47 does not have: an N57's engine load, and the soot as the other N47 name it
+static const Value other[] = {{0x5204, 0x59, 1}, {0x03EA, 1861, 2}};
 
 struct Unit {
     bool lists, appends, second;  // has lists, adds to them, has a second list
     unsigned room;                // the values one list takes
     bool filter_listed, locked;   // adds the filter's values too; refuses them until its extended session
+    bool others;                  // has the values under "other", not the filter's, and answers nothing one by one
     unsigned empties, adds, reads, single_reads;
     std::vector<Value> defined[kLists];
     Unit() : lists(true), appends(true), second(true), room(kPerList), filter_listed(true), locked(false),
+             others(false),
              empties(0), adds(0), reads(0), single_reads(0), defined() {}
 
     const Value* find(unsigned did, bool adding) const {
         for (unsigned i = 0; i < sizeof car / sizeof *car; ++i)
             if (car[i].did == did) return &car[i];
+        for (unsigned i = 0; others && i < sizeof other / sizeof *other; ++i)
+            if (other[i].did == did) return &other[i];
+        if (others) return 0;
         for (unsigned i = 0; i < sizeof filtered / sizeof *filtered; ++i)
             if (filtered[i].did == did && !locked && (filter_listed || !adding)) return &filtered[i];
         return 0;
@@ -98,7 +105,7 @@ struct Unit {
             for (unsigned i = 0; i < list.size(); ++i) add_to(uds, list[i].raw, list[i].size);
             return uds;
         }
-        const Value* value = find(did, false);
+        const Value* value = others ? 0 : find(did, false);
         if (!value) return no(0x22, 0x31);
         ++single_reads;
         add_to(uds, value->raw, value->size);

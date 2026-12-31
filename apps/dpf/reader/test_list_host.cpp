@@ -109,6 +109,20 @@ void testFilter() {
     assert(single.single_reads >= 4 && each.session.status() == kOk);
 }
 
+// an N57 (D75BX7A0) answers through its lists only, its load under a second identifier: that one is tried there too
+void testOtherIdentifiers() {
+    Table table;
+    table.noOilSensor();
+    Unit unit;
+    unit.others = true;
+    Run run(table, unit);
+    run.until(engine & ~bit(oil_pressure), 6);
+    assert(run.out.at[oil_target].value == 35 && run.out.at[rpm].value == 778 && run.out.at[oil_temp].value == 84);
+    assert(unit.defined[0].size() == 5 && run.session.status() == kOk);
+    run.until(filter | battery, 8);  // the charge's other reply is a block, never put into a list
+    assert(run.out.at[soot].value == 284 && run.out.at[voltage].value == 133 && !run.out.at[battery_soc].stamp_ms);
+}
+
 // a unit that refuses the filter's values until its extended session was asked for, as the car did at first
 void testLocked() {
     Table table;
@@ -130,6 +144,7 @@ int main() {
     testNoList();
     testForgotten();
     testFilter();
+    testOtherIdentifiers();
     testLocked();
     puts("DPF reader list checks passed");
 }
