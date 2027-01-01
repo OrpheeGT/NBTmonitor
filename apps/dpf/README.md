@@ -361,7 +361,9 @@ control unit's working memory: nothing is stored and nothing is set, and the ign
 second list, takes fewer values or keeps only the last one is read accordingly, and one without lists is asked one by one
 as before. A value refused in a list is asked there under its other identifiers before it is asked one by one: the N57
 of an F15 (`D75BX7A0`) refuses nearly every value asked one by one, and has the engine load under `5204` only. The log
-has `nbt_dpf list` lines: the first replies with their bytes, and each request that was refused.
+has `nbt_dpf list` lines: the first replies with their bytes, and each request that was refused. Lists that were given
+up, or a value refused there for another reason than `31`, are tried again every 10 seconds while a value of the page
+is refused: an engine that starts may refuse for a moment.
 
 The values of the Engine, Turbo, Injection and Battery pages were read this way on a **B47** standing with the engine
 idling. The battery's charge (`43C2`) was not among them: where the unit refuses it, the charge is computed from
