@@ -116,7 +116,7 @@ private:
     void history(const Values& v) {
         using namespace dpf;
         snprintf(slot(stat_texts), bytes, "%s", Figure(v, regen_count).text);
-        snprintf(slot(stat_texts + 1), bytes, "%s", Figure(v, interrupted).text);
+        snprintf(slot(stat_texts + 1), bytes, "%s", answer(v, interrupted));
         snprintf(slot(stat_texts + 2), bytes, "%s h  |  %s l", Figure(v, since_hours, true).text,
                  Figure(v, since_fuel, true).text);
         snprintf(slot(stat_texts + 3), bytes, "%s g  /  %s g", Figure(v, soot_measured, true).text,
