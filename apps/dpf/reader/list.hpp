@@ -33,6 +33,7 @@ public:
     void reset() {
         rejected_ = 0;
         suspect_ = dpf::metric_count;
+        for (unsigned i = 0; i < dpf::metric_count; ++i) tried_[i] = 0;
         cap_ = kPerList;
         lists_ = kLists;
         denied_ = full_ = filled_[0] = filled_[1] = 0;
@@ -45,7 +46,7 @@ public:
         Spec out = table.at[fill ? next() : unsigned(dpf::rpm)];
         out.spare[0] = out.spare[1] = 0;
         if (fill) {
-            out.did |= (unsigned(kAdd) + slot()) << 16;
+            out.did = table.at[next()].choice(tried_[next()]) | (unsigned(kAdd) + slot()) << 16;
         } else {
             const bool read = reading();
             out.did = unsigned(read ? kListId : kEmptyList) + slot();
@@ -69,7 +70,7 @@ public:
     }
 
     // the unit said no
-    void refused(unsigned nrc) {
+    void refused(const Table& table, unsigned nrc) {
         const bool service = nrc == 0x11 || nrc == 0x12 || nrc == 0x7F;
         const bool fill = holds_[slot()] == int(group_) && !reading();
         if (slot() && (service || !fill || !filled_[slot()])) {
@@ -84,7 +85,8 @@ public:
             suspect_ = next();  // full, or a value it does not have: it is asked as a first one next
             full_ = filled_[slot()];
         } else {
-            rejected_ |= dpf::bit(next());
+            if (another(table, next())) ++tried_[next()];
+            else rejected_ |= dpf::bit(next());
             suspect_ = dpf::metric_count;
         }
         regroup();
@@ -118,6 +120,10 @@ public:
     }
 
 private:
+    // whether the value has a further identifier for a list. the charge has none: the reply of its other one is a block
+    bool another(const Table& table, unsigned metric) const {
+        return metric != dpf::battery_soc && tried_[metric] + 1 < table.at[metric].choices();
+    }
     unsigned slot() const { return group_ % lists_; }
     unsigned groups() const { return count_ ? (count_ + cap_ - 1) / cap_ : 1; }
     unsigned size() const { return count_ - group_ * cap_ < cap_ ? count_ - group_ * cap_ : cap_; }
@@ -136,6 +142,7 @@ private:
 
     dpf::mask_t asked_, rejected_;
     unsigned group_, count_, suspect_, cap_, lists_, full_, denied_, filled_[kLists], order_[dpf::metric_count];
+    unsigned tried_[dpf::metric_count];  // the identifiers of a value that a list refused
     int holds_[kLists];  // the set of values each list was emptied for, -1 when that is not known
     bool off_;
 };

@@ -359,12 +359,14 @@ each (`2C 01 F302 461B 01 02`: identifier, from its first byte, two bytes), and 
 `22 F302` again and again. A list takes five values, so a page with more uses `F303` as well. A list is kept in the
 control unit's working memory: nothing is stored and nothing is set, and the ignition clears it. A unit that refuses the
 second list, takes fewer values or keeps only the last one is read accordingly, and one without lists is asked one by one
-as before. The log has `nbt_dpf list` lines: the first replies with their bytes, and each request that was refused.
+as before. A value refused in a list is asked there under its other identifiers before it is asked one by one: the N57
+of an F15 (`D75BX7A0`) refuses nearly every value asked one by one, and has the engine load under `5204` only. The log
+has `nbt_dpf list` lines: the first replies with their bytes, and each request that was refused.
 
 The values of the Engine, Turbo, Injection and Battery pages were read this way on a **B47** standing with the engine
 idling. The battery's charge (`43C2`) was not among them: where the unit refuses it, the charge is computed from
 the battery sensor's memory (`403B`), as the charge it holds over the capacity it has left. The fuel consumption in l/h is computed
-from the engine speed and the injected quantity. The DPF values have not been read through a list on a car yet; where the
+from the engine speed and the injected quantity. The DPF values were read through the lists on that N57; where a
 unit refuses them there, they are asked one by one as described below.
 
 ### Asked one by one
