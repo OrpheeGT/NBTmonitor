@@ -181,7 +181,8 @@ class Panel(SportPanel):
         self.install_car()
         self.install_pills()
         self.pad(55820, [notices.regeneration_pill(state) for state in ("off", "on", "blocked")], PICTURE_SLOT)
-        self.pad(55830, notices.notices(), PICTURE_SLOT)
+        self.add(55830, [indexed.quantized(fitted(image, PICTURE_SLOT), indexed.NOTICE_COLORS)
+                         for image in notices.notices()])
 
     # the parts of the car, each on its model
     def install_car(self):

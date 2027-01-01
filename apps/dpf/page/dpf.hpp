@@ -108,7 +108,7 @@ public:
 private:
     // the next five codes first; after the last ones the button turns into the bin, and the bin asks
     void faultsAgain() {
-        if (!actions_.armed() && rows_ + 1 < dpf_page::Texts::pages(listed().listed())) {
+        if (!actions_.armed() && !actions_.dialog() && rows_ + 1 < dpf_page::Texts::pages(listed().listed())) {
             ++rows_;
             return;
         }

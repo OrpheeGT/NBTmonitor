@@ -151,7 +151,10 @@ Clearing takes the same button. After the last codes, the next press turns its t
 bin asks **Clear all fault codes?**, and a further press within 8 seconds clears them; a press in the first 2 seconds of
 the question does not count. An unanswered question, or another page, brings the triangle back. Clearing deletes every
 fault code of the engine control unit, with what the unit stored about it, and cannot be undone. A fault that is still
-there comes back.
+there comes back. When the unit refuses, the page says **Clearing refused** for 6 seconds and the codes stay.
+When the unit has cleared them, the page asks for 10 seconds to switch the ignition off for
+15 seconds once parked and to look at the codes again; the button takes the message away. The page itself never
+switches the ignition.
 
 When the codes change while the page is open, the bin goes and the pages start again, so that no code is cleared that
 was not shown. Up to 100 codes are shown, and a longer list is never cleared. Before the request goes out, the codes are

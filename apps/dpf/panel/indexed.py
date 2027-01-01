@@ -9,6 +9,7 @@ PRESSURE_COLORS = 10
 # the large pictures, the car of the welcome page keeping more colors than the rest
 LARGE_COLORS, CAR_COLORS, LAYER_COLORS, BEAM_SHADES = 96, 96, 48, 32
 SMALL_COLORS = 64  # digits and marks look the same with them
+NOTICE_COLORS = 16  # and so do the few words of a notice with these
 HEADLIGHTS = 600  # the head beams and their lamps are left of this
 GROUND = (9, 13, 20)  # the dark screen behind the page
 
