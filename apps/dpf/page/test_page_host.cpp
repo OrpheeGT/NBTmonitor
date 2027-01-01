@@ -79,7 +79,7 @@ int main() {
     bmw::expected = dpf_page::Car::feeds;
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(programs == 1 && !strcmp(bmw::title, "Welcome"));
+    assert(programs == 1 && !strcmp(bmw::title, "  Welcome"));
     assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
     filter();
     others();

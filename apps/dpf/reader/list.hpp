@@ -33,12 +33,11 @@ public:
     bool shaken() const { return off_ || passing_; }
     // after the extended session was asked for or a refusal that may pass, everything is tried again
     void reset() {
-        rejected_ = 0;
         suspect_ = dpf::metric_count;
         for (unsigned i = 0; i < dpf::metric_count; ++i) tried_[i] = 0;
         cap_ = kPerList;
         lists_ = kLists;
-        denied_ = full_ = filled_[0] = filled_[1] = 0;
+        rejected_ = denied_ = full_ = filled_[0] = filled_[1] = 0;
         off_ = passing_ = false;
         regroup();
     }
@@ -50,9 +49,8 @@ public:
         if (fill) {
             out.did = table.at[next()].choice(tried_[next()]) | (unsigned(kAdd) + slot()) << 16;
         } else {
-            const bool read = reading();
-            out.did = unsigned(read ? kListId : kEmptyList) + slot();
-            out.width = read ? unsigned(kListBytes) : 0;
+            out.did = unsigned(reading() ? kListId : kEmptyList) + slot();
+            out.width = reading() ? unsigned(kListBytes) : 0;
         }
         return out;
     }
@@ -88,7 +86,7 @@ public:
             suspect_ = next();  // full, or a value it does not have: it is asked as a first one next
             full_ = filled_[slot()];
         } else {
-            if (another(table, next())) ++tried_[next()];
+            if (more(table, next())) ++tried_[next()];
             else rejected_ |= dpf::bit(next());
             suspect_ = dpf::metric_count;
         }
@@ -124,9 +122,7 @@ public:
 
 private:
     // whether the value has a further identifier for a list. the charge has none: the reply of its other one is a block
-    bool another(const Table& table, unsigned metric) const {
-        return metric != dpf::battery_soc && tried_[metric] + 1 < table.at[metric].choices();
-    }
+    bool more(const Table& t, unsigned m) const { return m != dpf::battery_soc && tried_[m] + 1 < t.at[m].choices(); }
     unsigned slot() const { return group_ % lists_; }
     unsigned groups() const { return count_ ? (count_ + cap_ - 1) / cap_ : 1; }
     unsigned size() const { return count_ - group_ * cap_ < cap_ ? count_ - group_ * cap_ : cap_; }

@@ -34,6 +34,14 @@ void clear(Transport& tunnel, const Samples& samples) {
     else fprintf(stderr, "nbt_dpf clear faults not sent: no copy of the codes\n");
 }
 
+// whether nothing has been asked for long enough. looked at each second: the Option menu, where that time is
+// chosen, already takes the page's focus
+bool left(long long now_ms, long long wanted_ms, long long& look_ms) {
+    if (now_ms < look_ms) return false;
+    look_ms = now_ms + 1000;
+    return now_ms - wanted_ms >= dpf::reader_stay(DPF_READY, DPF_ALERT, DPF_FILTER);
+}
+
 Status run(Transport& tunnel, const Table& table) {
     const long long begun_ms = nowMs();
     long long wanted_ms = begun_ms, look_ms = begun_ms;
@@ -79,11 +87,7 @@ Status run(Transport& tunnel, const Table& table) {
             }
             if (want && (trimmed || updated) && !publish(samples)) return kLocal;
         }
-        // read each second: the Option menu, where it is chosen, already takes the page's focus
-        if (!want && now_ms >= look_ms) {
-            if (now_ms - wanted_ms >= dpf::reader_stay(DPF_READY, DPF_ALERT, DPF_FILTER)) return kOk;
-            look_ms = now_ms + 1000;
-        }
+        if (!want && left(now_ms, wanted_ms, look_ms)) return kOk;
         usleep(want ? 10000 : 25000);
     }
     return kOk;

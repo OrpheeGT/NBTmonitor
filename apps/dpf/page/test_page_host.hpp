@@ -19,7 +19,8 @@ TEST_SPORT_FILES("libDpf.so", "DPF");
 inline void press(const bmw::FocusHandler& button) { assert(button.function(button.object, bmw::Parcel())); }
 
 inline bool shows(unsigned backdrop, const char* title) {
-    return bmw::models[dpf_page::backdrop] == backdrop && !strcmp(bmw::title, title);
+    const bool moved = !strncmp(bmw::title, "  ", 2) && !strcmp(bmw::title + 2, title);
+    return bmw::models[dpf_page::backdrop] == backdrop && moved;
 }
 
 // the button of a page is the action after the flag's: choices[0] is the filter's

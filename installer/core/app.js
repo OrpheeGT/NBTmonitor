@@ -55,8 +55,10 @@ const PROGRAMS = [LIBRARY, 'nbt_sport', 'nbt_dpf', ...XDRIVE_PROGRAMS];
 const FLAGS = ['armed', 'attempt', 'disabled', 'proven', 'displayed', 'active'];
 // what the page keeps itself: the choices of OPTION > Settings
 const SETTINGS = ['animations', 'regeneration-alert', 'quick-return'];
+// a choice of the look of the pages, which this version does not have: it is only removed
+const UNUSED = ['theme'];
 // up to version 1.4 every language's images and texts were on the head unit, for a menu in the car
-const EVERY_FILE = [...FILES, ...XDRIVE_PROGRAMS, ...PACKS, ...FLAGS, ...SETTINGS]
+const EVERY_FILE = [...FILES, ...XDRIVE_PROGRAMS, ...PACKS, ...FLAGS, ...SETTINGS, ...UNUSED]
   .flatMap(name => [name, name + '.tmp']);
 
 const PAGE_LOG = '/fs/ram3/dpf-page.log';

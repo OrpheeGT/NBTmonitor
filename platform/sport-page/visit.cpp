@@ -88,8 +88,11 @@ void Page::retitle() {
     const char* title = screen_.title();
     if (!title || title == titled_) return;
     titled_ = title;
+    // some head units draw the first letters of the title left of the screen
+    char moved[text_bytes];
+    snprintf(moved, sizeof moved, "  %s", title);
     pthread_mutex_unlock(&lock_);
-    page_runtime::write_text(*this, title_model, title);
+    page_runtime::write_text(*this, title_model, moved);
     pthread_mutex_lock(&lock_);
 }
 
