@@ -10,7 +10,7 @@ WORDS = {
     "Monitor": "Moniteur",
     "Statistics": "Statistiques",
     "Regenerations": "Régénérations",
-    "Interrupted": "Interrompues",
+    "Interrupted": "Interrompue",
     "Time and fuel since regen.": "Temps et gazole depuis régén.",
     "Soot measured / model": "Suie mesurée / calculée",
     "ECU wants regen. / locked": "Régén. demandée / bloquée",

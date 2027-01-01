@@ -10,7 +10,7 @@ WORDS = {
     "Monitor": "Monitor",
     "Statistics": "Statistici",
     "Regenerations": "Regenerări",
-    "Interrupted": "Întrerupte",
+    "Interrupted": "Întreruptă",
     "Time and fuel since regen.": "Timp și motorină de la regen.",
     "Soot measured / model": "Funingine măsurată / calculată",
     "ECU wants regen. / locked": "ECU cere regen. / blocată",

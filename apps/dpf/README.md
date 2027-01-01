@@ -198,7 +198,7 @@ These two have not been read from a car yet.
 | Row | Value |
 |---|---|
 | Regenerations | number of regenerations |
-| Interrupted | regenerations interrupted (see below) |
+| Interrupted | whether the control unit says a regeneration was interrupted (see below) |
 | Time and fuel since regen. | hours and litres since the last regeneration |
 | Soot measured / model | soot from the pressure sensor and from the control unit's model, g |
 | ECU wants regen. / locked | whether the control unit asks for a regeneration, and whether one is locked out |
@@ -454,7 +454,8 @@ covered by the defaults.
 - **The identifiers are from the BMW data descriptions, not from a car.** Whether your control unit answers them is only
   known once it has. Check `/fs/ram3/dpf-reader.log` after opening the page: it names, for each value, the identifier
   that gave the first reading and the ones the control unit refused. `nbt_dpf start build=32` shows which reader ran.
-- **Interrupted** is a status word in the data descriptions, not a counter. It may show a code, not a count.
+- **Interrupted** is a status word in the data descriptions, not a counter: the page shows yes for anything but 0. An
+  N47 sent 0, then 32768 with the same number of regenerations. What its bits stand for is not known.
 - **The toolbar icons** are custom images. With `--factory-flag` the DPF button keeps the factory flag; the others have
   no factory picture.
 - **Split screen:** every page has a narrower layout beside iDrive's split screen. The pictures, the values in the middle
