@@ -23,21 +23,21 @@ bool back(mask_t page, unsigned first, unsigned count, unsigned nrc) {
     Unit unit;
     Session s(table);
     Samples out;
-    long long last_ms = 0;
+    long long end_ms = 600000;  // ten minutes for the refusals to be sent
     unsigned asked = 0;
-    for (long long time = 1000; !last_ms || time < last_ms + 20000; time += 20) {
+    for (long long time = 1000; time < end_ms; time += 20) {
         if (!s.queue(page, time) || !s.begin(page, time)) continue;
         const unsigned did = s.spec().did;
         const std::vector<uint8_t> ask = request(did, s.spec().width);
         const bool refuse = asked >= first && asked < first + count;
-        if (++asked == first + count) last_ms = time;
+        if (++asked == first + count) end_ms = time + 20000;
         const std::vector<uint8_t> frame = wrap(did, refuse ? Unit::no(ask[9], nrc) : listed_only(unit, ask));
         s.receive(&frame[0], frame.size(), time + 5);
         s.sent(true, time + 8);
         s.take(out, time + 10);
         time += 30;
     }
-    return s.status() == kOk && fresh(out, page, last_ms + 20000);
+    return asked >= first + count && s.status() == kOk && fresh(out, page, end_ms);
 }
 
 // 22 is a unit that cannot answer now, 21 a busy one; an engine that starts may refuse a few requests or a hundred
