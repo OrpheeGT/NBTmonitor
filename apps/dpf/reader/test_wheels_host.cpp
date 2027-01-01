@@ -31,7 +31,7 @@ void testSilent() {
 }
 
 // the stability control's figure is already the one over the air around: nothing is taken off it, so a tyre that is
-// nearly flat is shown as such. 6300 is what an F15 sent for each wheel before it had measured one
+// nearly flat is shown as such. 6300 stands for a wheel without a measurement
 void testFlat() {
     Table table = direct();
     Reading out;
