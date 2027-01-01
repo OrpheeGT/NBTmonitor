@@ -114,6 +114,7 @@ private:
         choice_.retry(refused_);
         refused_ = 0;
         pause_ms_ = again_ms_ = 0;
+        if (list_.shaken()) list_.reset();
     }
     const Table* table_;
     unsigned metric_;

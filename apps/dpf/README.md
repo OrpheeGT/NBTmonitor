@@ -359,6 +359,8 @@ each (`2C 01 F302 461B 01 02`: identifier, from its first byte, two bytes), and 
 control unit's working memory: nothing is stored and nothing is set, and the ignition clears it. A unit that refuses the
 second list, takes fewer values or keeps only the last one is read accordingly, and one without lists is asked one by one
 as before. The log has `nbt_dpf list` lines: the first replies with their bytes, and each request that was refused.
+Lists that were given up, or a value refused there for another reason than `31`, are tried again every 10 seconds
+while a value of the page is refused: an engine that starts may refuse for a moment.
 
 The values of the Engine, Turbo, Injection and Battery pages were read this way on a **B47** standing with the engine
 idling. The battery's charge (`43C2`) was not among them: where the unit refuses it, the charge is computed from

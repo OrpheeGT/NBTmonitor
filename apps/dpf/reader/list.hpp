@@ -29,14 +29,16 @@ public:
     }
     // the session with the unit changed or a request got no usable answer: what the unit holds is not known
     void lost() { holds_[0] = holds_[1] = -1; }
-    // after the extended session was asked for, everything is tried again
+    // whether a refusal may pass: the lists were given up, or a value was not refused as one the unit does not have
+    bool shaken() const { return off_ || passing_; }
+    // after the extended session was asked for or a refusal that may pass, everything is tried again
     void reset() {
         rejected_ = 0;
         suspect_ = dpf::metric_count;
         cap_ = kPerList;
         lists_ = kLists;
         denied_ = full_ = filled_[0] = filled_[1] = 0;
-        off_ = false;
+        off_ = passing_ = false;
         regroup();
     }
 
@@ -72,6 +74,7 @@ public:
     void refused(unsigned nrc) {
         const bool service = nrc == 0x11 || nrc == 0x12 || nrc == 0x7F;
         const bool fill = holds_[slot()] == int(group_) && !reading();
+        passing_ = passing_ || (!service && nrc != 0x31);
         if (slot() && (service || !fill || !filled_[slot()])) {
             lists_ = 1;  // there is no second list: the first one is filled again for every set of five
         } else if (reading()) {
@@ -137,7 +140,7 @@ private:
     dpf::mask_t asked_, rejected_;
     unsigned group_, count_, suspect_, cap_, lists_, full_, denied_, filled_[kLists], order_[dpf::metric_count];
     int holds_[kLists];  // the set of values each list was emptied for, -1 when that is not known
-    bool off_;
+    bool off_, passing_;
 };
 }
 #endif
