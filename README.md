@@ -149,6 +149,10 @@ the **engine load** in place of the pressure's target.
 - On **DPF**, press its button once more for **Statistics**.
 - Press **Option** on the iDrive controller, then **Settings**:
   - **Animations**: pick **Off** to have the engine, the turbocharger and the filter drawn still.
+  - **Regeneration alert**: pick **Off** to have no popup when a regeneration starts. The app then asks the car
+    nothing while it is closed.
+  - **Quick return (5 min)**: pick **Off** to have the program that reads the values end 10 seconds after the app
+    is closed, not after five minutes. It still stays with the regeneration alert on.
   - **Reboot**, then **Yes, reboot**: restarts the head unit (not tried on a car yet; if nothing happens, hold the
     volume button for 20 seconds).
 

@@ -7,8 +7,9 @@ void Page::configureSettings() {
     typedef bool (*Handler)(void*, const bmw::Parcel&);
     static const Handler buttons[settings_menus][max_choices] = {
         {&Page::option<0, 0>, &Page::option<0, 1>, &Page::option<0, 2>, &Page::option<0, 3>},
-        {&Page::option<1, 0>, &Page::option<1, 1>, &Page::option<1, 2>, &Page::option<1, 3>}};
-    static const Handler opened[settings_menus] = {&Page::menuFocus<0>, &Page::menuFocus<1>};
+        {&Page::option<1, 0>, &Page::option<1, 1>, &Page::option<1, 2>, &Page::option<1, 3>},
+        {&Page::option<2, 0>, &Page::option<2, 1>, &Page::option<2, 2>, &Page::option<2, 3>}};
+    static const Handler opened[settings_menus] = {&Page::menuFocus<0>, &Page::menuFocus<1>, &Page::menuFocus<2>};
     for (unsigned m = 0; m < settings_menus; ++m) {
         if (!screen_.choices(m)) continue;
         for (unsigned i = 0; i < screen_.choices(m) && i < max_choices; ++i) {
@@ -52,7 +53,7 @@ void Page::tickSettings(unsigned menu) {
 bool Page::take(unsigned menu, unsigned wanted) {
     pthread_mutex_lock(&lock_);
     const unsigned before = screen_.choice(menu);
-    const bool changed = !closing_ && wanted != before;
+    const bool changed = !closing_ && wanted != before, watched = screen_.watches();
     if (changed) screen_.choose(menu, wanted);
     pthread_mutex_unlock(&lock_);
     if (changed && !screen_.store(menu, wanted)) {
@@ -62,6 +63,7 @@ bool Page::take(unsigned menu, unsigned wanted) {
         if (screen_.choice(menu) == wanted) screen_.choose(menu, before);
         pthread_mutex_unlock(&lock_);
     }
+    if (!watched && screen_.watches()) watching_.chosen();
     tickSettings(menu);
     return true;
 }

@@ -64,7 +64,7 @@ static void languages() {
     put(DPF_LANGUAGE, "ro\n");
     const Dpf picked;
     assert(!strcmp(picked.title(), dpf_page::words_of(dpf_page::romanian).pages[dpf_page::welcome_page]));
-    assert(picked.choices(0) == 2 && !picked.choices(1));
+    assert(picked.choices(0) == 2 && picked.choices(1) == 2 && picked.choices(2) == 2);
     unlink(DPF_LANGUAGE);
 }
 

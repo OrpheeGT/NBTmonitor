@@ -53,8 +53,8 @@ const BUILT = [LIBRARY, 'Dpf.xml', 'nbt_sport', 'nbt_dpf', 'dids.cfg', ...PACKS,
 const PROGRAMS = [LIBRARY, 'nbt_sport', 'nbt_dpf', ...XDRIVE_PROGRAMS];
 // marks written by the startup guard of the page
 const FLAGS = ['armed', 'attempt', 'disabled', 'proven', 'displayed', 'active'];
-// what the page keeps itself: the choice of OPTION > Settings > Animations
-const SETTINGS = ['animations'];
+// what the page keeps itself: the choices of OPTION > Settings
+const SETTINGS = ['animations', 'regeneration-alert', 'quick-return'];
 // up to version 1.4 every language's images and texts were on the head unit, for a menu in the car
 const EVERY_FILE = [...FILES, ...XDRIVE_PROGRAMS, ...PACKS, ...FLAGS, ...SETTINGS]
   .flatMap(name => [name, name + '.tmp']);

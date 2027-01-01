@@ -33,5 +33,19 @@ inline unsigned load_oil(const char* path) {
     kept(path, word);
     return !strcmp(word, "0") ? oil_none : !strcmp(word, "2") ? oil_switch : oil_sensor;
 }
+
+// what is on until its file says 0: a choice of the Option menu, or the car's particulate filter
+inline bool load_switch(const char* path) {
+    char word[4];
+    kept(path, word);
+    return strcmp(word, "0") != 0;
+}
+
+// how long the reader stays once nothing is asked: long enough for a camera or a call over the page, or so that
+// the values are there at once when it comes back. the alert's looks would else start the reader each time
+enum { leave_ms = 10000, stay_ms = 300000 };
+inline int reader_stay(const char* ready, const char* alert, const char* filter) {
+    return load_switch(ready) || (load_switch(alert) && load_switch(filter)) ? stay_ms : leave_ms;
+}
 }
 #endif

@@ -12,19 +12,7 @@ namespace dpf_page {
 using dpf::kept;
 using dpf::load_cylinders;
 using dpf::load_oil;
-
-inline bool load_animations(const char* path) {
-    char word[4];
-    kept(path, word);
-    return strcmp(word, "0") != 0;
-}
-
-// whether the car has its particulate filter: it has, unless the setup was told otherwise
-inline bool load_filter(const char* path) {
-    char word[4];
-    kept(path, word);
-    return strcmp(word, "0") != 0;
-}
+using dpf::load_switch;
 
 // whether a one-line file says this word: false without the file
 inline bool load_word(const char* path, const char* expected) {
@@ -49,6 +37,6 @@ inline bool save(const char* path, const char* line) {
     return true;
 }
 
-inline bool save_animations(const char* path, bool on) { return save(path, on ? "1\n" : "0\n"); }
+inline bool save_switch(const char* path, bool on) { return save(path, on ? "1\n" : "0\n"); }
 }
 #endif

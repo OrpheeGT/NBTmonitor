@@ -14,6 +14,8 @@ public:
     explicit Watching(Page&);
     // the first step comes when the head unit has had time to start
     void start();
+    // a choice of the settings has just begun the watch
+    void chosen();
     void close() { clock_.close(); }
     void run();
     // brings the popup up, nothing without a message

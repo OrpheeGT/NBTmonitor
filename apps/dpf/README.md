@@ -9,9 +9,11 @@ button with the iDrive controller and press it. The DPF page has two tabs, **Mon
 Monitor tab shows Statistics, and pressing it again goes back. The app opens on Welcome, and coming back to it from
 Vehicle information shows the page picked last. Back returns to Vehicle information.
 
-**Option > Settings** holds **Animations** and **Reboot**. Animations is on at first and moves the engine, the
-turbocharger and what is in the filter; off, they are drawn still. The choice is kept in the app's folder
-(`animations`) and survives a reinstall.
+**Option > Settings** holds **Animations**, **Regeneration alert**, **Quick return** and **Reboot**. The first three are
+on at first. Animations moves the engine, the turbocharger and what is in the filter; off, they are drawn still.
+Regeneration alert brings the regeneration popup (below); off, the app asks the control units nothing while it is
+closed. Quick return keeps the reader for five minutes after the page is left; off, it ends after 10 seconds. The
+choices are kept in the app's folder (`animations`, `regeneration-alert`, `quick-return`) and survive a reinstall.
 
 The language, English, Română, Français or Deutsch, is picked in the installer on the PC, not in the car. Most words are
 drawn into the images, so the build makes an image archive and a text archive for each language (`images-ro.zip`,
@@ -284,6 +286,9 @@ When a regeneration starts, a popup of the app comes up over whatever the head u
 20 seconds after it came up. A car whose DPF page was left out in the installer does not have it. It has the rank of
 iDrive's own small messages, so a camera or a call stays on top of it.
 
+With **Option > Settings > Regeneration alert** off none of what follows runs; switched off while the head unit is on,
+a timer that asks nothing stays until the next start.
+
 The rule for a running regeneration is the one above, and it has to hold in readings 1.5 s apart. It is told once: again
 only after a minute of readings without a regeneration (and without a request for one), or after the engine stood for
 five minutes, so a stop at the lights does not repeat it.
@@ -310,9 +315,10 @@ at once).
 The reader opens the head unit's MOST server as version 4.4. Software of 2012 (`NBT_A12201I`, `NBT_C12341I`) serves
 4.3 only: after a second without an answer the reader asks for 4.3 too, and uses the one that lets it in. NBTmonitor
 was not run on such a head unit. `dpf-reader.log` has each state of the link. It stays for five minutes after the last
-request, without asking anything, so that the values are there at once when the page comes back. Without a page shown
-only the regeneration popup's looks ask (above). A reader that ends while a page stays open, for example because the
-control unit stopped answering, is started again after 15 s, then at most once a minute.
+request, without asking anything, so that the values are there at once when the page comes back. With **Quick return**
+off it ends 10 seconds after the last request, unless the regeneration alert is on, whose looks would else start it
+each time. Without a page shown only the regeneration popup's looks ask (above). A reader that ends while a page stays
+open, for example because the control unit stopped answering, is started again after 15 s, then at most once a minute.
 
 | What it sends | To | When |
 |---|---|---|

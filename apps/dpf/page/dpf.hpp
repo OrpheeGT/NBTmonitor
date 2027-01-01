@@ -71,7 +71,7 @@ public:
         if (!shown_ms_) shown_ms_ = ms;
         now_ms_ = ms;
         values_.read(ms);
-        const dpf::mask_t beside = fitted_ ? dpf_page::watch_beside(page_, values_) : 0;
+        const dpf::mask_t beside = watches() ? dpf_page::watch_beside(page_, values_) : 0;
         values_.demand(ms, page_, tab_, RAM3_DPF_DEMAND, cylinders_, fitted_, beside, oil_);
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
         if (actions_.renew(faults_, last_faults_)) rows_ = 0;  // none is cleared that was not shown
@@ -82,10 +82,10 @@ public:
     // each refresh is one beat of what moves; without animations the beat stays at the first drawing
     void select(const SportData&, unsigned* ids) {
         dpf_page::Scene scene = this->scene();
-        opening_.move(scene, still_);
+        opening_.move(scene, off_[animations]);
         dpf_page::Values shown = values_;
         shown.recall(last_, now_ms_, shown_ms_);
-        const unsigned beat = still_ ? 0 : ++beat_;
+        const unsigned beat = off_[animations] ? 0 : ++beat_;
         copy(dpf_page::Models(shown, page_, tab_, beat, scene), ids);
         texts_.compose(page_, scene, listed(), rows_, shown, tab_);
     }

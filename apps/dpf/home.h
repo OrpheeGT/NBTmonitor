@@ -14,6 +14,12 @@
 #ifndef DPF_ANIMATIONS
 #define DPF_ANIMATIONS DPF_HOME "/animations"  // OPTION > Settings > Animations
 #endif
+#ifndef DPF_ALERT
+#define DPF_ALERT DPF_HOME "/regeneration-alert"  // OPTION > Settings > Regeneration alert
+#endif
+#ifndef DPF_READY
+#define DPF_READY DPF_HOME "/quick-return"  // OPTION > Settings > Quick return
+#endif
 #ifndef DPF_LANGUAGE
 #define DPF_LANGUAGE DPF_HOME "/language"  // picked in the setup on the PC
 #endif

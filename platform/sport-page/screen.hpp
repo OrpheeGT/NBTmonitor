@@ -8,14 +8,14 @@
 namespace sport_page {
 enum { max_images = 60, max_feeds = 8, max_texts = 32, text_bytes = 80 };
 // OPTION > Settings of a description has a menu of radio buttons for each thing that can be set
-enum { settings_menus = 2, max_choices = 4 };
+enum { settings_menus = 3, max_choices = 4 };
 enum { restart_action = 952 };  // of the button that confirms a restart of the head unit
 // the state of such a menu, and the first of its buttons' actions and tick models
 struct Menu {
     unsigned state, action, tick;
 };
 inline Menu settings_menu(unsigned i) {
-    const Menu menus[settings_menus] = {{903, 908, 911}, {930, 931, 935}};
+    const Menu menus[settings_menus] = {{903, 908, 911}, {930, 931, 935}, {980, 981, 985}};
     return menus[i];
 }
 
