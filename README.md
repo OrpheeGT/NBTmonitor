@@ -8,15 +8,17 @@ No tablet and no OBD dongle left in the car: the pages live under **MENU → Veh
 
 TikTok: [@hucraftro](https://www.tiktok.com/@hucraftro)
 
-## New in 1.8
+## New in 1.9
 
-- **Fault codes:** only codes you have seen are cleared, and a copy of them is kept. `24C400` is injector 6.
-- **Popups** should no longer cover the side camera or a call.
-- **Engine off and on:** a page left open gets its values back by itself.
-- **A page standing still** for up to a minute: a fix for one way this can happen.
-- **Start-up:** a start that could not write its mark no longer switches the app off at the next one.
+- **Regeneration alert** and **Quick return** can be switched off, in **Option → Settings**.
+- **Clearing fault codes:** the page now says when the engine control unit refused, and what to do once they are cleared.
+- **Engine load and other values** that a control unit has only under a second identifier (seen on an F15 with an N57).
+- **Values come back** after the car refused them for a moment, for example while the engine starts.
+- **Tyre pressures** from the stability control were shown 1 bar too low.
+- **Statistics:** an interrupted regeneration shows as yes or no, not as a number such as 32768.
+- **Page titles** are moved a little to the right, for head units that cut off the first letter.
 
-These come from [OrpheeGT](https://github.com/OrpheeGT).
+All but the page titles come from [OrpheeGT](https://github.com/OrpheeGT).
 
 ## xDrive ON/OFF
 
@@ -200,6 +202,7 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 - The changes of version 1.7 have not been tried in a car, apart from the tyre pressures from the stability control.
   MOST 4.3 was not tried by NBTmonitor on any head unit.
 - The changes of version 1.8 have not been tried in a car.
+- The changes of version 1.9 have not been tried in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
 
@@ -274,7 +277,7 @@ npm run dist
 **xDrive ON/OFF:** [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by [SFGtoha](https://github.com/SFGtoha), used
 with the author's agreement.
 
-**Code:** [OrpheeGT](https://github.com/OrpheeGT), for the fixes of version 1.8.
+**Code:** [OrpheeGT](https://github.com/OrpheeGT), for the fixes of versions 1.8 and 1.9.
 
 **Reports and ideas:** [4ntaury](https://github.com/4ntaury), for the N47 report and the DPF filter's kilometres
 ([#12](https://github.com/hu-craft1/NBTmonitor/issues/12), [#14](https://github.com/hu-craft1/NBTmonitor/issues/14)).
