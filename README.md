@@ -176,7 +176,7 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
 - Used on a **BMW F10 with the B47 engine**. One **N47** (F10 520d of 2014) was tried by its owner: it refused the
   oil pressure switch and the engine load. The switch is read by the identifiers of BMW's data descriptions; on the
   units described for **D71N47A0** they differ, and there the warning shows a dash. Where the tyre pressures are not in
-  a unit of their own, the app asks the stability control for them; this has not been tried on a car.
+  a unit of their own, the app asks the stability control for them; they were read on one F15 with an N57.
 - The other cars the installer offers only change the drawing on the Welcome page. None of them has been tried: not
   whether their values are read, not their pictures on a head unit. The M3 (F80) and M4 (F82) have petrol engines, so
   the diesel pages have nothing to show on them.
@@ -193,8 +193,8 @@ This has not been tried on a car yet. To remove the app for good, use **Uninstal
   engine load on an N57's Engine page, has not been tried in a car.
 - What version 1.6 adds, the **xDrive ON/OFF** switch, has not been tried in a car. The cars its check knows are
   listed in [third_party/nbtxdrive](third_party/nbtxdrive/src/diagnostics/compatibility.hpp).
-- The changes of version 1.7 have not been tried in a car. MOST 4.3 and the tyre pressures from the stability control
-  were not tried by NBTmonitor on any head unit.
+- The changes of version 1.7 have not been tried in a car, apart from the tyre pressures from the stability control.
+  MOST 4.3 was not tried by NBTmonitor on any head unit.
 - The changes of version 1.8 have not been tried in a car.
 
 Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).

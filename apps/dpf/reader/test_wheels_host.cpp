@@ -22,11 +22,24 @@ void testSilent() {
     assert(s.queue(wheels, 1000) && s.spec().did == 0x2000DCD5 && s.begin(wheels, 1000));
     s.sent(true, 1001);
     assert(s.check(1000 + kReplyMs) && s.take(out, 1001 + kReplyMs) && !out.at[dpf::tyre_fl].stamp_ms);
-    assert(read(s, out, reply(stable(table, dpf::tyre_fr), 3260), 5000, wheels) && s.event().id == 0x2900DC99);
-    assert(out.at[dpf::tyre_fr].value == 23 && s.event().choice == 2);
-    assert(read(s, out, reply(stable(table, dpf::tyre_rl), 3360), 7000, wheels) && s.event().id == 0x2900DC9A);
-    assert(read(s, out, reply(stable(table, dpf::tyre_rr), 3360), 8000, wheels));
-    assert(read(s, out, reply(stable(table, dpf::tyre_fl), 3460), 9000, wheels) && out.at[dpf::tyre_fl].value == 25);
+    assert(read(s, out, reply(stable(table, dpf::tyre_fr), 2670), 5000, wheels) && s.event().id == 0x2900DC99);
+    assert(out.at[dpf::tyre_fr].value == 26 && s.event().choice == 2);
+    assert(read(s, out, reply(stable(table, dpf::tyre_rl), 3070), 7000, wheels) && s.event().id == 0x2900DC9A);
+    assert(read(s, out, reply(stable(table, dpf::tyre_rr), 3010), 8000, wheels));
+    assert(read(s, out, reply(stable(table, dpf::tyre_fl), 2670), 9000, wheels) && out.at[dpf::tyre_fl].value == 26);
+    assert(out.at[dpf::tyre_rl].value == 30 && out.at[dpf::tyre_rr].value == 30);
+}
+
+// the stability control's figure is already the one over the air around: nothing is taken off it, so a tyre that is
+// nearly flat is shown as such. 6300 stands for a wheel without a measurement
+void testFlat() {
+    Table table = direct();
+    Reading out;
+    const Spec wheel = stable(table, dpf::tyre_fl);
+    const uint8_t flat[] = {0x1A, 0x2B, 0x3C, 0x4D, 0, 0x2C, 0x01, 0x14, 0x60, 0x09};
+    const uint8_t none[] = {0x1A, 0x2B, 0x3C, 0x4D, 0, 0x9C, 0x18, 0x7F, 0x60, 0x09};
+    assert(tyre(flat, sizeof flat, wheel, out) == kValue && out.value == 3 && out.slot == dpf::tyre_fl);
+    assert(tyre(none, sizeof none, wheel, out) == kRange);
 }
 
 // a car with the tyre pressure unit is never asked anywhere else, not even after it has been silent once
@@ -56,6 +69,7 @@ void testFamily() {
 
 int main() {
     testSilent();
+    testFlat();
     testKept();
     testFamily();
     puts("DPF reader wheel unit checks passed");

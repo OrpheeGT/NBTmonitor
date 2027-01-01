@@ -43,17 +43,19 @@ inline Result any(const uint8_t* uds, unsigned count, unsigned did, Reading& out
 }
 
 // one wheel's block: a 4 byte sensor number, the wheel (0 front left, 1 front right, 2 rear left, 3 rear right),
-// the unit sends absolute millibar: under the first nothing was measured, the air around is the second
+// the tyre pressure unit sends absolute millibar: under the first nothing was measured, the air around is the second
 enum { kNoPressure = 500, kAirPressure = 1000 };
 
 // the pressure, the temperature and the set pressure; the value is in tenths of a bar over the air around. the
-// tyre pressure unit sends the high byte of a figure first, the stability control the low one (BMW's job files)
+// stability control sends it that way, low byte first, 6300 for none; cut to the tenth as on the car's own page
 inline Result tyre(const uint8_t* data, unsigned size, const Spec& spec, Reading& out) {
     if (size < kTyreBytes) return kShape;
     const unsigned wheel = data[4];
-    out.raw = address(spec.did) == kDscEcu ? unsigned(data[5]) | (unsigned(data[6]) << 8) : be16(data + 5);
+    const bool stability = address(spec.did) == kDscEcu;
+    out.raw = stability ? unsigned(data[5]) | (unsigned(data[6]) << 8) : be16(data + 5);
     out.value = out.raw > kAirPressure ? int((out.raw - kAirPressure + 50) / 100) : 0;
-    if (wheel > 3 || out.raw < kNoPressure || out.value > spec.high) return kRange;
+    if (stability) out.value = int(out.raw / 100);
+    if (wheel > 3 || (!stability && out.raw < kNoPressure) || out.value > spec.high) return kRange;
     out.slot = dpf::tyre_fl + wheel;
     return kValue;
 }

@@ -95,7 +95,8 @@ car that only has the flat tyre indicator measures none.
 
 A car without a tyre pressure unit of its own measures them in its stability control (DSC 0x29): when the first unit
 stays silent or refuses, the reader asks there (`22 DC98` to `22 DC9B`, the same block with the low byte of each figure
-first, as BMW's job files describe it). The reader stays with the unit that answered. Not tried on a car.
+first, as BMW's job files describe it). The reader stays with the unit that answered. Read on an F15: this unit sends
+the pressure over the air around, so nothing is taken off it, and the page shows the car's own figures.
 
 The tyre pressure unit sends an absolute pressure, so the page takes 1 bar off it for the air around. On one F10 the
 sent figures were 1.0 bar over those of the car's own Vehicle status page. The page was not compared with a gauge: go by
@@ -446,9 +447,8 @@ covered by the defaults.
   compared with another tool.
 - **The oil temperature from `428E`** was not tried on a car: that the unit answers it and that it matches the cluster.
 - **The N47's switch** was not read on a car.
-- **The pressures from the stability control** (`22 DC98` to `DC9B`) were not read on any car, and their byte order is
-  taken from the job files. Tyre pressures reported missing on the Welcome page are the reason for them; `dpf-reader.log`
-  names the unit that was asked and keeps the reply whole.
+- **The pressures from the stability control** (`22 DC98` to `DC9B`) were read on one F15 only. `dpf-reader.log` names
+  the unit that was asked and keeps the reply whole.
 - **Six cylinders** were not tried on a car: neither on a head unit nor the answers of an N57 to
   `22 5595` and `22 5596`.
 - **The identifiers are from the BMW data descriptions, not from a car.** Whether your control unit answers them is only
