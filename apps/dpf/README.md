@@ -302,8 +302,8 @@ five minutes, so a stop at the lights does not repeat it.
 - **The extended session is not asked for** by these looks. A car that refuses the values until it was asked for gets
   no popup before one of the pages was opened.
 - **While a page is shown** the request `44BB` is read with its values (with `44EF` while a regeneration is requested),
-  so the unit's lists are not filled again for the watch. The Injection page fills both lists: the popup waits there
-  until another page is picked.
+  so the unit's lists are not filled again for the watch. The Injection page of four cylinders fills both lists: the
+  popup waits there until another page is picked.
 
 ## Where the values come from
 
