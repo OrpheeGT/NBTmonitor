@@ -291,7 +291,8 @@ a timer that asks nothing stays until the next start.
 
 The rule for a running regeneration is the one above, and it has to hold in readings 1.5 s apart. It is told once: again
 only after a minute of readings without a regeneration (and without a request for one), or after the engine stood for
-five minutes, so a stop at the lights does not repeat it.
+five minutes, so a stop at the lights does not repeat it. A popup that did not come up within a minute, or that
+another page took away within three seconds, is asked for again, twice at most.
 
 - **While the app is closed** the page library looks every half minute or so, starting 30 s after the head unit: it
   asks for `44BB`, `44EF` and `5372` alone, for at most 12 s, and stops as soon as the filter is known to be idle. The
